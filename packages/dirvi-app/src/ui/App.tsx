@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { z } from 'zod';
 
 import type {
   AppApi,
@@ -35,6 +36,16 @@ import type { NormalCommand } from '../domain/command.js';
 import { createResync } from '../application/create-resync.js';
 import { createExecuteCode } from '../infrastructure/create-execute-code.js';
 import { createToolInvoker } from '../application/create-tool-invoker.js';
+// import type { MessageTransport } from '@mak-98/treevim-ipc';
+
+const invokeToolRequestSchema = z
+  .object({
+    type: z.literal('tool.invoke'),
+    revision: z.string().min(1),
+    name: z.string().min(1),
+    input: z.record(z.string(), z.json()),
+  })
+  .strict();
 
 type AppProps<Id, Value> = {
   screenRenderer: AppScreenRenderer;
@@ -53,6 +64,7 @@ type AppProps<Id, Value> = {
   reducer: Reducer<Id, Value>;
   intentToEffect: IntentToEffect<Id, Value>;
   effectToAction: EffectToAction<Id, Value>;
+  // ipcTransport?: MessageTransport;
   onError?: (error: Error) => void;
 };
 
@@ -70,6 +82,7 @@ export function App<Id, Value>({
   reducer,
   intentToEffect,
   effectToAction,
+  // ipcTransport,
   onError,
 }: AppProps<Id, Value>) {
   const ScreenRenderer = screenRenderer;
@@ -114,7 +127,7 @@ export function App<Id, Value>({
   );
 
   // ===========================================================================
-  // Resync Subscriptions
+  // Resync App Subscriptions
   // ===========================================================================
   useEffect(() => {
     let active = true;
@@ -224,6 +237,7 @@ export function App<Id, Value>({
     [tools, shellApi, appApi],
   );
   
+  //const toolRevision = useMemo(() => randomUUID(), []);
   const toolExecution = useRef<AbortController | undefined>(undefined);
 
   useEffect(() => {
@@ -233,6 +247,120 @@ export function App<Id, Value>({
     };
   }, [executeCode, toolInvoker]);
   
+  // const handleIpcMessage = useCallback<
+  //   Parameters<MessageTransport['subscribe']>[0]
+  // >(
+  //   (message, reply) => {
+  //     const request = invokeToolRequestSchema.safeParse(message.data);
+  //
+  //     if (!request.success) {
+  //       reply({
+  //         type: 'tool.result',
+  //         ok: false,
+  //         error: 'Invalid or unsupported IPC request.',
+  //       });
+  //       return;
+  //     }
+  //
+  //     if (request.data.revision !== toolRevision) {
+  //       reply({
+  //         type: 'tool.result',
+  //         ok: false,
+  //         error: 'The tool registry has changed.',
+  //       });
+  //       return;
+  //     }
+  //
+  //     if (toolExecution.current !== undefined) {
+  //       reply({
+  //         type: 'tool.result',
+  //         ok: false,
+  //         error: 'A tool or code execution is already in progress.',
+  //       });
+  //       return;
+  //     }
+  //
+  //     const controller = new AbortController();
+  //     toolExecution.current = controller;
+  //
+  //     void (async () => {
+  //       try {
+  //         const value = await toolInvoker(
+  //           request.data.name,
+  //           request.data.input,
+  //           controller.signal,
+  //         );
+  //
+  //         controller.signal.throwIfAborted();
+  //
+  //         // JsonValue is a static type; validate the runtime result as well.
+  //         const jsonValue = z.json().parse(value);
+  //
+  //         if (!reply({ type: 'tool.result', ok: true, value: jsonValue })) {
+  //           // This can fail, for example, if the result exceeds the frame limit.
+  //           // If the connection is gone, this fallback will also fail harmlessly.
+  //           reply({
+  //             type: 'tool.result',
+  //             ok: false,
+  //             error: 'Unable to send the tool result.',
+  //           });
+  //         }
+  //       } catch (error: unknown) {
+  //         reply({
+  //           type: 'tool.result',
+  //           ok: false,
+  //           error: error instanceof Error ? error.message : String(error),
+  //         });
+  //       } finally {
+  //         if (toolExecution.current === controller) {
+  //           toolExecution.current = undefined;
+  //         }
+  //       }
+  //     })();
+  //   },
+  //   [toolInvoker, toolRevision],
+  // );
+  //
+  // // Subscribe to IPC and unsubscribe on unmount
+  // useEffect(() => {
+  //   if (ipcTransport === undefined) {
+  //     return;
+  //   }
+  //
+  //   return ipcTransport.subscribe(handleIpcMessage);
+  // }, [ipcTransport, handleIpcMessage]);
+  //
+  // useEffect(() => {
+  //   if (ipcTransport === undefined) {
+  //     return;
+  //   }
+  //
+  //   try {
+  //     const descriptors = [...tools].map(([name, tool]) => ({
+  //       // Use the registry key: it is the name accepted by toolInvoker.
+  //       name,
+  //       label: tool.label,
+  //       description: tool.description,
+  //       inputSchema: z.json().parse(
+  //         z.toJSONSchema(tool.parameters, {
+  //           io: 'input',
+  //           target: 'draft-07',
+  //         }),
+  //       ),
+  //     }));
+  //
+  //     ipcTransport.send({
+  //       type: 'tools.available',
+  //       revision: toolRevision,
+  //       tools: descriptors,
+  //     });
+  //   } catch (error: unknown) {
+  //     const message = error instanceof Error ? error.message : String(error);
+  //
+  //     appApi.addMessage(`Unable to publish tools: ${message}`, 'error');
+  //   }
+  // }, [ipcTransport, tools, appApi]);
+  //
   // useEffect(() => {
   //   return toolBridge.register(async (name, input, signal) => {
   //     signal?.throwIfAborted();

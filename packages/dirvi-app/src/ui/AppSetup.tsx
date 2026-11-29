@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import type { FeedbackType, HighlightResolver, ShellApi, ToolDefinition } from 'dirvi-apis';
-import type { MessageTransport } from '@mak-98/treevim-ipc';
 import type { AppMethods, State } from 'dirvi-lib';
 import { createTreeMethods } from 'dirvi-lib';
 import {

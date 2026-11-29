@@ -86,6 +86,7 @@ export async function createSocketTransport(
   let consumer:
     | { listener: Parameters<MessageTransport['subscribe']>[0] }
     | undefined;
+  const connectionListeners = new Set<{ listener: () => void }>();
   const queuedMessages = createItemQueue<QueuedMessage>({
     maxItems: maxQueuedMessages,
     maxBytes: maxQueuedMessageBytes,
@@ -246,6 +247,17 @@ export async function createSocketTransport(
         }
       }
     });
+
+    // Notify listeners after setting up the socket handlers.
+    for (const registration of [...connectionListeners]) {
+      if (shutdownStarted || connection !== socket || socket.destroyed) {
+        break;
+      }
+
+      if (connectionListeners.has(registration)) {
+        registration.listener();
+      }
+    }
   });
 
   let stopPromise: Promise<void> | undefined;
@@ -261,6 +273,7 @@ export async function createSocketTransport(
     }
 
     shutdownStarted = true;
+    connectionListeners.clear();
     consumer = undefined;
     queuedMessages.setConsumer(undefined);
     queuedMessages.discard(() => true);
@@ -340,6 +353,27 @@ export async function createSocketTransport(
         type: 'event',
         data,
       });
+    },
+    onConnection: (listener) => {
+      if (shutdownStarted) {
+        throw new Error('Cannot subscribe while shutting down.');
+      }
+
+      const registration = { listener };
+      connectionListeners.add(registration);
+
+      try {
+        if (connection !== undefined && !connection.destroyed) {
+          listener();
+        }
+      } catch (error) {
+        connectionListeners.delete(registration);
+        throw error;
+      }
+
+      return () => {
+        connectionListeners.delete(registration);
+      };
     },
   };
 

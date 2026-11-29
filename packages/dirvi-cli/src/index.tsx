@@ -103,9 +103,6 @@ program
           appScreenRenderer={InkAppScreen}
           initialAppOptions={initialAppOptions}
           initResult={initResult}
-          {...(socketTransport === undefined
-            ? {}
-            : { messageTransport: socketTransport.transport })}
           {...(stdoutIsInteractive ? {} : { stdout: stdoutWrite })}
           {...(clipboard === undefined ? {} : { clipboard })}
         />,

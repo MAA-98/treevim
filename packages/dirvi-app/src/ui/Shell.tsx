@@ -46,7 +46,7 @@ export type ShellProps = {
 
   /** Request to exit dirvi with an optional message. */
   readonly onQuit: (message?: string) => void;
-  readonly messageTransport?: MessageTransport;
+  readonly ipcTransport?: MessageTransport;
   /** Stdout write handle. */
   readonly stdout?: (
     str: Uint8Array | string,
@@ -66,7 +66,6 @@ export function Shell({
   initialAppOptions,
   initResult,
   onQuit,
-  messageTransport,
   stdout,
   clipboard,
 }: ShellProps) {
@@ -186,9 +185,6 @@ export function Shell({
       onInitialMessageShown={onInitialMessageShown}
       // @ts-ignore
       appMethods={appMethods}
-      {...(messageTransport === undefined
-        ? {}
-        : { messageTransport })}
       {...(clipboard === undefined ? {} : { clipboard })}
     />
   ));

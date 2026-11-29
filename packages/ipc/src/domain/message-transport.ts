@@ -4,7 +4,7 @@ import type {
 } from './transport-message.js';
 
 /**
- * Replies to a received message.
+ * Replies to a received message with data. Returns boolean whether queued.
  *
  * The transport attaches the original message ID and sends the reply only to
  * the connection that originated the message.
@@ -43,4 +43,12 @@ export type MessageTransport = {
    * so a response cannot be sent to a later connection.
    */
   send: (data: NotIgnoredOutgoingEnvelope['data']) => boolean;
+
+  /**
+   * Calls the listener when a client connects, and immediately if a client is
+   * already connected. The listener is synchronous and must not throw.
+   *
+   * The returned function removes this listener.
+   */
+  onConnection: (listener: () => void) => () => void;
 };
