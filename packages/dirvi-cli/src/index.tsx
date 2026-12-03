@@ -4,7 +4,7 @@ import { Command } from 'commander';
 import { render } from 'ink';
 
 import type { InitialAppOptions } from '@mak-98/dirvi-app';
-import { createSocketTransport } from '@mak-98/treevim-ipc';
+import { createActiveTools } from '@mak-98/dirvi-app';
 
 import { createInitialization } from './infrastructure/create-initialization.js';
 import { getXdgConfigHome } from './infrastructure/get-xdg-paths.js';
@@ -12,6 +12,7 @@ import { createClipboard } from './infrastructure/create-clipboard.js';
 import { InkAppScreen } from './ui/InkAppScreen.js';
 import { InkLoadingScreen } from './ui/InkLoadingScreen.js';
 import { InkShell } from './ui/InkShell.js';
+import { createMcpHttpServer } from './infrastructure/create-mcp-http-server.js';
 
 const program = new Command();
 
@@ -65,9 +66,11 @@ program
   .helpOption('--help')
   .option('-a, --app <id>', 'App name to open at startup.')
   .option('-i, --input <value>', 'Input for the app at startup.')
-  .option('--socket <socketName>', 'Enable IPC at this Unix socket.')
+  .option('--mcp-port <port>', 'Enable MCP on a loopback TCP port.')
   .action(async () => {
-    const options = program.opts<InitialAppOptions & { socket?: string }>();
+    const options = program.opts<
+      InitialAppOptions & { mcpPort?: string }
+    >();
     const initialAppOptions: InitialAppOptions = {
       ...(options.app === undefined ? {} : { app: options.app }),
       ...(options.input === undefined ? {} : { input: options.input }),
@@ -83,26 +86,35 @@ program
     const stdoutWrite = process.stdout.write.bind(process.stdout);
     const clipboard = createClipboard();
     
-    let socketTransport:
-      | Awaited<ReturnType<typeof createSocketTransport>>
+    let mcpHttpServer:
+      | Awaited<ReturnType<typeof createMcpHttpServer>>
       | undefined;
+    
+    const activeToolsListenerErrors: unknown[] = [];
+    const activeTools = createActiveTools((error) => {
+      activeToolsListenerErrors.push(error);
+    });
 
     try {
-      if (options.socket !== undefined) {
-        socketTransport = await createSocketTransport(
-          options.socket,
-          (_error) => {
-          },
-          { maxQueuedMessages: 256 },
-        );
-      }
+      if (options.mcpPort !== undefined) {
+        if (!/^\d+$/.test(options.mcpPort)) {
+          throw new Error('MCP port must be an integer from 1 to 65535.');
+        }
 
+        mcpHttpServer = await createMcpHttpServer(activeTools, {
+          port: Number(options.mcpPort),
+          token: process.env.TREEVIM_MCP_TOKEN ?? '',
+          onError: (error) => activeToolsListenerErrors.push(error),
+        });
+      }
+      
       const app = render(
         <InkShell
           loadingScreenRenderer={InkLoadingScreen}
           appScreenRenderer={InkAppScreen}
           initialAppOptions={initialAppOptions}
           initResult={initResult}
+          activeTools={activeTools}
           {...(stdoutIsInteractive ? {} : { stdout: stdoutWrite })}
           {...(clipboard === undefined ? {} : { clipboard })}
         />,
@@ -116,9 +128,13 @@ program
       await app.waitUntilExit();
     } finally {
       try {
-        await socketTransport?.stop();
+        await mcpHttpServer?.stop();
       } finally {
         restoreTerminal();
+        for (const error of activeToolsListenerErrors) {
+          const message = error instanceof Error ? error.message : String(error);
+          process.stderr.write(`treevim active-tools error: ${message}\n`);
+      }
       }
     }
   });

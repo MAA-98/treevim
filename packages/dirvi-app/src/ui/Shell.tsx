@@ -6,11 +6,12 @@ import type { AppMethodsApplicator } from 'dirvi-lib';
 
 import type { AppScreenRenderer } from './app-screen-renderer.js';
 import type { LoadingScreenRenderer } from './loading-screen-renderer.js';
-import { AppSetup } from './AppSetup.js';
+import type { ActiveTools } from '../domain/active-tools.js';
 import type {
   Initialization,
   InitializationResult,
 } from '../domain/initialization.js';
+import { AppSetup } from './AppSetup.js';
 import { createAppMethodsApplicator } from '../application/create-app-methods.js';
 
 export type InitialAppOptions = Readonly<{
@@ -46,7 +47,7 @@ export type ShellProps = {
 
   /** Request to exit dirvi with an optional message. */
   readonly onQuit: (message?: string) => void;
-  readonly ipcTransport?: MessageTransport;
+  readonly activeTools?: ActiveTools;
   /** Stdout write handle. */
   readonly stdout?: (
     str: Uint8Array | string,
@@ -66,6 +67,7 @@ export function Shell({
   initialAppOptions,
   initResult,
   onQuit,
+  activeTools,
   stdout,
   clipboard,
 }: ShellProps) {
@@ -185,6 +187,7 @@ export function Shell({
       onInitialMessageShown={onInitialMessageShown}
       // @ts-ignore
       appMethods={appMethods}
+      {...(activeTools === undefined ? {} : { activeTools })}
       {...(clipboard === undefined ? {} : { clipboard })}
     />
   ));

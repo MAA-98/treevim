@@ -13,6 +13,7 @@ import type { LoadingScreenRenderer } from './loading-screen-renderer.js';
 import type { AppScreenRenderer } from './app-screen-renderer.js';
 import type { Initialization } from '../domain/initialization.js';
 import type { NormalCommand } from '../domain/command.js';
+import type { ActiveTools } from '../domain/active-tools.js';
 import { App } from './App.js';
 import { defaultConfig } from '../domain/config.js';
 import { defaultUiHighlightResolver } from '../domain/theme.js';
@@ -34,6 +35,7 @@ type AppSetupProps<Id, Value> = {
   onInitialMessageShown: () => void;
   shellApi: ShellApi;
   appMethods: AppMethods<Id, Value>;
+  activeTools?: ActiveTools;
   clipboard?: (value: string) => void;
 };
 
@@ -62,6 +64,7 @@ export function AppSetup<Id, Value>({
   onInitialMessageShown,
   shellApi,
   appMethods,
+  activeTools,
   clipboard,
 }: AppSetupProps<Id, Value>) {
   const [loadState, setLoadState] = useState<LoadState<Id, Value>>();
@@ -197,6 +200,7 @@ export function AppSetup<Id, Value>({
       reducer={reducer}
       intentToEffect={intentToEffect}
       effectToAction={effectToAction}
+      {...(activeTools === undefined ? {} : { activeTools })}
       {...(clipboard === undefined ? {} : { clipboard })}
     />
   );

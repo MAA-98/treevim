@@ -2,6 +2,7 @@ import { inspect } from 'node:util';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
@@ -36,6 +37,7 @@ import type { NormalCommand } from '../domain/command.js';
 import { createResync } from '../application/create-resync.js';
 import { createExecuteCode } from '../infrastructure/create-execute-code.js';
 import { createToolInvoker } from '../application/create-tool-invoker.js';
+import { ActiveTools } from '../domain/active-tools.js';
 // import type { MessageTransport } from '@mak-98/treevim-ipc';
 
 const invokeToolRequestSchema = z
@@ -64,7 +66,7 @@ type AppProps<Id, Value> = {
   reducer: Reducer<Id, Value>;
   intentToEffect: IntentToEffect<Id, Value>;
   effectToAction: EffectToAction<Id, Value>;
-  // ipcTransport?: MessageTransport;
+  activeTools?: ActiveTools;
   onError?: (error: Error) => void;
 };
 
@@ -82,7 +84,7 @@ export function App<Id, Value>({
   reducer,
   intentToEffect,
   effectToAction,
-  // ipcTransport,
+  activeTools,
   onError,
 }: AppProps<Id, Value>) {
   const ScreenRenderer = screenRenderer;
@@ -246,6 +248,55 @@ export function App<Id, Value>({
       toolExecution.current = undefined;
     };
   }, [executeCode, toolInvoker]);
+  
+  useLayoutEffect(() => {
+    if (activeTools === undefined) {
+      return;
+    }
+
+    let active = true;
+    let externalExecution: AbortController | undefined;
+
+    const unregister = activeTools.register({
+      tools,
+      invoke: async (name, input, signal) => {
+        signal.throwIfAborted();
+
+        if (!active) {
+          throw new Error('The tool registry is no longer active.');
+        }
+
+        if (toolExecution.current !== undefined) {
+          throw new Error('A tool or code execution is already in progress.');
+        }
+
+        const controller = new AbortController();
+        externalExecution = controller;
+        toolExecution.current = controller;
+
+        const executionSignal = AbortSignal.any([controller.signal, signal]);
+
+        try {
+          const value = await toolInvoker(name, input, executionSignal);
+          executionSignal.throwIfAborted();
+          return value;
+        } finally {
+          if (externalExecution === controller) {
+            externalExecution = undefined;
+          }
+          if (toolExecution.current === controller) {
+            toolExecution.current = undefined;
+          }
+        }
+      },
+    });
+
+    return () => {
+      active = false;
+      unregister();
+      externalExecution?.abort();
+    };
+  }, [activeTools, tools, toolInvoker]);
   
   // const handleIpcMessage = useCallback<
   //   Parameters<MessageTransport['subscribe']>[0]

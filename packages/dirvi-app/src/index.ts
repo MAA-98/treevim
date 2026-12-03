@@ -29,3 +29,9 @@ export type {
 } from './ui/app-screen-renderer.js';
 export { Shell, type ShellProps } from './ui/Shell.js';
 export type { InitialAppOptions } from './ui/Shell.js';
+
+export { createActiveTools } from './application/create-active-tools.js';
+export type {
+  ActiveToolRegistration,
+  ActiveTools,
+} from './domain/active-tools.js';
