@@ -30,6 +30,9 @@
     "url": "https://github.com/MAA-98/dirvi/issues"
   },
   "homepage": "https://github.com/MAA-98/dirvi#readme",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "devDependencies": {
     "@vitest/coverage-v8": "4.1.11",
     "dependency-cruiser": "^18.4.0",

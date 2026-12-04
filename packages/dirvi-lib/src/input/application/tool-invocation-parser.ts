@@ -1,3 +1,6 @@
+import * as e from 'fp-ts/Either';
+import * as o from 'fp-ts/Option';
+
 type ScalarValue = string | number | boolean | null;
 
 export type ToolInvocation = Readonly<{
@@ -5,18 +8,29 @@ export type ToolInvocation = Readonly<{
   input: Readonly<Record<string, ScalarValue>>;
 }>;
 
-export type ParseToolInvocationResult =
-  | Readonly<{ kind: 'empty' }>
-  | Readonly<{ kind: 'success'; invocation: ToolInvocation }>
-  | Readonly<{ kind: 'error'; message: string; position: number }>;
+export type ToolInvocationParserError = Readonly<{
+  message: string;
+  position: number;
+}>;
+
+export type ParseToolInvocationResult = e.Either<
+  ToolInvocationParserError,
+  o.Option<ToolInvocation>
+>;
 
 /**
  * Parses a tool invocation from an Ex command line.
  *
- * Positions in errors are zero-based UTF-16 offsets into commandLine.
- * Arrays and objects are reserved for future support.
+ * Leading whitespace and colons are ignored. Arguments use `name=value`
+ * syntax and support strings, finite numbers, booleans, and null. Arrays
+ * and objects are reserved for future support.
+ *
+ * @param commandLine - The Ex command line to parse.
+ * @returns `Right(Some(invocation))` for a valid invocation,
+ * `Right(None)` for an empty command line, or `Left(error)` for invalid input.
+ * Error positions are zero-based UTF-16 offsets into `commandLine`.
  */
-export function parseToolInvocation(
+export function toolInvocationParser(
   commandLine: string,
 ): ParseToolInvocationResult {
   let index = 0;
@@ -26,15 +40,11 @@ export function parseToolInvocation(
       index++;
     }
   };
-
+  
   const error = (
     message: string,
     position = index,
-  ): ParseToolInvocationResult => ({
-    kind: 'error',
-    message,
-    position,
-  });
+  ): ParseToolInvocationResult => e.left({ message, position });
 
   skipWhitespace();
 
@@ -46,7 +56,7 @@ export function parseToolInvocation(
   skipWhitespace();
 
   if (index === commandLine.length) {
-    return { kind: 'empty' };
+    return e.right(o.none);
   }
 
   const nameMatch = /^\S+/.exec(commandLine.slice(index));
@@ -67,7 +77,7 @@ export function parseToolInvocation(
     const keyMatch = /^[^\s=]+/.exec(commandLine.slice(index));
 
     if (keyMatch === null) {
-      return error('Expected an argument name', keyPosition);
+      return e.left({ message: 'Expected an argument name', position: keyPosition });
     }
 
     const key = keyMatch[0];
@@ -158,12 +168,11 @@ export function parseToolInvocation(
 
     entries.set(key, value);
   }
-
-  return {
-    kind: 'success',
-    invocation: {
+  
+  return e.right(
+    o.some({
       name,
       input: Object.fromEntries(entries),
-    },
-  };
+    }),
+  );
 }

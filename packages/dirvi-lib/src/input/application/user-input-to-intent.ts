@@ -1,3 +1,4 @@
+import * as o from 'fp-ts/Option';
 import { UserInput, InputModeState, Intent } from '../domain/index.js';
 
 /**
@@ -13,7 +14,7 @@ import { UserInput, InputModeState, Intent } from '../domain/index.js';
 export function userInputToIntent(
   userInput: UserInput,
   inputModeState: InputModeState,
-): Intent | undefined {
+): o.Option<Intent> {
   switch (inputModeState.inputMode) {
     case 'normal':
       return normalUserInputToIntent(userInput, inputModeState.normalBuffer);
@@ -26,93 +27,96 @@ export function userInputToIntent(
 function normalUserInputToIntent(
   userInput: UserInput,
   normalBuffer: string,
-): Intent | undefined {
+): o.Option<Intent> {
   // Esc cancels of current key sequence
   if (userInput.userInputType === 'esc') {
-    return {
+    return o.some({
       intentType: 'setNormalBuffer',
       normalBuffer: '',
-    };
+    });
   }
 
   switch (userInput.userInputType) {
     case 'character':
       if (normalBuffer === '') {
-        if (userInput.string === ':')  {
-          return {
+        if (userInput.string === ':') {
+          return o.some({
             intentType: 'enterLineMode',
             type: 'ex',
-          };
+          });
         }
 
         if (userInput.string === '!') {
-          return {
+          return o.some({
             intentType: 'enterLineMode',
             type: 'code',
-          };
+          });
         }
       }
 
-      return {
+      return o.some({
         intentType: 'setNormalBuffer',
         normalBuffer: normalBuffer + userInput.string,
-      };
+      });
 
     case 'rightArrow':
-      return {
+      return o.some({
         intentType: 'normalRight',
-      };
+      });
 
     case 'leftArrow':
-      return {
+      return o.some({
         intentType: 'normalLeft',
-      };
+      });
 
     case 'downArrow':
-      return {
+      return o.some({
         intentType: 'normalDown',
-      };
+      });
 
     case 'upArrow':
-      return {
+      return o.some({
         intentType: 'normalUp',
-      };
+      });
   }
+  return o.none;
 }
 
 function commandUserInputToIntent(
   userInput: UserInput,
   commandLine: string,
-): Intent | undefined {
+): o.Option<Intent> {
   if (userInput.userInputType === 'esc') {
-    return {
+    return o.some({
       intentType: 'exitLineMode',
-    };
+    });
   }
 
   if (userInput.userInputType === 'enter') {
-    return {
+    return o.some({
       intentType: 'submitLine',
       line: commandLine,
-    };
+    });
   }
 
   if (userInput.userInputType === 'backspace') {
     if (commandLine.length < 2) {
-      return {
+      return o.some({
         intentType: 'exitLineMode',
-      };
+      });
     }
-    return {
+    return o.some({
       intentType: 'setLine',
       line: commandLine.slice(0, -1),
-    };
+    });
   }
 
   if (userInput.userInputType === 'character') {
-    return {
+    return o.some({
       intentType: 'setLine',
       line: commandLine + userInput.string,
-    };
+    });
   }
+  
+  return o.none;
 }

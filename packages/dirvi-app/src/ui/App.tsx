@@ -9,6 +9,8 @@ import {
   useState,
 } from 'react';
 import { z } from 'zod';
+import * as o from 'fp-ts/Option';
+import { pipe } from 'fp-ts/function';
 
 import type {
   AppApi,
@@ -38,7 +40,6 @@ import { createResync } from '../application/create-resync.js';
 import { createExecuteCode } from '../infrastructure/create-execute-code.js';
 import { createToolInvoker } from '../application/create-tool-invoker.js';
 import { ActiveTools } from '../domain/active-tools.js';
-// import type { MessageTransport } from '@mak-98/treevim-ipc';
 
 const invokeToolRequestSchema = z
   .object({
@@ -298,148 +299,6 @@ export function App<Id, Value>({
     };
   }, [activeTools, tools, toolInvoker]);
   
-  // const handleIpcMessage = useCallback<
-  //   Parameters<MessageTransport['subscribe']>[0]
-  // >(
-  //   (message, reply) => {
-  //     const request = invokeToolRequestSchema.safeParse(message.data);
-  //
-  //     if (!request.success) {
-  //       reply({
-  //         type: 'tool.result',
-  //         ok: false,
-  //         error: 'Invalid or unsupported IPC request.',
-  //       });
-  //       return;
-  //     }
-  //
-  //     if (request.data.revision !== toolRevision) {
-  //       reply({
-  //         type: 'tool.result',
-  //         ok: false,
-  //         error: 'The tool registry has changed.',
-  //       });
-  //       return;
-  //     }
-  //
-  //     if (toolExecution.current !== undefined) {
-  //       reply({
-  //         type: 'tool.result',
-  //         ok: false,
-  //         error: 'A tool or code execution is already in progress.',
-  //       });
-  //       return;
-  //     }
-  //
-  //     const controller = new AbortController();
-  //     toolExecution.current = controller;
-  //
-  //     void (async () => {
-  //       try {
-  //         const value = await toolInvoker(
-  //           request.data.name,
-  //           request.data.input,
-  //           controller.signal,
-  //         );
-  //
-  //         controller.signal.throwIfAborted();
-  //
-  //         // JsonValue is a static type; validate the runtime result as well.
-  //         const jsonValue = z.json().parse(value);
-  //
-  //         if (!reply({ type: 'tool.result', ok: true, value: jsonValue })) {
-  //           // This can fail, for example, if the result exceeds the frame limit.
-  //           // If the connection is gone, this fallback will also fail harmlessly.
-  //           reply({
-  //             type: 'tool.result',
-  //             ok: false,
-  //             error: 'Unable to send the tool result.',
-  //           });
-  //         }
-  //       } catch (error: unknown) {
-  //         reply({
-  //           type: 'tool.result',
-  //           ok: false,
-  //           error: error instanceof Error ? error.message : String(error),
-  //         });
-  //       } finally {
-  //         if (toolExecution.current === controller) {
-  //           toolExecution.current = undefined;
-  //         }
-  //       }
-  //     })();
-  //   },
-  //   [toolInvoker, toolRevision],
-  // );
-  //
-  // // Subscribe to IPC and unsubscribe on unmount
-  // useEffect(() => {
-  //   if (ipcTransport === undefined) {
-  //     return;
-  //   }
-  //
-  //   return ipcTransport.subscribe(handleIpcMessage);
-  // }, [ipcTransport, handleIpcMessage]);
-  //
-  // useEffect(() => {
-  //   if (ipcTransport === undefined) {
-  //     return;
-  //   }
-  //
-  //   try {
-  //     const descriptors = [...tools].map(([name, tool]) => ({
-  //       // Use the registry key: it is the name accepted by toolInvoker.
-  //       name,
-  //       label: tool.label,
-  //       description: tool.description,
-  //       inputSchema: z.json().parse(
-  //         z.toJSONSchema(tool.parameters, {
-  //           io: 'input',
-  //           target: 'draft-07',
-  //         }),
-  //       ),
-  //     }));
-  //
-  //     ipcTransport.send({
-  //       type: 'tools.available',
-  //       revision: toolRevision,
-  //       tools: descriptors,
-  //     });
-  //   } catch (error: unknown) {
-  //     const message = error instanceof Error ? error.message : String(error);
-  //
-  //     appApi.addMessage(`Unable to publish tools: ${message}`, 'error');
-  //   }
-  // }, [ipcTransport, tools, appApi]);
-  //
-  // useEffect(() => {
-  //   return toolBridge.register(async (name, input, signal) => {
-  //     signal?.throwIfAborted();
-  //
-  //     if (toolExecution.current !== undefined) {
-  //       throw new Error('A tool or code execution is already in progress.');
-  //     }
-  //
-  //     const controller = new AbortController();
-  //     toolExecution.current = controller;
-  //
-  //     const executionSignal =
-  //       signal === undefined
-  //         ? controller.signal
-  //         : AbortSignal.any([controller.signal, signal]);
-  //
-  //     try {
-  //       const value = await toolInvoker(name, input, executionSignal);
-  //       executionSignal.throwIfAborted();
-  //       return value;
-  //     } finally {
-  //       if (toolExecution.current === controller) {
-  //         toolExecution.current = undefined;
-  //       }
-  //     }
-  //   });
-  // }, [toolBridge, toolInvoker]);
-
   // ===========================================================================
   // Executing Effects
   // ===========================================================================
@@ -667,18 +526,17 @@ export function App<Id, Value>({
   // ===========================================================================
   const handleInput = useCallback(
     (userInput: UserInput) => {
-      const intent = userInputToIntent(userInput, inputState);
-      if (intent === undefined) {
-        return;
-      }
-
-      const effectResult = intentToEffect(intent, state);
-      if (effectResult === undefined) {
-        return;
-      }
-
-      setFeedback(undefined);
-      executeEffect(effectResult);
+      pipe(
+        userInputToIntent(userInput, inputState),
+        o.chain((intent) => intentToEffect(intent, state)),
+        o.match(
+          () => {},
+          (effectResult) => {
+            setFeedback(undefined);
+            executeEffect(effectResult);
+          },
+        ),
+      );
     },
     [executeEffect, inputState, intentToEffect, state],
   );

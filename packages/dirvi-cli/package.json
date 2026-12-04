@@ -21,6 +21,9 @@
     "debug": "node --inspect=9229 --import=tsx src/index.tsx 2>/tmp/dirvi-debug.log",
     "debug:watch": "tail -f /tmp/dirvi-debug.log"
   },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "dependencies": {
     "@mak-98/dirvi-app": "workspace:*",
     "@mak-98/posix-fs-dirvi-app": "^0.11.0-beta.27",

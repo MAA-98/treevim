@@ -1,3 +1,5 @@
+import * as o from 'fp-ts/lib/Option.js';
+
 import type { Effect } from '../domain/index.js';
 
 const DEFAULT_FOLD_TREE_NAME = 'default';
@@ -13,15 +15,15 @@ const DEFAULT_FOLD_TREE_NAME = 'default';
  *
  * @param commandLine - The raw command line with the beginning filler, command
  * and options.
- * @returns An effect, or `undefined` for an empty command.
+ * @returns An effect, or `none` for an empty command.
  */
 export function parseExCommand<Id, Value>(
   commandLine: string,
-): Effect<Id, Value> | undefined {
+): o.Option<Effect<Id, Value>> {
   const command = commandLine.trimStart().replace(/^:+/, '').trimStart();
 
   if (command === '') {
-    return undefined;
+    return o.none;
   }
 
   // Split into:
@@ -35,7 +37,7 @@ export function parseExCommand<Id, Value>(
 
   // Empty command
   if (commandName === undefined) {
-    return undefined;
+    return o.none;
   }
 
   // Built-ins have whitespace-based argument parsing.
@@ -43,25 +45,25 @@ export function parseExCommand<Id, Value>(
     rawArgs === undefined || rawArgs.trim() === ''
       ? []
       : rawArgs.trim().split(/\s+/);
-
+  
   switch (commandName) {
     case 'q':
-      return {
+      return o.some({
         effectType: 'quit',
         exitMessage: '',
-      };
+      });
 
     case 'app':
-      return parseAppCommand<Id, Value>(commandArgs);
+      return o.some(parseAppCommand<Id, Value>(commandArgs));
 
     case 'fold':
-      return parseFoldCommand<Id, Value>(commandArgs);
+      return o.some(parseFoldCommand<Id, Value>(commandArgs));
 
     default:
-      return {
+      return o.some({
         effectType: 'emitError',
         message: `Unrecognized command: "${commandLine}"`,
-      };
+      });
   }
 }
 

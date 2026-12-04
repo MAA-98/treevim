@@ -17,11 +17,12 @@
     "docs": "typedoc"
   },
   "dependencies": {
-    "zod": "^4.4.3",
-    "dirvi-apis": "workspace:*"
+    "dirvi-apis": "workspace:*",
+    "fp-ts": "^2.16.11",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
+    "@types/node": "^24.19.4",
     "typescript": "^5.0.0"
   }
 }
