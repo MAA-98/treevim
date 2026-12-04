@@ -5,7 +5,7 @@ import type {
   TreeNode,
 } from '../../state-and-nav/index.js';
 
-export type ReducerAction<Id, Value> =
+export type Action<Id, Value> =
   | {
       kind: 'changeCursor';
       cursor: Cursor<Id>;

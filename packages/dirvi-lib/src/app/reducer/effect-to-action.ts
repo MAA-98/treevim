@@ -8,15 +8,15 @@ import type {
   StateMethods,
 } from '../../state-and-nav/index.js';
 import type {
-  EffectAction,
+  ActionInstruction,
   FoldTreeReference,
 } from '../../input/domain/index.js';
-import type { ReducerAction } from './reducer-action.js';
+import type { Action } from './action.js';
 
 export type EffectToActionResult<Id, Value> =
   | Readonly<{
       kind: 'action';
-      action: ReducerAction<Id, Value>;
+      action: Action<Id, Value>;
     }>
   | Readonly<{
       kind: 'rejected';
@@ -27,7 +27,7 @@ export type EffectToActionResult<Id, Value> =
     }>;
 
 export type EffectToAction<Id, Value> = (
-  effectAction: EffectAction<Id, Value>,
+  effectAction: ActionInstruction<Id, Value>,
   navigation: NavBranch<Id, Value>,
   state: State<Id, Value>,
 ) => EffectToActionResult<Id, Value>;
@@ -93,7 +93,7 @@ export function createEffectToAction<Id, Value>(
   // Helpers
   // ----------------------------------
   function action(
-    reducerAction: ReducerAction<Id, Value>,
+    reducerAction: Action<Id, Value>,
   ): EffectToActionResult<Id, Value> {
     return {
       kind: 'action',
@@ -118,7 +118,7 @@ export function createEffectToAction<Id, Value>(
   // Returned Function
   // ----------------------------------
   function effectToAction(
-    effectAction: EffectAction<Id, Value>,
+    effectAction: ActionInstruction<Id, Value>,
     navigation: NavBranch<Id, Value>,
     state: State<Id, Value>,
   ): EffectToActionResult<Id, Value> {

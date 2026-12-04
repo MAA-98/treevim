@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "dirvi-apis": "workspace:*",
-    "fp-ts": "^2.16.11",
+    "effect": "^4.2.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

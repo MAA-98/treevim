@@ -1,11 +1,13 @@
-import * as o from 'fp-ts/Option';
-import * as e from 'fp-ts/Either';
-import { pipe } from 'fp-ts/function';
+import { Option, Result } from 'effect';
 
 import type { ToolDefinition } from 'dirvi-apis';
 
 import type { State, StateMethods } from '../../state-and-nav/index.js';
-import type { Effect, EffectAction, Intent } from '../domain/index.js';
+import type {
+  Instruction,
+  ActionInstruction,
+  Intent,
+} from '../domain/index.js';
 
 import { toolInvocationParser } from './tool-invocation-parser.js';
 import { parseExCommand } from './parse-ex-command.js';
@@ -20,25 +22,25 @@ import { parseNormalCommand } from './parse-normal-command.js';
  * @typeParam Id - The sibling-unique tree-node ID type.
  * @typeParam Value - Application-owned data stored in each tree node.
  */
-export type IntentToEffect<Id, Value> = (
+export type IntentToInstruction<Id, Value> = (
   intent: Intent,
   state: State<Id, Value>,
-) => o.Option<Effect<Id, Value>>;
+) => Option.Option<Instruction<Id, Value>>;
 
 function dispatchAction<Id, Value>(
-  action: EffectAction<Id, Value>,
-): Effect<Id, Value> {
+  action: ActionInstruction<Id, Value>,
+): Instruction<Id, Value> {
   return {
     effectType: 'dispatchEffectAction',
     action,
   };
 }
 
-export function createIntentToEffect<Id, Value>(
+export function createIntentToInstruction<Id, Value>(
   customNormalCommands: ReadonlySet<string>,
   stateApi: StateMethods<Id, Value>,
   tools: ReadonlyMap<string, ToolDefinition<any>>,
-): IntentToEffect<Id, Value> {
+): IntentToInstruction<Id, Value> {
   return (intent, state) => {
     switch (intent.intentType) {
       case 'normalRight':
@@ -48,29 +50,29 @@ export function createIntentToEffect<Id, Value>(
         return normalInteractLeftToEffect(state, stateApi);
 
       case 'normalDown':
-        return o.some(
+        return Option.some(
           dispatchAction<Id, Value>({
             effectActionType: 'nextEntry',
           }),
         );
 
       case 'normalUp':
-        return o.some(
+        return Option.some(
           dispatchAction<Id, Value>({
             effectActionType: 'prevEntry',
           }),
         );
 
       case 'setNormalBuffer':
-        return o.some(
+        return Option.some(
           normalBufferToEffect<Id, Value>(
             customNormalCommands,
             intent.normalBuffer,
           ),
         );
-        
+
       case 'enterLineMode':
-        return o.some({
+        return Option.some({
           effectType: 'setInputState',
           inputState: {
             inputMode: 'lineInput',
@@ -79,7 +81,7 @@ export function createIntentToEffect<Id, Value>(
         });
 
       case 'setLine':
-        return o.some({
+        return Option.some({
           effectType: 'setInputState',
           inputState: {
             inputMode: 'lineInput',
@@ -88,7 +90,7 @@ export function createIntentToEffect<Id, Value>(
         });
 
       case 'exitLineMode': {
-        return o.some({
+        return Option.some({
           effectType: 'setInputState',
           inputState: {
             inputMode: 'normal',
@@ -103,7 +105,7 @@ export function createIntentToEffect<Id, Value>(
         const { line } = intent;
 
         if (line.startsWith('!')) {
-          return o.some({
+          return Option.some({
             effectType: 'userCode',
             code: line.slice(1),
           });
@@ -117,30 +119,29 @@ export function createIntentToEffect<Id, Value>(
         const commandName = /^\S+/.exec(command)?.[0];
 
         if (commandName !== undefined && tools.has(commandName)) {
-          if (e.isLeft(result)) {
-            return o.some({
+          if (Result.isFailure(result)) {
+            return Option.some({
               effectType: 'emitError',
-              message: `${result.left.message} at position ${result.left.position}`,
+              message: `${result.failure.message} at position ${result.failure.position}`,
             });
           }
 
-          if (o.isNone(result.right)) {
+          if (Option.isNone(result.success)) {
             // Defensive: a nonempty command name was found above.
-            return o.some(clearBuffer<Id, Value>());
+            return Option.some(clearBuffer<Id, Value>());
           }
 
-          return o.some({
+          return Option.some({
             effectType: 'invokeTool',
-            name: result.right.value.name,
-            input: result.right.value.input,
+            name: result.success.value.name,
+            input: result.success.value.input,
           });
         }
 
         // Not a registered tool: preserve the existing Ex behavior.
         // Clear and exit line mode when the Ex command is empty.
-        return pipe(
-          parseExCommand<Id, Value>(line),
-          o.alt(() => o.some(clearBuffer<Id, Value>())),
+        return Option.orElse(parseExCommand<Id, Value>(line), () =>
+          Option.some(clearBuffer<Id, Value>()),
         );
       }
     }
@@ -161,28 +162,28 @@ export function createIntentToEffect<Id, Value>(
 function normalInteractRightToEffect<Id, Value>(
   state: State<Id, Value>,
   stateApi: StateMethods<Id, Value>,
-): o.Option<Effect<Id, Value>> {
+): Option.Option<Instruction<Id, Value>> {
   const currentEntry = stateApi.getNodeAtCursor(state);
 
   if (currentEntry === undefined) {
-    return o.none;
+    return Option.none();
   }
 
   const path = stateApi.cursorPath(state);
 
   if (path === undefined) {
-    return o.none;
+    return Option.none();
   }
   
   switch (stateApi.treeMethods.kind(currentEntry)) {
     case 'unloaded-branch':
-      return o.some({
+      return Option.some({
         effectType: 'loadBranchEntries',
         path,
       });
 
     case 'loaded-branch':
-      return o.some(
+      return Option.some(
         dispatchAction<Id, Value>({
           effectActionType: 'setBranchEntries',
           path,
@@ -191,7 +192,7 @@ function normalInteractRightToEffect<Id, Value>(
       );
 
     case 'leaf':
-      return o.none;
+      return Option.none();
   }
 }
 
@@ -204,12 +205,12 @@ function normalInteractRightToEffect<Id, Value>(
 function normalInteractLeftToEffect<Id, Value>(
   state: State<Id, Value>,
   stateApi: StateMethods<Id, Value>,
-): o.Option<Effect<Id, Value>> {
+): Option.Option<Instruction<Id, Value>> {
   if (stateApi.isCursorRoot(state)) {
-    return o.none;
+    return Option.none();
   }
 
-  return o.some(
+  return Option.some(
     dispatchAction<Id, Value>({
       effectActionType: 'navigateToParent',
     }),
@@ -220,7 +221,7 @@ function normalInteractLeftToEffect<Id, Value>(
 // Normal mode
 // =============================================================================
 
-function keepNormalBuffer<Id, Value>(normalBuffer: string): Effect<Id, Value> {
+function keepNormalBuffer<Id, Value>(normalBuffer: string): Instruction<Id, Value> {
   return {
     effectType: 'setInputState',
     inputState: {
@@ -230,7 +231,7 @@ function keepNormalBuffer<Id, Value>(normalBuffer: string): Effect<Id, Value> {
   };
 }
 
-function clearBuffer<Id, Value>(): Effect<Id, Value> {
+function clearBuffer<Id, Value>(): Instruction<Id, Value> {
   return {
     effectType: 'setInputState',
     inputState: {
@@ -252,7 +253,7 @@ function clearBuffer<Id, Value>(): Effect<Id, Value> {
 function normalBufferToEffect<Id, Value>(
   customNormalCommands: ReadonlySet<string>,
   updatedNormalBuffer: string,
-): Effect<Id, Value> {
+): Instruction<Id, Value> {
   if (customNormalCommands.has(updatedNormalBuffer)) {
     return {
       effectType: 'userNormalCommand',

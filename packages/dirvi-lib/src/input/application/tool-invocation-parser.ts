@@ -1,5 +1,4 @@
-import * as e from 'fp-ts/Either';
-import * as o from 'fp-ts/Option';
+import { Option, Result } from 'effect';
 
 type ScalarValue = string | number | boolean | null;
 
@@ -13,9 +12,9 @@ export type ToolInvocationParserError = Readonly<{
   position: number;
 }>;
 
-export type ParseToolInvocationResult = e.Either<
-  ToolInvocationParserError,
-  o.Option<ToolInvocation>
+export type ParseToolInvocationResult = Result.Result<
+  Option.Option<ToolInvocation>,
+  ToolInvocationParserError
 >;
 
 /**
@@ -26,8 +25,8 @@ export type ParseToolInvocationResult = e.Either<
  * and objects are reserved for future support.
  *
  * @param commandLine - The Ex command line to parse.
- * @returns `Right(Some(invocation))` for a valid invocation,
- * `Right(None)` for an empty command line, or `Left(error)` for invalid input.
+ * @returns `Success(Some(invocation))` for a valid invocation,
+ * `Success(None)` for an empty command line, or `Failure(error)` for invalid input.
  * Error positions are zero-based UTF-16 offsets into `commandLine`.
  */
 export function toolInvocationParser(
@@ -44,7 +43,7 @@ export function toolInvocationParser(
   const error = (
     message: string,
     position = index,
-  ): ParseToolInvocationResult => e.left({ message, position });
+  ): ParseToolInvocationResult => Result.fail({ message, position });
 
   skipWhitespace();
 
@@ -56,7 +55,7 @@ export function toolInvocationParser(
   skipWhitespace();
 
   if (index === commandLine.length) {
-    return e.right(o.none);
+    return Result.succeed(Option.none());
   }
 
   const nameMatch = /^\S+/.exec(commandLine.slice(index));
@@ -77,7 +76,7 @@ export function toolInvocationParser(
     const keyMatch = /^[^\s=]+/.exec(commandLine.slice(index));
 
     if (keyMatch === null) {
-      return e.left({ message: 'Expected an argument name', position: keyPosition });
+      return Result.fail({ message: 'Expected an argument name', position: keyPosition });
     }
 
     const key = keyMatch[0];
@@ -169,8 +168,8 @@ export function toolInvocationParser(
     entries.set(key, value);
   }
   
-  return e.right(
-    o.some({
+  return Result.succeed(
+    Option.some({
       name,
       input: Object.fromEntries(entries),
     }),

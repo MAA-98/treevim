@@ -6,7 +6,7 @@ import type {
 } from '../../state-and-nav/index.js';
 import type { NavMethods } from '../../state-and-nav/index.js';
 import type { State, StateMethods } from '../../state-and-nav/index.js';
-import type { ReducerAction } from './reducer-action.js';
+import type { Action } from './action.js';
 
 function firstAvailableAdditionalFoldIndex<Id, Value>(
   foldsApi: FoldMethods<Id, Value>,
@@ -23,14 +23,14 @@ function firstAvailableAdditionalFoldIndex<Id, Value>(
 
 export type Reducer<Id, Value> = (
   state: State<Id, Value>,
-  action: ReducerAction<Id, Value>,
+  action: Action<Id, Value>,
 ) => State<Id, Value>;
 
 export function createReducer<Id, Value>(
-  stateApi: StateMethods<Id, Value>,
-  navNodeApi: NavMethods<Id, Value>,
+  stateMethods: StateMethods<Id, Value>,
+  navMethods: NavMethods<Id, Value>,
 ): Reducer<Id, Value> {
-  const { treeMethods, foldMethods, cursorMethods } = stateApi;
+  const { treeMethods, foldMethods, cursorMethods } = stateMethods;
 
   /**
    * Preserve the cursor if its position remains navigable. Otherwise, move it
@@ -38,9 +38,9 @@ export function createReducer<Id, Value>(
    * visible ancestor.
    */
   function reconcileCursor(state: State<Id, Value>): State<Id, Value> {
-    const navigation = navNodeApi.from(
-      stateApi.getRoot(state),
-      stateApi.getFolds(state),
+    const navigation = navMethods.from(
+      stateMethods.getRoot(state),
+      stateMethods.getFolds(state),
     );
 
     if (navigation === undefined || navigation.children === null) {
@@ -48,10 +48,10 @@ export function createReducer<Id, Value>(
       throw new Error('Cannot navigate state: root is not a loaded branch.');
     }
 
-    const cursor = stateApi.getCursor(state);
+    const cursor = stateMethods.getCursor(state);
     const positions: Cursor<Id>[] = [
       { path: [] },
-      ...navNodeApi.cursors(navigation.children),
+      ...navMethods.cursors(navigation.children),
     ];
 
     if (positions.some((position) => cursorMethods.equal(position, cursor))) {
@@ -65,27 +65,27 @@ export function createReducer<Id, Value>(
 
       if (entryId !== undefined) {
         const parentPath = path.slice(0, -1);
-        const parent = navNodeApi.getNodeAtPath(
+        const parent = navMethods.getNodeAtPath(
           navigation.children,
           parentPath,
         );
 
         const foldEntry = parent?.entries.find(
           (entry) =>
-            navNodeApi.entryIsFold(entry) &&
+            navMethods.entryIsFold(entry) &&
             entry.folded.some(
               (foldedEntry) =>
-                !navNodeApi.entryIsFold(foldedEntry) &&
+                !navMethods.entryIsFold(foldedEntry) &&
                 foldedEntry.id === entryId,
             ),
         );
 
-        if (foldEntry !== undefined && navNodeApi.entryIsFold(foldEntry)) {
+        if (foldEntry !== undefined && navMethods.entryIsFold(foldEntry)) {
           const firstEntry = foldEntry.folded.find(
-            (entry) => !navNodeApi.entryIsFold(entry),
+            (entry) => !navMethods.entryIsFold(entry),
           );
 
-          if (firstEntry !== undefined && !navNodeApi.entryIsFold(firstEntry)) {
+          if (firstEntry !== undefined && !navMethods.entryIsFold(firstEntry)) {
             const foldCursor: Cursor<Id> = {
               parentPath,
               firstId: firstEntry.id,
@@ -96,7 +96,7 @@ export function createReducer<Id, Value>(
                 cursorMethods.equal(position, foldCursor),
               )
             ) {
-              return stateApi.update(state, { cursor: foldCursor }) ?? state;
+              return stateMethods.update(state, { cursor: foldCursor }) ?? state;
             }
           }
         }
@@ -108,7 +108,7 @@ export function createReducer<Id, Value>(
             cursorMethods.equal(position, nodeCursor),
           )
         ) {
-          return stateApi.update(state, { cursor: nodeCursor }) ?? state;
+          return stateMethods.update(state, { cursor: nodeCursor }) ?? state;
         }
       }
 
@@ -116,14 +116,14 @@ export function createReducer<Id, Value>(
     }
 
     // The root cursor is always included in `positions`.
-    return stateApi.update(state, { cursor: { path: [] } }) ?? state;
+    return stateMethods.update(state, { cursor: { path: [] } }) ?? state;
   }
 
   function update(
     state: State<Id, Value>,
     changes: Parameters<StateMethods<Id, Value>['update']>[1],
   ): State<Id, Value> {
-    const nextState = stateApi.update(state, changes);
+    const nextState = stateMethods.update(state, changes);
 
     return nextState === undefined ? state : reconcileCursor(nextState);
   }
@@ -135,7 +135,7 @@ export function createReducer<Id, Value>(
 
       case 'updateBranch': {
         const root = treeMethods.updateAtPath(
-          stateApi.getRoot(state),
+          stateMethods.getRoot(state),
           action.path,
           (node) => {
             /*
@@ -184,7 +184,7 @@ export function createReducer<Id, Value>(
 
         const parentPath = action.path.slice(0, -1);
         const folds = foldMethods.hideEntryAtPath(
-          stateApi.getFolds(state),
+          stateMethods.getFolds(state),
           action.foldTreeIndex,
           parentPath,
           entryId,
@@ -201,7 +201,7 @@ export function createReducer<Id, Value>(
       }
 
       case 'removeFromFoldTree': {
-        let folds = stateApi.getFolds(state);
+        let folds = stateMethods.getFolds(state);
 
         if (action.entryIds === null) {
           const nextFolds = foldMethods.showAllHiddenEntriesAtPath(
@@ -240,7 +240,7 @@ export function createReducer<Id, Value>(
 
       case 'fold': {
         const folds = foldMethods.activateAtIndex(
-          stateApi.getFolds(state),
+          stateMethods.getFolds(state),
           action.foldTreeIndex,
         );
 
@@ -249,7 +249,7 @@ export function createReducer<Id, Value>(
 
       case 'unfold': {
         const folds = foldMethods.deactivateAtIndex(
-          stateApi.getFolds(state),
+          stateMethods.getFolds(state),
           action.foldTreeIndex,
         );
 
@@ -258,7 +258,7 @@ export function createReducer<Id, Value>(
 
       case 'toggleFold': {
         const folds = foldMethods.toggleActiveAtIndex(
-          stateApi.getFolds(state),
+          stateMethods.getFolds(state),
           action.foldTreeIndex,
         );
 
@@ -266,7 +266,7 @@ export function createReducer<Id, Value>(
       }
 
       case 'createFoldTree': {
-        const currentFolds = stateApi.getFolds(state);
+        const currentFolds = stateMethods.getFolds(state);
         const index = firstAvailableAdditionalFoldIndex(
           foldMethods,
           currentFolds,
@@ -276,7 +276,7 @@ export function createReducer<Id, Value>(
           currentFolds,
           index,
           // Obtain this through the actual TreeMethods root-ID operation.
-          treeMethods.id(stateApi.getRoot(state)),
+          treeMethods.id(stateMethods.getRoot(state)),
           {
             name: action.name,
             description: null,
@@ -287,7 +287,7 @@ export function createReducer<Id, Value>(
       }
 
       case 'deleteFoldTree': {
-        const currentFolds = stateApi.getFolds(state);
+        const currentFolds = stateMethods.getFolds(state);
         const index = foldMethods.getIndexByName(currentFolds, action.name);
 
         if (index === undefined || index === 0) {

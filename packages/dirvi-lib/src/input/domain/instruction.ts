@@ -2,15 +2,15 @@ import type { InputModeState } from './input-mode-state.js';
 import type { TreeNode } from '../../state-and-nav/index.js';
 
 /**
- * An effect is some execution to be done in `App`, that could affect the shell
- * or current app of dirvi.
+ * An instruction is some execution to be done in `App`, that could affect the
+ * shell or current app of dirvi.
  *
  * It is produced by interpreting an intent against the current state.
  *
  * @typeParam Id - The sibling-unique tree-node ID type.
  * @typeParam Value - Application-owned data stored in each tree node.
  */
-export type Effect<Id, Value> =
+export type Instruction<Id, Value> =
   | Readonly<{
       effectType: 'quit';
       exitMessage: string;
@@ -25,20 +25,11 @@ export type Effect<Id, Value> =
     }>
   | Readonly<{
       effectType: 'dispatchEffectAction';
-      action: EffectAction<Id, Value>;
+      action: ActionInstruction<Id, Value>;
     }>
   | Readonly<{
       effectType: 'loadBranchEntries';
       path: readonly Id[];
-    }>
-  | Readonly<{
-      effectType: 'saveView';
-      name: string;
-      overwrite: boolean;
-    }>
-  | Readonly<{
-      effectType: 'loadView';
-      name: string;
     }>
   | Readonly<{
       effectType: 'setInputState';
@@ -85,7 +76,7 @@ export type FoldTreeReference =
  * @typeParam Id - The sibling-unique tree-node ID type.
  * @typeParam Value - Application-owned data stored in each tree node.
  */
-export type EffectAction<Id, Value> =
+export type ActionInstruction<Id, Value> =
   | Readonly<{
       effectActionType: 'setBranchEntries';
       path: readonly Id[];

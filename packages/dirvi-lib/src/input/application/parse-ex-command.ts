@@ -1,6 +1,6 @@
-import * as o from 'fp-ts/lib/Option.js';
+import { Option } from 'effect';
 
-import type { Effect } from '../domain/index.js';
+import type { Instruction } from '../domain/index.js';
 
 const DEFAULT_FOLD_TREE_NAME = 'default';
 
@@ -19,11 +19,11 @@ const DEFAULT_FOLD_TREE_NAME = 'default';
  */
 export function parseExCommand<Id, Value>(
   commandLine: string,
-): o.Option<Effect<Id, Value>> {
+): Option.Option<Instruction<Id, Value>> {
   const command = commandLine.trimStart().replace(/^:+/, '').trimStart();
 
   if (command === '') {
-    return o.none;
+    return Option.none();
   }
 
   // Split into:
@@ -37,7 +37,7 @@ export function parseExCommand<Id, Value>(
 
   // Empty command
   if (commandName === undefined) {
-    return o.none;
+    return Option.none();
   }
 
   // Built-ins have whitespace-based argument parsing.
@@ -48,19 +48,19 @@ export function parseExCommand<Id, Value>(
   
   switch (commandName) {
     case 'q':
-      return o.some({
+      return Option.some({
         effectType: 'quit',
         exitMessage: '',
       });
 
     case 'app':
-      return o.some(parseAppCommand<Id, Value>(commandArgs));
+      return Option.some(parseAppCommand<Id, Value>(commandArgs));
 
     case 'fold':
-      return o.some(parseFoldCommand<Id, Value>(commandArgs));
+      return Option.some(parseFoldCommand<Id, Value>(commandArgs));
 
     default:
-      return o.some({
+      return Option.some({
         effectType: 'emitError',
         message: `Unrecognized command: "${commandLine}"`,
       });
@@ -69,12 +69,12 @@ export function parseExCommand<Id, Value>(
 
 function parseAppCommand<Id, Value>(
   commandArgs: readonly string[],
-): Effect<Id, Value> {
+): Instruction<Id, Value> {
   const [firstArgument, ...remainingArguments] = commandArgs;
   const badArgs = {
     effectType: 'emitError',
     message: `Unrecognized command arguments: app ${commandArgs.join(' ')}`,
-  } satisfies Effect<Id, Value>;
+  } satisfies Instruction<Id, Value>;
 
   switch (firstArgument) {
     case 'list':
@@ -117,12 +117,12 @@ function parseAppCommand<Id, Value>(
 
 function parseFoldCommand<Id, Value>(
   commandArgs: readonly string[],
-): Effect<Id, Value> {
+): Instruction<Id, Value> {
   const [subcommand, name] = commandArgs;
   const badArgs = {
     effectType: 'emitError',
     message: `Unrecognized command arguments: fold ${commandArgs.join(' ')}`,
-  } satisfies Effect<Id, Value>;
+  } satisfies Instruction<Id, Value>;
 
   switch (subcommand) {
     case 'create':

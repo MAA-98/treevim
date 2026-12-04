@@ -4,13 +4,12 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
-  useReducer,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import { z } from 'zod';
-import * as o from 'fp-ts/Option';
-import { pipe } from 'fp-ts/function';
+import { Option, pipe } from 'effect';
 
 import type {
   AppApi,
@@ -21,16 +20,17 @@ import type {
 } from 'dirvi-apis';
 import type {
   AppMethods,
-  Effect,
+  Instruction,
   EffectToAction,
   InputModeState,
-  IntentToEffect,
+  IntentToInstruction,
   NavBranch,
   Reducer,
   State,
   Feedback,
   UserInput,
 } from 'dirvi-lib';
+import { createAppRuntime } from 'dirvi-lib';
 import { createFeedbackApi, userInputToIntent } from 'dirvi-lib';
 
 import type { ActiveTools } from '../domain/active-tools.js';
@@ -65,7 +65,7 @@ type AppProps<Id, Value> = {
   };
   onInitialMessageShown: () => void;
   reducer: Reducer<Id, Value>;
-  intentToEffect: IntentToEffect<Id, Value>;
+  intentToInstruction: IntentToInstruction<Id, Value>;
   effectToAction: EffectToAction<Id, Value>;
   activeTools?: ActiveTools;
   onError?: (error: Error) => void;
@@ -83,17 +83,16 @@ export function App<Id, Value>({
   initialMessage,
   onInitialMessageShown,
   reducer,
-  intentToEffect,
+  intentToInstruction,
   effectToAction,
   activeTools,
   onError,
 }: AppProps<Id, Value>) {
+  const [runtime] = useState(() => createAppRuntime(reducer, initialState));
+  const state = useSyncExternalStore(runtime.subscribe, runtime.getState);
+  const dispatch = runtime.dispatch;
+  
   const ScreenRenderer = screenRenderer;
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const stateRef = useRef(state); // Gives `subscribeToResync` callback a way to
-  // see current state
-  stateRef.current = state;
-
   const navEntry: NavBranch<Id, Value> = useMemo(() => {
     const root = appMethods.stateMethods.getRoot(state);
     const folds = appMethods.stateMethods.getFolds(state);
@@ -137,7 +136,7 @@ export function App<Id, Value>({
     const resync = createResync(appMethods.stateMethods, appMethods.navMethods);
 
     const unsubscribe = appMethods.subscribeToResync(() => {
-      const oldState = stateRef.current;
+      const oldState = runtime.getState();
 
       void resync(oldState, appMethods.loadChildren)
         .then((newState) => {
@@ -190,11 +189,12 @@ export function App<Id, Value>({
 
   const appApi = useMemo<AppApi>(
     () => ({
-      pathAtCursor: () => appMethods.stateMethods.cursorPath(stateRef.current),
+      pathAtCursor: () =>
+        appMethods.stateMethods.cursorPath(runtime.getState()),
       // TODO: Implement with appMethods
       //valueAtCursor: () => 'test value',
       visiblePaths: () => {
-        const state = stateRef.current;
+        const state = runtime.getState();
         const root = appMethods.stateMethods.getRoot(state);
         const folds = appMethods.stateMethods.getFolds(state);
         const navigation = appMethods.navMethods.from(root, folds);
@@ -209,7 +209,7 @@ export function App<Id, Value>({
       },
       folds: {
         list: () => {
-          const folds = appMethods.stateMethods.getFolds(stateRef.current);
+          const folds = appMethods.stateMethods.getFolds(runtime.getState());
           const foldMethods = appMethods.stateMethods.foldMethods;
 
           return [...foldMethods.indexes(folds)].map((index) => ({
@@ -223,7 +223,7 @@ export function App<Id, Value>({
         feedbackApi.addMessage(message, type);
       },
     }),
-    [feedbackApi, appMethods.stateMethods, appMethods.navMethods],
+    [feedbackApi, appMethods.stateMethods, appMethods.navMethods, runtime],
   );
 
   // ===========================================================================
@@ -240,7 +240,6 @@ export function App<Id, Value>({
     [tools, shellApi, appApi],
   );
   
-  //const toolRevision = useMemo(() => randomUUID(), []);
   const toolExecution = useRef<AbortController | undefined>(undefined);
 
   useEffect(() => {
@@ -303,7 +302,7 @@ export function App<Id, Value>({
   // Executing Effects
   // ===========================================================================
   const executeEffect = useCallback(
-    (effect: Effect<Id, Value> | undefined): void => {
+    (effect: Instruction<Id, Value> | undefined): void => {
       if (effect === undefined) {
         return;
       }
@@ -518,7 +517,7 @@ export function App<Id, Value>({
           return;
       }
     },
-    [appMethods, effectToAction, navEntry, state, shellApi, appApi, clearInputState, normalCommands, executeCode, toolInvoker],
+    [appMethods, effectToAction, navEntry, state, shellApi, appApi, clearInputState, normalCommands, executeCode, toolInvoker, dispatch],
   );
 
   // ===========================================================================
@@ -528,17 +527,17 @@ export function App<Id, Value>({
     (userInput: UserInput) => {
       pipe(
         userInputToIntent(userInput, inputState),
-        o.chain((intent) => intentToEffect(intent, state)),
-        o.match(
-          () => {},
-          (effectResult) => {
+        Option.flatMap((intent) => intentToInstruction(intent, state)),
+        Option.match({
+          onNone: () => {},
+          onSome: (effectResult) => {
             setFeedback(undefined);
             executeEffect(effectResult);
           },
-        ),
+        }),
       );
     },
-    [executeEffect, inputState, intentToEffect, state],
+    [executeEffect, inputState, intentToInstruction, state],
   );
 
   // ===========================================================================

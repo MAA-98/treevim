@@ -33,7 +33,7 @@ npm install -g @mak-98/treevim@latest
 
 Requirements:
 
-- Node.js 22.19.0 or later
+- Node.js 24.0.0 or later
 - npm
 
 ## Usage
@@ -53,7 +53,7 @@ To customize treevim and use other apps, add an `init.mjs` at:
 - `~/.config/treevim/init.mjs` by default, or
 - `$XDG_CONFIG_HOME/treevim/init.mjs` if `XDG_CONFIG_HOME` is set.
 
-`XDG_CONFIG_HOME` must be an absolute path. See `examples/` for starting points.
+`XDG_CONFIG_HOME` must be an absolute path. See `examples/` for writing configurations in TS.
 
 For command-line options:
 

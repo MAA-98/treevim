@@ -1,4 +1,4 @@
-import * as o from 'fp-ts/Option';
+import { Option } from 'effect';
 import type { UserInput, InputModeState, Intent } from '../domain/index.js';
 
 /**
@@ -14,7 +14,7 @@ import type { UserInput, InputModeState, Intent } from '../domain/index.js';
 export function userInputToIntent(
   userInput: UserInput,
   inputModeState: InputModeState,
-): o.Option<Intent> {
+): Option.Option<Intent> {
   switch (inputModeState.inputMode) {
     case 'normal':
       return normalUserInputToIntent(userInput, inputModeState.normalBuffer);
@@ -27,10 +27,10 @@ export function userInputToIntent(
 function normalUserInputToIntent(
   userInput: UserInput,
   normalBuffer: string,
-): o.Option<Intent> {
+): Option.Option<Intent> {
   // Esc cancels of current key sequence
   if (userInput.userInputType === 'esc') {
-    return o.some({
+    return Option.some({
       intentType: 'setNormalBuffer',
       normalBuffer: '',
     });
@@ -40,60 +40,60 @@ function normalUserInputToIntent(
     case 'character':
       if (normalBuffer === '') {
         if (userInput.string === ':') {
-          return o.some({
+          return Option.some({
             intentType: 'enterLineMode',
             type: 'ex',
           });
         }
 
         if (userInput.string === '!') {
-          return o.some({
+          return Option.some({
             intentType: 'enterLineMode',
             type: 'code',
           });
         }
       }
 
-      return o.some({
+      return Option.some({
         intentType: 'setNormalBuffer',
         normalBuffer: normalBuffer + userInput.string,
       });
 
     case 'rightArrow':
-      return o.some({
+      return Option.some({
         intentType: 'normalRight',
       });
 
     case 'leftArrow':
-      return o.some({
+      return Option.some({
         intentType: 'normalLeft',
       });
 
     case 'downArrow':
-      return o.some({
+      return Option.some({
         intentType: 'normalDown',
       });
 
     case 'upArrow':
-      return o.some({
+      return Option.some({
         intentType: 'normalUp',
       });
   }
-  return o.none;
+  return Option.none();
 }
 
 function commandUserInputToIntent(
   userInput: UserInput,
   commandLine: string,
-): o.Option<Intent> {
+): Option.Option<Intent> {
   if (userInput.userInputType === 'esc') {
-    return o.some({
+    return Option.some({
       intentType: 'exitLineMode',
     });
   }
 
   if (userInput.userInputType === 'enter') {
-    return o.some({
+    return Option.some({
       intentType: 'submitLine',
       line: commandLine,
     });
@@ -101,22 +101,22 @@ function commandUserInputToIntent(
 
   if (userInput.userInputType === 'backspace') {
     if (commandLine.length < 2) {
-      return o.some({
+      return Option.some({
         intentType: 'exitLineMode',
       });
     }
-    return o.some({
+    return Option.some({
       intentType: 'setLine',
       line: commandLine.slice(0, -1),
     });
   }
 
   if (userInput.userInputType === 'character') {
-    return o.some({
+    return Option.some({
       intentType: 'setLine',
       line: commandLine + userInput.string,
     });
   }
   
-  return o.none;
+  return Option.none();
 }

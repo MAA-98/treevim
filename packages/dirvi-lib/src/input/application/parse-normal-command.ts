@@ -1,4 +1,4 @@
-import type { EffectAction } from '../domain/index.js';
+import type { ActionInstruction } from '../domain/index.js';
 import {
   tokenizeNormalCommand,
   type FoldCommand,
@@ -11,7 +11,7 @@ export type ParseNormalCommandResult<Id, Value> =
     }
   | {
       kind: 'complete';
-      action: EffectAction<Id, Value>;
+      action: ActionInstruction<Id, Value>;
     }
   | {
       kind: 'invalid';
@@ -131,7 +131,7 @@ function IntAndTokenToResult<Id, Value>(
 function foldCommandToAction<Id, Value>(
   foldCommand: FoldCommand,
   index: number,
-): EffectAction<Id, Value> {
+): ActionInstruction<Id, Value> {
   const foldTree = {
     foldTreeReferenceType: 'index' as const,
     index,
