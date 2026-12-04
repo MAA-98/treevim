@@ -1,4 +1,4 @@
-import { NavMethods, State, StateMethods, TreeNode } from 'dirvi-lib';
+import type { NavMethods, State, StateMethods, TreeNode } from 'dirvi-lib';
 
 /**
  * Creates an operation that reloads the materialized tree, reconciles its

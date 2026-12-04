@@ -1,5 +1,5 @@
-import { ShellApi } from './shell-api.js';
-import { AppApi } from './app-api.js';
+import type { ShellApi } from './shell-api.js';
+import type { AppApi } from './app-api.js';
 
 /**
  * General API for performing actions in a running Dirvi session.

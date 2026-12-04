@@ -1,5 +1,5 @@
 import * as o from 'fp-ts/Option';
-import { UserInput, InputModeState, Intent } from '../domain/index.js';
+import type { UserInput, InputModeState, Intent } from '../domain/index.js';
 
 /**
  * Converts a user input, mode and mode's buffer into an intent.

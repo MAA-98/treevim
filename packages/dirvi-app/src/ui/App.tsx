@@ -33,13 +33,13 @@ import type {
 } from 'dirvi-lib';
 import { createFeedbackApi, userInputToIntent } from 'dirvi-lib';
 
+import type { ActiveTools } from '../domain/active-tools.js';
 import { useView } from './hooks/useView.js';
 import type { AppScreenRenderer } from './app-screen-renderer.js';
 import type { NormalCommand } from '../domain/command.js';
 import { createResync } from '../application/create-resync.js';
 import { createExecuteCode } from '../infrastructure/create-execute-code.js';
 import { createToolInvoker } from '../application/create-tool-invoker.js';
-import { ActiveTools } from '../domain/active-tools.js';
 
 const invokeToolRequestSchema = z
   .object({

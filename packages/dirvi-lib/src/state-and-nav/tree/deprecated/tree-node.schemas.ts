@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SerializableKey, TreeNode } from './tree-node.types.js';
+import type { SerializableKey, TreeNode } from './tree-node.types.js';
 
 /**
  * Runtime schema for IDs that can be safely represented as serializable

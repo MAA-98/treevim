@@ -1,4 +1,4 @@
-import { JsonValue } from 'dirvi-apis';
+import type { JsonValue } from 'dirvi-apis';
 
 export type ToolInvoker = (
   name: string,

@@ -1,5 +1,5 @@
 import type { TreeNode, TreeMethods } from '../../tree/index.js';
-import { SerializableKey } from '../../tree/deprecated/tree-node.types.js';
+import type { SerializableKey } from '../../tree/deprecated/tree-node.types.js';
 
 /**
  * Application-specific state stored in each fold-tree node.

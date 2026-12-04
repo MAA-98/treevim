@@ -4,7 +4,7 @@ import type { Config, HighlightResolver, HighlightSpan, UiHighlightToken } from 
 import { colorConfigToInkColor, View } from '@mak-98/dirvi-app';
 
 import { ViewRowComponent } from './ViewRowComponent.js';
-import { StyledSpan } from '../../domain/styled-span.js';
+import type { StyledSpan } from '../../domain/styled-span.js';
 
 type ViewRowsComponentProps = {
   view: View;

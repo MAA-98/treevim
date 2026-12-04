@@ -1,6 +1,6 @@
 import * as fc from 'fast-check';
 
-import { TreeNodeModel } from './tree-node.model.js';
+import type { TreeNodeModel } from './tree-node.model.js';
 
 /**
  * The ID and Values types used for the generated test trees.

@@ -6,7 +6,7 @@ import {
   newBranchesOrNullArb,
   nodesArrayAndBranchPathArb,
   nodeAndPathAndExpectedArb,
-  StringNode,
+  type StringNode,
 } from './tree-node.arb.js';
 
 const api = createTreeNodeApi<string, StringNode>();

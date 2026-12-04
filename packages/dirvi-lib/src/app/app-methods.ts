@@ -1,5 +1,5 @@
 import type { NavMethods, StateMethods } from '../state-and-nav/index.js';
-import { TreeNode } from '../state-and-nav/index.js';
+import type { TreeNode } from '../state-and-nav/index.js';
 import type { NodePresenter, NodePresenterOptions } from 'dirvi-apis';
 
 export type AppMethods<Id, Value> = Readonly<{

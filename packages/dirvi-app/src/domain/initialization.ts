@@ -4,7 +4,7 @@ import type {
   HighlightResolver, ToolDefinition,
 } from 'dirvi-apis';
 
-import { NormalCommand } from './command.js';
+import type { NormalCommand } from './command.js';
 
 /**
  * Resolved startup state produced by evaluating `init.mjs`.
