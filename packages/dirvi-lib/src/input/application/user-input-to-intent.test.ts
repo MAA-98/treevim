@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import type { InputModeState, UserInput } from '../domain/index.js';
+import type { InputState } from 'dirvi-apis';
+import type { UserInput } from '../domain/index.js';
 import { userInputToIntent } from './user-input-to-intent.js';
 
-function normalInputState(normalBuffer = ''): InputModeState {
+function normalInputState(normalBuffer = ''): InputState {
   return {
-    inputMode: 'normal',
+    mode: 'normal',
     normalBuffer,
   };
 }
 
-function commandInputState(commandLine = ':'): InputModeState {
+function commandInputState(commandLine = ':'): InputState {
   return {
-    inputMode: 'lineInput',
+    mode: 'lineInput',
     line: commandLine,
   };
 }

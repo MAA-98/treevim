@@ -1,26 +1,30 @@
 import { Option } from 'effect';
-import type { UserInput, InputModeState, Intent } from '../domain/index.js';
+import type { InputState } from 'dirvi-apis';
+
+import type { UserInput, Intent } from '../domain/index.js';
 
 /**
  * Converts a user input, mode and mode's buffer into an intent.
  *
- * By design "intent = input + mode + modeState", so it interprets the key
- * inputs depending on the mode and mode's buffer. No other context.
+ * By design "input + mode state -> intent", so it interprets the key
+ * inputs depending on the mode and its buffer. No other context.
+ *
+ * Intended to be "pure", but not enforced to be so.
  *
  * @param userInput - the user input pressed now.
- * @param inputModeState - the current mode and the user inputs so far.
+ * @param inputState - the current mode and the user inputs so far.
  * @returns The user's intent.
  */
 export function userInputToIntent(
   userInput: UserInput,
-  inputModeState: InputModeState,
+  inputState: InputState,
 ): Option.Option<Intent> {
-  switch (inputModeState.inputMode) {
+  switch (inputState.mode) {
     case 'normal':
-      return normalUserInputToIntent(userInput, inputModeState.normalBuffer);
+      return normalUserInputToIntent(userInput, inputState.normalBuffer);
 
     case 'lineInput':
-      return commandUserInputToIntent(userInput, inputModeState.line);
+      return commandUserInputToIntent(userInput, inputState.line);
   }
 }
 
@@ -42,14 +46,14 @@ function normalUserInputToIntent(
         if (userInput.string === ':') {
           return Option.some({
             intentType: 'enterLineMode',
-            type: 'ex',
+            lineModeType: 'ex',
           });
         }
 
         if (userInput.string === '!') {
           return Option.some({
             intentType: 'enterLineMode',
-            type: 'code',
+            lineModeType: 'code',
           });
         }
       }
@@ -61,22 +65,26 @@ function normalUserInputToIntent(
 
     case 'rightArrow':
       return Option.some({
-        intentType: 'normalRight',
+        intentType: 'normalArrow',
+        direction: 'right'
       });
 
     case 'leftArrow':
       return Option.some({
-        intentType: 'normalLeft',
+        intentType: 'normalArrow',
+        direction: 'left',
       });
 
     case 'downArrow':
       return Option.some({
-        intentType: 'normalDown',
+        intentType: 'normalArrow',
+        direction: 'down',
       });
 
     case 'upArrow':
       return Option.some({
-        intentType: 'normalUp',
+        intentType: 'normalArrow',
+        direction: 'up',
       });
   }
   return Option.none();

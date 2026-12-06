@@ -1,10 +1,9 @@
 import type { ComponentType } from 'react';
 
-import type { Config, HighlightResolver } from 'dirvi-apis';
+import type { Config, HighlightResolver, InputState } from 'dirvi-apis';
 import type {
   Feedback,
   FeedbackApi,
-  InputModeState,
   UserInput,
 } from 'dirvi-lib';
 
@@ -22,7 +21,7 @@ export type AppScreenProps = {
   readonly feedbackApi: FeedbackApi;
   readonly config: Config;
   readonly highlightResolver: HighlightResolver;
-  readonly inputState: InputModeState;
+  readonly inputState: InputState;
 
   readonly handleInput: (userInput: UserInput) => void;
   readonly onRowsChange: (rows: number) => void;

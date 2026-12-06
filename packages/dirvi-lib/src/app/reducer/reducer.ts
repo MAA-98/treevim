@@ -26,6 +26,13 @@ export type Reducer<Id, Value> = (
   action: Action<Id, Value>,
 ) => State<Id, Value>;
 
+/**
+ * Produced reducer must preserve immutability, i.e. when state changes value,
+ * the returned object must be new.
+ *
+ * @param stateMethods
+ * @param navMethods
+ */
 export function createReducer<Id, Value>(
   stateMethods: StateMethods<Id, Value>,
   navMethods: NavMethods<Id, Value>,

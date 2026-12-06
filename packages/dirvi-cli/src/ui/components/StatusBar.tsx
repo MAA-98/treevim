@@ -1,18 +1,17 @@
 import { Box, Text } from 'ink';
 
-import type { HighlightStyle } from 'dirvi-apis';
+import type { HighlightStyle, InputState } from 'dirvi-apis';
 import { colorConfigToInkColor } from '@mak-98/dirvi-app';
-import type { InputModeState } from 'dirvi-lib';
 
 export const STATUS_BAR_HEIGHT = 1;
 
 type StatusBarProps = {
-  inputState: InputModeState;
+  inputState: InputState;
   highlight: HighlightStyle | undefined;
 };
 
 export function StatusBar({ inputState, highlight }: StatusBarProps) {
-  const inputMode = inputState.inputMode;
+  const inputMode = inputState.mode;
 
   const color =
     highlight?.fg === undefined

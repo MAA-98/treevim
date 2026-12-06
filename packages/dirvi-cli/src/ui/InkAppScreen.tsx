@@ -1,11 +1,16 @@
 import { useEffect, useMemo } from 'react';
 import { Box, useInput, useWindowSize } from 'ink';
 
-import type { Config, FeedbackType, HighlightResolver, UiHighlightToken } from 'dirvi-apis';
+import type {
+  Config,
+  FeedbackType,
+  HighlightResolver,
+  InputState,
+  UiHighlightToken,
+} from 'dirvi-apis';
 import type {
   Feedback,
   FeedbackApi,
-  InputModeState,
   UserInput,
 } from 'dirvi-lib';
 import type { AppScreenRenderer } from '@mak-98/dirvi-app';
@@ -33,7 +38,7 @@ export const InkAppScreen: AppScreenRenderer = ({
   feedbackApi: FeedbackApi;
   config: Config;
   highlightResolver: HighlightResolver;
-  inputState: InputModeState;
+  inputState: InputState;
   handleInput: (userInput: UserInput) => void;
   onRowsChange: (rows: number) => void;
 }) => {
@@ -86,7 +91,7 @@ export const InkAppScreen: AppScreenRenderer = ({
   const feedbackBackground = feedbackHighlight?.bg;
 
   const statusBarToken: UiHighlightToken =
-    inputState.inputMode === 'lineInput'
+    inputState.mode === 'lineInput'
       ? 'ui.status-bar.command'
       : 'ui.status-bar.normal';
 

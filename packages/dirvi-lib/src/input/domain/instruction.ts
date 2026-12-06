@@ -1,4 +1,5 @@
-import type { InputModeState } from './input-mode-state.js';
+import type { InputState } from 'dirvi-apis';
+
 import type { TreeNode } from '../../state-and-nav/index.js';
 
 /**
@@ -33,7 +34,7 @@ export type Instruction<Id, Value> =
     }>
   | Readonly<{
       effectType: 'setInputState';
-      inputState: InputModeState;
+      inputState: InputState;
     }>
   | {
       effectType: 'userNormalCommand';

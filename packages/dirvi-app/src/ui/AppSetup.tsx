@@ -5,7 +5,6 @@ import type { AppMethods, State } from 'dirvi-lib';
 import { createTreeMethods } from 'dirvi-lib';
 import {
   createEffectToAction,
-  createIntentToInstruction,
   createReducer,
 } from 'dirvi-lib';
 
@@ -155,15 +154,15 @@ export function AppSetup<Id, Value>({
     [appMethods.stateMethods, appMethods.navMethods],
   );
 
-  const intentToEffect = useMemo(
-    () =>
-      createIntentToInstruction(
-        new Set(normalCommands.keys()),
-        appMethods.stateMethods,
-        tools
-      ),
-    [appMethods.stateMethods, normalCommands, tools],
-  );
+  // const intentToInstruction = useMemo(
+  //   () =>
+  //     createIntentToInstruction(
+  //       new Set(normalCommands.keys()),
+  //       appMethods.stateMethods,
+  //       tools
+  //     ),
+  //   [appMethods.stateMethods, normalCommands, tools],
+  // );
 
   const effectToAction = useMemo(
     () => createEffectToAction(appMethods.stateMethods, appMethods.navMethods),
@@ -198,7 +197,6 @@ export function AppSetup<Id, Value>({
       {...(initialMessage === undefined ? {} : { initialMessage })}
       onInitialMessageShown={onInitialMessageShown}
       reducer={reducer}
-      intentToInstruction={intentToEffect}
       effectToAction={effectToAction}
       {...(activeTools === undefined ? {} : { activeTools })}
       {...(clipboard === undefined ? {} : { clipboard })}
