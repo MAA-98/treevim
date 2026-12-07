@@ -3,8 +3,8 @@ import type { ToolDefinition } from 'dirvi-apis';
 
 const parameters = z.object({}).strict();
 
-export const shellQuitTool = {
-  name: 'shell.quit',
+export const quitTool = {
+  name: 'quit',
   label: 'Quit',
   description: 'Quit treevim.',
   parameters,

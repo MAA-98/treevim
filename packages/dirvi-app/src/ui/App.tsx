@@ -68,6 +68,11 @@ type AppProps<Id, Value> = {
   onError?: (error: Error) => void;
 };
 
+const clearInputState: InputState = {
+  mode: 'normal',
+  normalBuffer: '',
+};
+
 export function App<Id, Value>({
   screenRenderer,
   shellApi,
@@ -106,11 +111,7 @@ export function App<Id, Value>({
     }
     return navigation;
   }, [appMethods.navMethods, appMethods.stateMethods, state]);
-
-  const clearInputState: InputState = {
-    mode: 'normal',
-    normalBuffer: '',
-  };
+  
   const [inputState, setInputState] = useState<InputState>(clearInputState);
   const inputApi = useMemo<InputApi>(() => ({ setInputState }), []);
 
@@ -336,7 +337,7 @@ export function App<Id, Value>({
   );
 
   // ===========================================================================
-  // Code Execution
+  // Execution
   // ===========================================================================
 
   const executeCode = useMemo(
@@ -475,7 +476,7 @@ export function App<Id, Value>({
 
       return;
     },
-    [clearInputState, appApi, executeCode],
+    [appApi, executeCode],
   );
   
   const runTool = useCallback(
@@ -526,7 +527,7 @@ export function App<Id, Value>({
 
       return;
     },
-    [clearInputState, appApi, toolInvoker],
+    [appApi, toolInvoker],
   );
 
   // ===========================================================================
@@ -693,7 +694,7 @@ export function App<Id, Value>({
         }
       }
     },
-    [runtime, inputApi, tools, clearInputState, normalCommands, appApi, shellApi, executeActionInstruction, appMethods, dispatch, runUserCode, runTool],
+    [runtime, inputApi, tools, normalCommands, appApi, shellApi, executeActionInstruction, appMethods, dispatch, runUserCode, runTool],
   );
 
   // ===========================================================================

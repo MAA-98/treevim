@@ -20,7 +20,7 @@ import { resolveWithFallback } from '../application/highlight-resolver.js';
 import { foldListTool } from '../application/builtin-tools/fold-list.js';
 import { appListTool } from '../application/builtin-tools/app-list.js';
 import { foldCreateTool } from '../application/builtin-tools/fold-create.js';
-import { shellQuitTool } from '../application/builtin-tools/shell-quit.js';
+import { quitTool } from '../application/builtin-tools/shell-quit.js';
 import { appSwitchTool } from '../application/builtin-tools/app-switch.js';
 import {
   foldDeleteTool,
@@ -140,7 +140,7 @@ export function AppSetup<Id, Value>({
     const tools = new Map<string, ToolDefinition<any>>();
 
     // Builtins:
-    tools.set(shellQuitTool.name, shellQuitTool);
+    tools.set(quitTool.name, quitTool);
     tools.set(appListTool.name, appListTool);
     tools.set(appSwitchTool.name, appSwitchTool);
     tools.set(foldCreateTool.name, foldCreateTool);
