@@ -17,7 +17,7 @@ export type JsonValue =
   | { [key: string]: JsonValue };
 
 /**
- * Defines an app-scoped tool available while its app is active.
+ * Defines a tool.
  *
  * A tool accepts one structured input object and returns a JSON-compatible
  * value. This supports composition in JS mode and provides a portable

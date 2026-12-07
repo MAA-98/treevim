@@ -18,6 +18,16 @@ import { defaultConfig } from '../domain/config.js';
 import { defaultUiHighlightResolver } from '../domain/theme.js';
 import { resolveWithFallback } from '../application/highlight-resolver.js';
 import { foldListTool } from '../application/builtin-tools/fold-list.js';
+import { appListTool } from '../application/builtin-tools/app-list.js';
+import { foldCreateTool } from '../application/builtin-tools/fold-create.js';
+import { shellQuitTool } from '../application/builtin-tools/shell-quit.js';
+import { appSwitchTool } from '../application/builtin-tools/app-switch.js';
+import {
+  foldDeleteTool,
+  foldDisableTool,
+  foldEnableTool,
+  foldToggleTool,
+} from '../application/builtin-tools/fold-operations.js';
 
 // TODO Later: configuration watched for changes
 
@@ -130,7 +140,15 @@ export function AppSetup<Id, Value>({
     const tools = new Map<string, ToolDefinition<any>>();
 
     // Builtins:
+    tools.set(shellQuitTool.name, shellQuitTool);
+    tools.set(appListTool.name, appListTool);
+    tools.set(appSwitchTool.name, appSwitchTool);
+    tools.set(foldCreateTool.name, foldCreateTool);
     tools.set(foldListTool.name, foldListTool);
+    tools.set(foldEnableTool.name, foldEnableTool);
+    tools.set(foldDisableTool.name, foldDisableTool);
+    tools.set(foldToggleTool.name, foldToggleTool);
+    tools.set(foldDeleteTool.name, foldDeleteTool);
 
     // Custom tools override built-ins with the same name.
     for (const [name, tool] of appTools) {
@@ -153,16 +171,6 @@ export function AppSetup<Id, Value>({
     () => createReducer(appMethods.stateMethods, appMethods.navMethods),
     [appMethods.stateMethods, appMethods.navMethods],
   );
-
-  // const intentToInstruction = useMemo(
-  //   () =>
-  //     createIntentToInstruction(
-  //       new Set(normalCommands.keys()),
-  //       appMethods.stateMethods,
-  //       tools
-  //     ),
-  //   [appMethods.stateMethods, normalCommands, tools],
-  // );
 
   const effectToAction = useMemo(
     () => createEffectToAction(appMethods.stateMethods, appMethods.navMethods),

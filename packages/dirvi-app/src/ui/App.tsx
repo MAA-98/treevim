@@ -8,7 +8,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { z } from 'zod';
 import { Option, pipe, Result } from 'effect';
 
 import type {
@@ -22,21 +21,23 @@ import type {
   ShellApi,
   ToolDefinition,
 } from 'dirvi-apis';
-import {
-  type AppMethods,
-  type Instruction,
-  type EffectToAction,
-  type NavBranch,
-  type Reducer,
-  type State,
-  type Feedback,
-  type UserInput,
-  type ActionInstruction,
-  interpretIntent,
-  type Effect,
+import type {
+  AppMethods,
+  EffectToAction,
+  NavBranch,
+  Reducer,
+  State,
+  Feedback,
+  UserInput,
+  ActionInstruction,
+  Effect,
 } from 'dirvi-lib';
-import { createAppRuntime } from 'dirvi-lib';
-import { createFeedbackApi, userInputToIntent } from 'dirvi-lib';
+import {
+  createFeedbackApi,
+  userInputToIntent,
+  createAppRuntime,
+  interpretIntent,
+} from 'dirvi-lib';
 
 import type { ActiveTools } from '../domain/active-tools.js';
 import { useView } from './hooks/useView.js';
@@ -46,16 +47,6 @@ import { createResync } from '../application/create-resync.js';
 import { createExecuteCode } from '../infrastructure/create-execute-code.js';
 import { createToolInvoker } from '../application/create-tool-invoker.js';
 import { toolInvocationParser } from 'dirvi-lib/dist/input/application/tool-invocation-parser.js';
-import { parseExCommand } from 'dirvi-lib/dist/input/application/parse-ex-command.js';
-
-const invokeToolRequestSchema = z
-  .object({
-    type: z.literal('tool.invoke'),
-    revision: z.string().min(1),
-    name: z.string().min(1),
-    input: z.record(z.string(), z.json()),
-  })
-  .strict();
 
 type AppProps<Id, Value> = {
   screenRenderer: AppScreenRenderer;
@@ -537,60 +528,11 @@ export function App<Id, Value>({
     },
     [clearInputState, appApi, toolInvoker],
   );
-  
-  const runExInstruction = useCallback(
-    (instruction: Instruction<Id, Value>): void => {
-      switch (instruction.effectType) {
-        case 'quit':
-          shellApi.quit(instruction.exitMessage);
-          return;
-
-        case 'listApps':
-          inputApi.setInputState(clearInputState);
-          appApi.addMessage(['Apps:', ...shellApi.listApps()].join('\n'));
-          return;
-
-        case 'switchApp':
-          void shellApi
-            .loadApp(instruction.appId, instruction.input)
-            .then((result) => {
-              if (result.kind !== 'loaded') {
-                appApi.addMessage(result.message, 'error');
-              }
-            })
-            .catch((error: unknown) => {
-              const message =
-                error instanceof Error ? error.message : String(error);
-              appApi.addMessage(`Unable to switch app: ${message}`, 'error');
-            });
-          return;
-
-        case 'dispatchEffectAction': {
-          inputApi.setInputState(clearInputState);
-          const result = executeActionInstruction(instruction.action);
-
-          if (result.kind === 'rejected') {
-            appApi.addMessage(result.message, 'error');
-          }
-          return;
-        }
-
-        case 'emitError':
-          appApi.addMessage(instruction.message, 'error');
-          return;
-
-        default:
-          throw new Error(
-            `Unexpected Ex instruction: ${instruction.effectType}`,
-          );
-      }
-    },
-    [shellApi, inputApi, clearInputState, appApi, executeActionInstruction],
-  );
 
   // ===========================================================================
   // Executing Effects
   // Make state changes using available APIs
+  // TODO Later: State used and at time of action dispatched may differ!
   // ===========================================================================
   const executeEffect = useCallback(
     (effect: Effect): void => {
@@ -739,19 +681,19 @@ export function App<Id, Value>({
             runTool(name, input);
             return;
           }
-
-          const result = parseExCommand<Id, Value>(line);
-
-          if (Option.isSome(result)) {
-            runExInstruction(result.value);
-          } else {
+          if (commandName === undefined) {
             inputApi.setInputState(clearInputState);
+          } else {
+            appApi.addMessage(
+              `Unrecognized command: "${commandName}"`,
+              'error',
+            );
           }
           return;
         }
       }
     },
-    [runtime, inputApi, tools, clearInputState, normalCommands, appApi, shellApi, executeActionInstruction, appMethods, dispatch, runUserCode, runTool, runExInstruction],
+    [runtime, inputApi, tools, clearInputState, normalCommands, appApi, shellApi, executeActionInstruction, appMethods, dispatch, runUserCode, runTool],
   );
 
   // ===========================================================================

@@ -77,13 +77,6 @@ function parseAppCommand<Id, Value>(
   } satisfies Instruction<Id, Value>;
 
   switch (firstArgument) {
-    case 'list':
-      return commandArgs.length === 1
-        ? {
-            effectType: 'listApps',
-          }
-        : badArgs;
-
     case 'open':
     case 'switch': {
       const [appId, input] = remainingArguments;
@@ -125,17 +118,6 @@ function parseFoldCommand<Id, Value>(
   } satisfies Instruction<Id, Value>;
 
   switch (subcommand) {
-    case 'create':
-      return name === undefined || commandArgs.length !== 2
-        ? badArgs
-        : {
-            effectType: 'dispatchEffectAction',
-            action: {
-              effectActionType: 'createFoldTree',
-              name,
-            },
-          };
-
     case 'delete':
       return name === undefined || commandArgs.length !== 2
         ? badArgs
