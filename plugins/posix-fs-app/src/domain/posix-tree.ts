@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { UnixPath, UnixPathSchema } from './unix-path.js';
+import { type UnixPath, UnixPathSchema } from './unix-path.js';
 
 // -----------------------------------------------------------------------------
 // Utility

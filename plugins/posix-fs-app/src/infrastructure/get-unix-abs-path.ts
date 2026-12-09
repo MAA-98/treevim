@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 
 import {
-  UnixAbsolutePath,
+  type UnixAbsolutePath,
   UnixAbsolutePathSchema,
 } from '../domain/unix-path.js';
 
