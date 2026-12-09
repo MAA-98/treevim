@@ -48,6 +48,8 @@
     "@mak-98/posix-fs-dirvi-app": "^0.11.0-beta.26",
     "commander": "^13.0.0",
     "effect": "^4.2.0",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.4.0",
     "ink": "^7.1.1",
     "react": "^19.0.0",
     "slice-ansi": "^9.0.1",
