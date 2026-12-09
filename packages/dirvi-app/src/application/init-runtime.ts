@@ -136,7 +136,9 @@ export function createInitRuntime(): InitRuntime {
           throw new InvalidInitializationConfigError(cause);
         }
 
+        // ---------------------------------------------------------------------
         // Normal commands registration
+        // ---------------------------------------------------------------------
         if (normal !== undefined && !Array.isArray(normal)) {
           throw new InvalidInitializationValueError(
             'Normal commands',
@@ -158,7 +160,7 @@ export function createInitRuntime(): InitRuntime {
             );
           }
 
-          const { command, execute } = normalCommand;
+          const { command, tool } = normalCommand;
 
           if (typeof command !== 'string' || command.length === 0) {
             throw new InvalidInitializationValueError(
@@ -173,13 +175,15 @@ export function createInitRuntime(): InitRuntime {
               'must not start with the reserved ":" key',
             );
           }
-
-          if (typeof execute !== 'function') {
+          
+          if (command.startsWith('!')) {
             throw new InvalidInitializationValueError(
-              'Normal command handler',
-              'must be a function',
+              'Normal command sequence',
+              'must not start with the reserved "!" key',
             );
           }
+          
+          validateNonEmptyString(tool, 'Normal command tool name');
 
           if (appNormalCommands.has(command)) {
             throw new InvalidInitializationValueError(
@@ -187,8 +191,8 @@ export function createInitRuntime(): InitRuntime {
               `is already registered: "${command}"`,
             );
           }
-
-          appNormalCommands.set(command, { execute });
+          
+          appNormalCommands.set(command, { tool });
         }
 
         // Tool registration
@@ -247,7 +251,7 @@ export function createInitRuntime(): InitRuntime {
             createExecute,
           });
         }
-        
+
         // Highlight resolver registration
         if (
           highlightResolver !== undefined &&

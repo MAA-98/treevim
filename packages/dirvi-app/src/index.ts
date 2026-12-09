@@ -9,7 +9,6 @@ export type {
   CodeExecutionResult,
   CodeModeMessage,
 } from './domain/code-execution.js';
-export type { ExCommand } from './domain/command.js';
 export type {
   Initialization,
   InitializationResult,

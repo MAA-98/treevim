@@ -62,7 +62,7 @@ const initPath = join(treevimConfigDirectory, 'init.mjs');
 program
   .name('treevim')
   .description('View and edit tree structures.')
-  .version('0.1.0-beta.10')
+  .version('0.1.0-beta.11')
   .helpOption('--help')
   .option('-a, --app <id>', 'App name to open at startup.')
   .option('-i, --input <value>', 'Input for the app at startup.')

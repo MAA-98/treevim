@@ -1,4 +1,4 @@
-import type { TreevimApi, ConfigPatch } from './treevim-api/index.js';
+import type { ConfigPatch } from './treevim-api/index.js';
 import type { HighlightResolver } from './highlight-resolver/highlight-resolver.js';
 import type { AsyncCreateAppDefinitionApplicator } from '../app/index.js';
 import type { ToolDefinition } from './tool-definition.js';
@@ -51,7 +51,7 @@ export type PublicInitApi = {
        */
       normal?: readonly {
         command: string;
-        execute: (api: TreevimApi) => void | Promise<void>;
+        tool: string;
       }[];
       /**
        * Tools available in JS mode while this app is active.

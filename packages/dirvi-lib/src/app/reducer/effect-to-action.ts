@@ -9,9 +9,9 @@ import type {
 } from '../../state-and-nav/index.js';
 import type {
   ActionInstruction,
-  FoldTreeReference,
 } from '../../input/domain/index.js';
 import type { Action } from './action.js';
+import type { IndexOrName } from 'dirvi-apis';
 
 export type EffectToActionResult<Id, Value> =
   | Readonly<{
@@ -45,42 +45,31 @@ type FoldTreeResolution =
 function resolveFoldTreeIndex<Id, Value>(
   foldsApi: FoldMethods<Id, Value>,
   folds: Folds<Id>,
-  foldTree: FoldTreeReference,
+  foldTree: IndexOrName,
 ): FoldTreeResolution {
-  switch (foldTree.foldTreeReferenceType) {
-    case 'index':
-      return foldsApi.hasAtIndex(folds, foldTree.index)
-        ? {
-            kind: 'found',
-            index: foldTree.index,
-          }
-        : {
-            kind: 'notFound',
-            message: `Fold tree at index ${foldTree.index} not found.`,
-          };
-
-    case 'name': {
-      const index = foldsApi.getIndexByName(folds, foldTree.name);
-
-      return index === undefined
-        ? {
-            kind: 'notFound',
-            message: `Fold tree named "${foldTree.name}" not found.`,
-          }
-        : {
-            kind: 'found',
-            index,
-          };
-    }
-
-    default: {
-      const _exhaustive: never = foldTree;
-
-      throw new Error(
-        `Unhandled fold tree reference: ${JSON.stringify(_exhaustive)}`,
-      );
-    }
+  if ('index' in foldTree) {
+    return foldsApi.hasAtIndex(folds, foldTree.index)
+      ? {
+          kind: 'found',
+          index: foldTree.index,
+        }
+      : {
+          kind: 'notFound',
+          message: `Fold tree at index ${foldTree.index} not found.`,
+        };
   }
+
+  const index = foldsApi.getIndexByName(folds, foldTree.name);
+
+  return index === undefined
+    ? {
+        kind: 'notFound',
+        message: `Fold tree named "${foldTree.name}" not found.`,
+      }
+    : {
+        kind: 'found',
+        index,
+      };
 }
 
 export function createEffectToAction<Id, Value>(

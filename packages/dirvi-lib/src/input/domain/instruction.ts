@@ -1,4 +1,4 @@
-import type { InputState } from 'dirvi-apis';
+import type { IndexOrName, InputState } from 'dirvi-apis';
 
 import type { TreeNode } from '../../state-and-nav/index.js';
 
@@ -55,22 +55,6 @@ export type Instruction<Id, Value> =
     }>;
 
 /**
- * A user-facing reference to a fold tree.
- *
- * Indexes are local to a view and may be reused after deletion. Names are
- * durable references intended for command-line use.
- */
-export type FoldTreeReference =
-  | Readonly<{
-      foldTreeReferenceType: 'index';
-      index: number;
-    }>
-  | Readonly<{
-      foldTreeReferenceType: 'name';
-      name: string;
-    }>;
-
-/**
  * An action that only changes the state, through `EffectToAction` and
  * `Reducer`.
  *
@@ -113,23 +97,23 @@ export type ActionInstruction<Id, Value> =
   // ---------------------------------------------------------------------------
   | Readonly<{
       effectActionType: 'addToFoldTree';
-      foldTree: FoldTreeReference;
+      foldTree: IndexOrName;
     }>
   | Readonly<{
       effectActionType: 'removeFromFoldTree';
-      foldTree: FoldTreeReference;
+      foldTree: IndexOrName;
     }>
   | Readonly<{
       effectActionType: 'fold';
-      foldTree: FoldTreeReference;
+      foldTree: IndexOrName;
     }>
   | Readonly<{
       effectActionType: 'unfold';
-      foldTree: FoldTreeReference;
+      foldTree: IndexOrName;
     }>
   | Readonly<{
       effectActionType: 'toggleFold';
-      foldTree: FoldTreeReference;
+      foldTree: IndexOrName;
     }>
   | Readonly<{
       effectActionType: 'createFoldTree';

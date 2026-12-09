@@ -1,9 +1,15 @@
 import { z } from 'zod';
-import type { AppApi, AppOperationResult, ToolDefinition } from 'dirvi-apis';
+import type {
+  AppApi,
+  AppOperationResult,
+  IndexOrName,
+  ToolDefinition,
+} from 'dirvi-apis';
 
 const foldParameters = z
   .object({
-    name: z.string().default('default'),
+    name: z.string().optional(),
+    index: z.number().int().nonnegative().optional(),
   })
   .strict();
 
@@ -25,7 +31,7 @@ const createFoldTool = (
   name: string,
   label: string,
   description: string,
-  execute: (app: AppApi, name: string) => AppOperationResult,
+  execute: (app: AppApi, ref: IndexOrName) => AppOperationResult,
 ) =>
   ({
     name,
@@ -34,29 +40,37 @@ const createFoldTool = (
     parameters: foldParameters,
     createExecute:
       (api) =>
-      ({ name }) =>
-        operationResult(execute(api.app, name)),
+      ({ name, index }) => {
+        if (name !== undefined && index !== undefined) {
+          throw new Error('Provide either name or index, not both.');
+        }
+        
+        const foldTree: IndexOrName =
+          index === undefined ? { name: name ?? 'default' } : { index };
+
+        return operationResult(execute(api.app, foldTree));
+      },
   }) satisfies ToolDefinition<typeof foldParameters>;
 
 export const foldEnableTool = createFoldTool(
   'fold.enable',
   'Enable fold tree',
-  'Enable a fold tree in the current view.',
-  (app, name) => app.folds.fold({ foldTreeReferenceType: 'name', name }),
+  'Enable a fold tree.',
+  (app, ref) => app.folds.fold(ref),
 );
 
 export const foldDisableTool = createFoldTool(
   'fold.disable',
   'Disable fold tree',
-  'Disable a fold tree in the current view.',
-  (app, name) => app.folds.unfold({ foldTreeReferenceType: 'name', name }),
+  'Disable a fold tree.',
+  (app, ref) => app.folds.unfold(ref),
 );
 
 export const foldToggleTool = createFoldTool(
   'fold.toggle',
   'Toggle fold tree',
-  'Toggle a fold tree in the current view.',
-  (app, name) => app.folds.toggleFold({ foldTreeReferenceType: 'name', name }),
+  'Toggle a fold tree.',
+  (app, ref) => app.folds.toggleFold(ref),
 );
 
 export const foldDeleteTool = {

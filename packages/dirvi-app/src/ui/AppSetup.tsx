@@ -20,7 +20,7 @@ import { resolveWithFallback } from '../application/highlight-resolver.js';
 import { foldListTool } from '../application/builtin-tools/fold-list.js';
 import { appListTool } from '../application/builtin-tools/app-list.js';
 import { foldCreateTool } from '../application/builtin-tools/fold-create.js';
-import { quitTool } from '../application/builtin-tools/shell-quit.js';
+import { quitTool } from '../application/builtin-tools/quit.js';
 import { appSwitchTool } from '../application/builtin-tools/app-switch.js';
 import {
   foldDeleteTool,
@@ -28,6 +28,14 @@ import {
   foldEnableTool,
   foldToggleTool,
 } from '../application/builtin-tools/fold-operations.js';
+import { navigationFirstSiblingTool } from '../application/builtin-tools/navigation-first-sibling.js';
+import { navigationLastSiblingTool } from '../application/builtin-tools/navigation-last-sibling.js';
+import { navigationNextEntryTool } from '../application/builtin-tools/navigation-next-entry.js';
+import { previousRootSectionTool } from '../application/builtin-tools/navigation-previous-root-section.js';
+import { nextRootSectionTool } from '../application/builtin-tools/navigation-next-root-section.js';
+import { foldAddTool } from '../application/builtin-tools/fold-add.js';
+import { navigationPreviousEntryTool } from '../application/builtin-tools/navigation-previous-entry.js';
+import { foldRemoveTool } from '../application/builtin-tools/fold-remove.js';
 
 // TODO Later: configuration watched for changes
 
@@ -136,26 +144,37 @@ export function AppSetup<Id, Value>({
     [initialization.normalCommands, appId],
   );
   const tools = useMemo(() => {
-    const appTools = initialization.tools.get(appId) ?? emptyTools;
-    const tools = new Map<string, ToolDefinition<any>>();
+    const customAppTools = initialization.tools.get(appId) ?? emptyTools;
+    const allTools = new Map<string, ToolDefinition<any>>();
 
     // Builtins:
-    tools.set(quitTool.name, quitTool);
-    tools.set(appListTool.name, appListTool);
-    tools.set(appSwitchTool.name, appSwitchTool);
-    tools.set(foldCreateTool.name, foldCreateTool);
-    tools.set(foldListTool.name, foldListTool);
-    tools.set(foldEnableTool.name, foldEnableTool);
-    tools.set(foldDisableTool.name, foldDisableTool);
-    tools.set(foldToggleTool.name, foldToggleTool);
-    tools.set(foldDeleteTool.name, foldDeleteTool);
-
+    allTools.set(quitTool.name, quitTool);
+    allTools.set(appListTool.name, appListTool);
+    allTools.set(appSwitchTool.name, appSwitchTool);
+    
+    allTools.set(foldCreateTool.name, foldCreateTool);
+    allTools.set(foldListTool.name, foldListTool);
+    allTools.set(foldEnableTool.name, foldEnableTool);
+    allTools.set(foldDisableTool.name, foldDisableTool);
+    allTools.set(foldToggleTool.name, foldToggleTool);
+    allTools.set(foldDeleteTool.name, foldDeleteTool);
+    allTools.set(foldAddTool.name, foldAddTool);
+    allTools.set(foldRemoveTool.name, foldRemoveTool);
+    
+    allTools.set(navigationNextEntryTool.name, navigationNextEntryTool);
+    allTools.set(navigationPreviousEntryTool.name, navigationPreviousEntryTool);
+    allTools.set(navigationFirstSiblingTool.name, navigationFirstSiblingTool);
+    allTools.set(navigationLastSiblingTool.name, navigationLastSiblingTool);
+    allTools.set(nextRootSectionTool.name, nextRootSectionTool);
+    allTools.set(previousRootSectionTool.name, previousRootSectionTool);
+    
     // Custom tools override built-ins with the same name.
-    for (const [name, tool] of appTools) {
-      tools.set(name, tool);
+    for (const [name, tool] of customAppTools) {
+      allTools.set(name, tool);
     }
 
-    return tools;
+    return allTools;
+    // TODO Later: distinguish all tools and tools available to MCP
   }, [initialization.tools, appId]);
 
   const highlightResolver = useMemo(() => {

@@ -17,13 +17,11 @@ export type AppOperationResult =
  * Indexes are local to a view and may be reused after deletion. Names are
  * durable references intended for command-line use.
  */
-export type FoldTreeReference =
+export type IndexOrName =
   | Readonly<{
-  foldTreeReferenceType: 'index';
   index: number;
 }>
   | Readonly<{
-  foldTreeReferenceType: 'name';
   name: string;
 }>;
 
@@ -67,13 +65,13 @@ export type AppApi = {
       active: boolean;
     }[];
 
-    readonly addToFoldTree: (foldTree: FoldTreeReference) => AppOperationResult;
+    readonly addToFoldTree: (foldTree: IndexOrName) => AppOperationResult;
     readonly removeFromFoldTree: (
-      foldTree: FoldTreeReference,
+      foldTree: IndexOrName,
     ) => AppOperationResult;
-    readonly fold: (foldTree: FoldTreeReference) => AppOperationResult;
-    readonly unfold: (foldTree: FoldTreeReference) => AppOperationResult;
-    readonly toggleFold: (foldTree: FoldTreeReference) => AppOperationResult;
+    readonly fold: (foldTree: IndexOrName) => AppOperationResult;
+    readonly unfold: (foldTree: IndexOrName) => AppOperationResult;
+    readonly toggleFold: (foldTree: IndexOrName) => AppOperationResult;
 
     readonly createFoldTree: (name: string) => AppOperationResult;
     readonly deleteFoldTree: (name: string) => AppOperationResult;

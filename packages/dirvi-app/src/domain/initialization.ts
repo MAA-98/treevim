@@ -28,7 +28,7 @@ export type Initialization = {
 
   /**
    * Normal commands registered by the initialization script, keyed by appId and
-   * then command.
+   * then command input.
    */
   readonly normalCommands: ReadonlyMap<
     string,

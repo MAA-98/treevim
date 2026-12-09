@@ -1,6 +1,4 @@
-import type { InputState } from 'dirvi-apis';
-
-import type { FoldTreeReference } from './instruction.js';
+import type { IndexOrName, InputState } from 'dirvi-apis';
 
 export type Operation<Id> =
   // Navigation
@@ -29,7 +27,7 @@ export type Operation<Id> =
         | 'fold'
         | 'unfold'
         | 'toggleFold';
-      foldTree: FoldTreeReference;
+      foldTree: IndexOrName;
     }>
   | Readonly<{
       operationType: 'createFoldTree' | 'deleteFoldTree';

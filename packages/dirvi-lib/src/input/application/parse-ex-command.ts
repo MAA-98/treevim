@@ -138,7 +138,6 @@ function parseFoldCommand<Id, Value>(
             action: {
               effectActionType: 'fold',
               foldTree: {
-                foldTreeReferenceType: 'name',
                 name: name ?? DEFAULT_FOLD_TREE_NAME,
               },
             },
@@ -153,7 +152,6 @@ function parseFoldCommand<Id, Value>(
             action: {
               effectActionType: 'unfold',
               foldTree: {
-                foldTreeReferenceType: 'name',
                 name: name ?? DEFAULT_FOLD_TREE_NAME,
               },
             },
@@ -167,7 +165,6 @@ function parseFoldCommand<Id, Value>(
             action: {
               effectActionType: 'toggleFold',
               foldTree: {
-                foldTreeReferenceType: 'name',
                 name: name ?? DEFAULT_FOLD_TREE_NAME,
               },
             },

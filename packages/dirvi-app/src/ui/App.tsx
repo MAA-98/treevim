@@ -418,6 +418,7 @@ export function App<Id, Value>({
     };
   }, [activeTools, tools, toolInvoker]);
   
+  // TODO Later: Add runShell and use it with `:!` prefix in submitLine
   const runUserCode = useCallback(
     (code: string): void => {
       setInputState(clearInputState);
@@ -543,10 +544,10 @@ export function App<Id, Value>({
           return;
 
         case 'normalCommand': {
-          setInputState(clearInputState);
           const command = normalCommands.get(effect.command);
 
           if (command === undefined) {
+            inputApi.setInputState(clearInputState);
             appApi.addMessage(
               `Normal command is no longer registered: ${effect.command}`,
               'error',
@@ -554,24 +555,7 @@ export function App<Id, Value>({
             return;
           }
 
-          void Promise.resolve()
-            .then(() =>
-              command.execute({
-                shell: shellApi,
-                app: appApi,
-                input: inputApi,
-              }),
-            )
-            .catch((error: unknown) => {
-              const appError =
-                error instanceof Error ? error : new Error(String(error));
-
-              appApi.addMessage(
-                `Normal command "${effect.command}" failed: ${appError.message}`,
-                'error',
-              );
-            });
-
+          runTool(command.tool, {});
           return;
         }
 
@@ -647,7 +631,7 @@ export function App<Id, Value>({
               }
             }
           }
-          
+
           return;
         }
 
@@ -696,7 +680,12 @@ export function App<Id, Value>({
     },
     [runtime, inputApi, tools, normalCommands, appApi, shellApi, executeActionInstruction, appMethods, dispatch, runUserCode, runTool],
   );
-
+  
+  const normalCommandNames = useMemo(
+    () => new Set(normalCommands.keys()),
+    [normalCommands],
+  );
+  
   // ===========================================================================
   // Input hook
   // Input and state is transformed to an Effect, then executed by runtime
@@ -710,7 +699,7 @@ export function App<Id, Value>({
           onSome: (intent) => {
             setFeedback(undefined);
             try {
-              const effect = interpretIntent(intent, new Set<string>());
+              const effect = interpretIntent(intent, normalCommandNames);
               executeEffect(effect);
             } catch (error: unknown) {
               feedbackError(error);
@@ -719,7 +708,7 @@ export function App<Id, Value>({
         }),
       );
     },
-    [inputState, executeEffect, feedbackError],
+    [inputState, executeEffect, feedbackError, normalCommandNames],
   );
 
   // ===========================================================================
