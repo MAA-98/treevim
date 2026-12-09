@@ -3,7 +3,7 @@ import type {
   XmlDocumentChild,
   XmlElementChild,
 } from '../domain/xml-doc.js';
-import { XmlId } from '../domain/xml-tree.js';
+import type { XmlId } from '../domain/xml-tree.js';
 
 export type XmlDomEntry<Value> = {
   id: XmlId;

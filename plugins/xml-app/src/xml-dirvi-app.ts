@@ -12,7 +12,7 @@ import type {
 import type { XmlId, XmlNodeValue } from './domain/xml-tree.js';
 import { xmlValueSchema } from './domain/xml-tree.js';
 import { createXmlFileResyncSubscription } from './infrastructure/create-xml-file-resync.js';
-import { XmlDom } from './services/xml-dom.js';
+import type { XmlDom } from './services/xml-dom.js';
 import { createXmlDom } from './infrastructure/create-xml-dom.js';
 
 export const app: CreateAppDefinitionApplicator = (input) => {
