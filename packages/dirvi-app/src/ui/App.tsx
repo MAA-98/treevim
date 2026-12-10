@@ -678,7 +678,7 @@ export function App<Id, Value>({
         }
       }
     },
-    [runtime, inputApi, tools, normalCommands, appApi, shellApi, executeActionInstruction, appMethods, dispatch, runUserCode, runTool],
+    [runtime, inputApi, tools, normalCommands, appApi, executeActionInstruction, appMethods, dispatch, runUserCode, runTool],
   );
   
   const normalCommandNames = useMemo(

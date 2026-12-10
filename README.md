@@ -2,24 +2,22 @@
   <img src="assets/treevim-cropped.jpg" alt="treevim" width="1000">
 </p>
 
-A standalone, Vim-inspired TUI for navigating and live editing of
+A TUI for navigating and live editing of
 [tree data structures](<https://en.wikipedia.org/wiki/Tree_(abstract_data_type)>).
 Build extensions in TypeScript/JS to work with different kinds of trees.
 
-Provides a similar extensible editing environment as Vim/Neovim, but for trees
-instead of text buffers. Similar to [`neo-tree`](https://github.com/nvim-neo-tree/neo-tree.nvim.git),
-but `treevim` is a standalone Node.js app that supports both ordered and unordered
-trees with an API in TypeScript. Easily write commands and plugins with the API documentation.
+Node.js app that supports both ordered and unordered trees with an API in TypeScript.
+Easily write commands and plugins with the API documentation.
 
 > Current Status:
-> In beta, designing and implementing new commands and key mappings. Some breaking API changes planned.
+> In beta, breaking API changes can happen.
 
 ## Goals
 
-- Modal editing adapted from Vim for any abstract trees, ordered and unordered.
-- Focused: **Be really good at one thing: interacting with trees.**
+- Modal editing for any abstract trees, ordered and unordered.
 - Extensible: `init.mjs` **config file runs on startup, allowing you to use any JS/TS package for
   commands/apps/themes/control, etc.** Basic security: initialization is fixed after startup.
+- MCP server for exposing tools to control treevim.
 - Good clean code. Good documentation for users and plugin authors.
 - Two examples of `treevim` apps: file system editor and XML editor.
 
@@ -46,7 +44,7 @@ treevim
 
 If no `init.mjs` is found, treevim starts the file system app.
 
-Use `:q` to quit. See [Controls](#controls) for more commands.
+Use `:quit` to quit. See [Controls](#controls) for more commands.
 
 To customize treevim and use other apps, add an `init.mjs` at:
 
