@@ -6,8 +6,9 @@ A TUI for navigating and live editing of
 [tree data structures](<https://en.wikipedia.org/wiki/Tree_(abstract_data_type)>).
 Build extensions in TypeScript/JS to work with different kinds of trees.
 
-Node.js app that supports both ordered and unordered trees with an API in TypeScript.
-Easily write commands and plugins with the API documentation.
+Treevim supports ordered and unordered trees and provides a TypeScript API for
+building apps and tools. Built-in actions are tools too: invoke them from the
+command line, bind them to normal-mode keys, or call them through MCP.
 
 > Current Status:
 > In beta, breaking API changes can happen.
@@ -70,75 +71,54 @@ The current mode and pending input are shown in the status bar at the bottom of 
 
 ### Normal mode
 
-Normal mode is the default mode when `treevim` starts.
+Normal mode is the default mode when treevim starts. Arrow keys navigate the
+tree, `:` enters command-line mode, and `Esc` clears pending input.
 
-#### Single Key
+Normal-mode key sequences can be configured in `init.mjs` to invoke tools.
+For now, a binding names one tool and invokes it with empty input. The tool
+must accept empty input, for example by providing defaults. Fold bindings
+therefore operate on the `default` fold tree.
 
-| Key   | Action                                                                                            |
-| ----- | ------------------------------------------------------------------------------------------------- |
-| Down  | Move to the next navigable entry                                                                  |
-| Up    | Move to the previous navigable entry                                                              |
-| Left  | Move to the parent directory                                                                      |
-| Right | Open or close a directory                                                                         |
-| `0`   | Move to the first navigable sibling                                                               |
-| `$`   | Move to the last navigable sibling                                                                |
-| `{`   | Move to the start of the current root section, or to the previous section if already at its start |
-| `}`   | Move to the next root section                                                                     |
-| `:`   | Enter command-line mode                                                                           |
-| `Esc` | Clear a pending command                                                                           |
-
-In ordered trees, navigable inline fold markers count as siblings and, at the
-root level, as section boundaries.
-
-#### Multi-key
-
-| Key sequence | Action                                                                                              |
-| ------------ | --------------------------------------------------------------------------------------------------- |
-| `zf`         | Add the current entry to the default fold tree at index 0                                           |
-| `zd`         | Remove the current entry from the default fold tree at index 0                                      |
-| `zc`         | Enable the default fold tree at index 0, hiding its entries                                         |
-| `zo`         | Disable the default fold tree at index 0, revealing entries not hidden by another enabled fold tree |
-| `za`         | Toggle whether the default fold tree at index 0 is enabled                                          |
-| `<index>zf`  | Add the current entry to the fold tree at `index`                                                   |
-| `<index>zd`  | Remove the current entry from the fold tree at `index`                                              |
-| `<index>zc`  | Enable the fold tree at `index`, hiding its entries                                                 |
-| `<index>zo`  | Disable the fold tree at `index`, revealing entries not hidden by another enabled fold tree         |
-| `<index>za`  | Toggle whether the fold tree at `index` is enabled                                                  |
-
-Here `<index>` means a positive index entered without angle brackets, such as `2zf`. Index `0` is targeted by the
-unprefixed commands.
+Numeric operands and command composition are not currently supported in
+normal mode.
 
 ### Command-line mode
 
-Press `:` in Normal mode to enter command-line mode.
-The status bar displays the command line at the bottom left.
+Press `:` in normal mode to enter command-line mode. The status bar displays
+the command line.
 
-| Key         | Action                                       |
-| ----------- | -------------------------------------------- |
-| Characters  | Append characters to the command line        |
-| `Backspace` | Remove the last character                    |
-| `Enter`     | Execute the command                          |
-| `Esc`       | Cancel the command and return to Normal mode |
+| Key         | Action                                |
+| ----------- | ------------------------------------- |
+| Characters  | Append characters to the command line |
+| `Backspace` | Remove the last character             |
+| `Enter`     | Execute the command                   |
+| `Esc`       | Cancel and return to normal mode      |
 
-Currently supported commands:
+Tools are invoked by name using `jo`-style arguments:
 
-| Command                | Action                                            |
-| ---------------------- | ------------------------------------------------- |
-| `:q`                   | Quit `treevim`                                    |
-| `:app list`            | List available apps                               |
-| `:app <appId> [input]` | Switch apps, optionally passing startup input     |
-| `:fold list`           | List fold trees in the current view               |
-| `:fold create <name>`  | Create a named fold tree                          |
-| `:fold delete <name>`  | Delete a named fold tree                          |
-| `:fold enable [name]`  | Enable a fold tree so its entries are hidden      |
-| `:fold disable [name]` | Disable a fold tree so it no longer hides entries |
-| `:fold close [name]`   | Alias for `:fold enable`                          |
-| `:fold open [name]`    | Alias for `:fold disable`                         |
-| `:fold toggle [name]`  | Toggle whether a fold tree is enabled             |
+```text
+:fold.list
+:fold.enable name=work
+:fold.enable name="work in progress"
+:search options={"recursive":true,"limit":20}
+:select ids=["a","b"]
+```
 
-When a fold command omits `name`, it targets the fold tree named `default`.
+The last two examples illustrate structured arguments; the available tools
+depend on the active app and its configuration. Each tool validates its input
+against its schema.
 
-An unknown command returns to Normal mode without changing the directory tree.
+Built-in tools cover:
+
+- Quitting, listing apps, and switching apps.
+- Listing, creating, deleting, enabling, disabling, and toggling fold trees.
+- Adding entries to and removing entries from fold trees.
+- Navigating to the next or previous entry, the first or last sibling, and
+  the next or previous root section.
+
+Tools can also be invoked from `!`-prefixed JavaScript in command-line mode.
+For now, normal-mode and command-line tool invocations show their output, and
+concurrent tool or code executions are blocked.
 
 ## Loading/Unloading Parents
 
@@ -187,7 +167,8 @@ A fresh view contains an empty fold tree:
 
 - Its name is `default`.
 - Its index is `0`.
-- Normal-mode fold commands without an index target it.
+- Normal-mode fold bindings invoke tools with empty input and target it by
+  default.
 - Command-line fold commands without a name target it.
 
 Indexes identify fold trees within the current view. If a fold tree is deleted,
@@ -196,13 +177,12 @@ to fold trees from command-line commands.
 
 ### Managing fold membership
 
-Use `[index]zf` to add the entry under the cursor to a fold tree and
-`[index]zd` to remove it. These commands change the definition of a fold tree;
+The fold-add and fold-remove tools change which entries belong to a fold tree;
 they do not enable or disable it.
 
-Use `[index]zc`, `[index]zo`, and `[index]za` to enable, disable, or toggle a
-fold tree. These commands change whether the fold tree contributes to entry
-visibility; they do not alter its membership.
+The fold-enable, fold-disable, and fold-toggle tools change whether a fold tree
+contributes to entry visibility; they do not alter its membership. Tools can
+be invoked by name from the command line or bound to normal-mode keys.
 
 ### Relationship to directory opening
 

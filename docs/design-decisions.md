@@ -211,130 +211,87 @@ declared order semantics.
 - The navigation projections differ, but the underlying tree and fold-state
   APIs remain shared.
 
-## Remappable navigation
+## Tools as the central unit of action
 
 ### Context and requirements
 
-Navigation should be fast and work consistently across different tree
-structures. Vim-inspired defaults provide a familiar starting point, but
-tree navigation does not have to follow a single text-editing metaphor.
+Users and extensions need a consistent way to define actions and make them
+available through normal-mode keys, the command line, and MCP. Navigation,
+folding, and app or shell operations should not need separate implementations
+for each entry point.
 
-Users should be able to choose mappings that suit their workflow.
-
-### Options considered
-
-- **Fixed mappings:** Simple to document, but force all users to adopt the
-  same interpretation of Vim motions for trees.
-- **Remappable motions:** Define behaviors independently of their default
-  keys and let users configure mappings at startup.
-
-### Decision
-
-Define navigation motions by their behavior. Provide reasonably familiar
-default mappings and plan to let users remap them through the configuration
-facade in `init.mjs`.
-
-Navigation should include:
-
-- Moving to the previous or next visible navigable entry.
-- Moving to the parent.
-- Moving to the first or last navigable sibling.
-- Moving to the previous or next navigable sibling, skipping descendants.
-- Moving to the root-level entry containing the cursor.
-- Moving to the start of the current root section, the previous root section,
-  or the next root section.
-- Moving backward or forward to an entry at the same depth, after crossing
-  at least one entry at a different depth, as in vim-indentwise.
-
-These include both existing and planned behaviors. Navigation operates on
-visible, loaded entries; it does not load or unfold entries to find a
-destination. Where no destination exists, the cursor stays in place.
-
-In ordered trees, navigable inline fold markers participate as entries at
-their displayed depth. At the root level, they also act as section
-boundaries.
-
-Current defaults include arrow keys for directional navigation, `0` and `$`
-for the first and last sibling, and `{` and `}` for root-section navigation.
-Defaults for new motions and the meaning of `h`, `j`, `k`, and `l` can be
-decided separately.
-
-### Consequences
-
-- Motion behavior can be designed and documented independently of key choice.
-- Defaults need only be close enough to feel familiar, not exact copies of
-  Vim's text motions.
-- Users will be able to adapt the controls without changing the motions once
-  remapping is implemented.
-- Navigation accounts for inline fold markers in ordered trees.
-
-## Commands and key mappings
-
-### Context and requirements
-
-Users and extensions should be able to add commands that control treevim,
-invoke them from the command line, and bind them to normal-mode keys. Users
-should also be able to change the default mappings for built-in behaviors.
-
-Configuration is resolved at startup through `init.mjs`; command execution
-happens later, while treevim is running.
+Actions also need descriptions and input schemas so their inputs can be
+validated and their capabilities can be discovered by users and agents.
 
 ### Options considered
 
-- **Separate APIs for built-in mappings and custom commands:** Allows each
-  feature to evolve independently, but makes it harder to bind custom
-  behavior in the same way as built-in behavior.
-- **Commands with configurable bindings:** Expose built-in and custom
-  behaviors as commands, then associate normal-mode key sequences with them.
+- **Separate commands and tools:** Define normal commands, command-line
+  commands, and MCP tools independently as calls to the app API with 
+  possible inputs. This allows each interface to evolve separately, but 
+  risks duplicating behavior and input validation.
+- **Tools as shared action definitions:** Define actions as MCP-like tools and
+  let different entry points invoke them. This shares descriptions, schemas,
+  and handlers while keeping input handling distinct from tool execution.
 
 ### Decision
 
-Built-in and custom commands are available to the key-mapping system.
-Custom commands are registered through the configuration facade in `init.mjs`.
-Their handlers receive a runtime API for controlling treevim when invoked,
-rather than retaining the startup configuration facade.
+Treevim uses MCP-like tools as the central unit for actions that can be
+invoked by users and agents. A tool has a name, a description, an input
+schema, and a handler. Built-in and custom tools use the runtime API to
+interact with treevim.
 
-Normal-mode mappings associate a key sequence with a command. The same
-command may have multiple mappings. Adding a mapping does not automatically
-remove other mappings for that command; users can explicitly remove them.
+#### MCP
 
-For example, the following illustrates the intended shape, not finalized API
-names or currently implemented functionality:
+MCP invokes tools directly rather than simulating input. The set of tools
+exposed through MCP may be distinguished from the full tool registry
+in the future.
 
-```js
-import { revealCurrent } from './commands.mjs';
+#### Command-mode
 
-// Register a custom command.
-treevim.commands.register('reveal-current', revealCurrent);
+The command line can invoke tools with structured arguments using `jo` inspired 
+syntax. For example:
 
-// Bind commands in normal mode.
-treevim.keymap.set('normal', 'j', 'navigation.next');
-treevim.keymap.set('normal', 'gr', 'reveal-current');
-
-// Remove an existing binding without removing its command.
-treevim.keymap.remove('normal', 'Down');
+```text
+:fold.list
+:fold.enable name=work
+:fold.enable name="work in progress"
+:search options={"recursive":true,"limit":20}
+:select ids=["a","b"]
 ```
 
-Custom commands can also be registered for command-line invocation. Until a
-shared structured input format is decided, command-line input can be passed
-to a command for it to interpret.
+The command line also supports a `!`-prefixed JavaScript execution mode that
+can use tools.
 
-For an exact command-name or key-sequence conflict, a custom registration
-overrides a built-in one, and a later custom registration overrides an
-earlier one. Mapping a key to a command invokes that command directly; it
-does not recursively expand another key mapping.
+#### Normal-mode
 
-Multi-key mappings must coexist with existing commands such as `zf` and
-indexed fold commands such as `2zf`. Prefix ambiguity, numeric input,
-special-key notation, and command arguments for mappings need explicit
-rules before the API is finalized.
+Normal-mode commands are key sequences associated with tool names. For now,
+a normal-mode command invokes its tool with an empty input object. A tool
+used this way must accept empty input, for example by supplying schema
+defaults. Fold commands therefore operate on the default fold for now.
+
+Users configure normal-mode bindings in `init.mjs`. A binding currently names
+a tool; defining a tool directly in a command definition is a possible future
+extension. Normal-mode command composition and operands such as numeric
+counts are not yet supported, but the tool structure allows for interesting
+improvements over a "baked-in" Vim style normal mode.
+
+Input handling remains separate from tool invocation. Not every internal
+effect or state change is a tool: special keys like `:`, `!` and arrow keys 
+use their own input-handling path.
+
+For now, tool invocations initiated through normal mode or the command line
+show their output. Concurrent tool or code executions are blocked. These
+policies can be revisited independently of the tool definitions.
 
 ### Consequences
 
-- Navigation, fold operations, and custom behavior can share a mapping
-  mechanism without coupling their behavior to particular keys.
-- Users can add, replace, and remove normal-mode bindings at startup.
-- Command handlers need a public runtime API distinct from the startup
-  configuration facade.
-- The command-line input format and possible agent/tool integration remain
-  separate decisions.
+- Built-in and custom actions can share schemas, validation, and handlers
+  across invocation paths.
+- Key bindings remain separate from the behavior they invoke, allowing
+  navigation and other actions to be remapped.
+- Tool handlers depend on runtime capabilities, not the startup configuration
+  facade.
+- A tool used by a normal-mode binding must currently accept empty input;
+  supplying arguments through bindings is a future design decision.
+- Tool exposure through MCP, normal-mode operands and composition, and
+  execution policies remain open to refinement.

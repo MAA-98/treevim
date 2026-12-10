@@ -4,7 +4,6 @@ import type { FeedbackType, HighlightResolver, ShellApi, ToolDefinition } from '
 import type { AppMethods, State } from 'dirvi-lib';
 import { createTreeMethods } from 'dirvi-lib';
 import {
-  createEffectToAction,
   createReducer,
 } from 'dirvi-lib';
 
@@ -191,11 +190,6 @@ export function AppSetup<Id, Value>({
     [appMethods.stateMethods, appMethods.navMethods],
   );
 
-  const effectToAction = useMemo(
-    () => createEffectToAction(appMethods.stateMethods, appMethods.navMethods),
-    [appMethods.navMethods, appMethods.stateMethods],
-  );
-
   // --- JSX ---
   const LoadingScreenRenderer = loadingScreenRenderer;
 
@@ -224,7 +218,6 @@ export function AppSetup<Id, Value>({
       {...(initialMessage === undefined ? {} : { initialMessage })}
       onInitialMessageShown={onInitialMessageShown}
       reducer={reducer}
-      effectToAction={effectToAction}
       {...(activeTools === undefined ? {} : { activeTools })}
       {...(clipboard === undefined ? {} : { clipboard })}
     />

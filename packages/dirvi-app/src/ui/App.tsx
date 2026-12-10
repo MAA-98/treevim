@@ -16,6 +16,7 @@ import type {
   Config,
   FeedbackType,
   HighlightResolver,
+  IndexOrName,
   InputApi,
   InputState,
   ShellApi,
@@ -23,13 +24,11 @@ import type {
 } from 'dirvi-apis';
 import type {
   AppMethods,
-  EffectToAction,
   NavBranch,
   Reducer,
   State,
   Feedback,
   UserInput,
-  ActionInstruction,
   Effect,
 } from 'dirvi-lib';
 import {
@@ -63,7 +62,6 @@ type AppProps<Id, Value> = {
   };
   onInitialMessageShown: () => void;
   reducer: Reducer<Id, Value>;
-  effectToAction: EffectToAction<Id, Value>;
   activeTools?: ActiveTools;
   onError?: (error: Error) => void;
 };
@@ -85,7 +83,6 @@ export function App<Id, Value>({
   initialMessage,
   onInitialMessageShown,
   reducer,
-  effectToAction,
   activeTools,
   onError,
 }: AppProps<Id, Value>) {
@@ -100,18 +97,17 @@ export function App<Id, Value>({
   // for latest updated.
   const dispatch = runtime.dispatch;
 
-  const ScreenRenderer = screenRenderer;
   const navEntry: NavBranch<Id, Value> = useMemo(() => {
     const root = appMethods.stateMethods.getRoot(state);
     const folds = appMethods.stateMethods.getFolds(state);
     const navigation = appMethods.navMethods.from(root, folds);
 
     if (navigation === undefined) {
-      throw new Error('Tree-surfer state root must be a loaded branch.');
+      throw new Error('Treevim state root must be a loaded branch.');
     }
     return navigation;
   }, [appMethods.navMethods, appMethods.stateMethods, state]);
-  
+
   const [inputState, setInputState] = useState<InputState>(clearInputState);
   const inputApi = useMemo<InputApi>(() => ({ setInputState }), []);
 
@@ -200,42 +196,173 @@ export function App<Id, Value>({
     onInitialMessageShown();
   }, [feedbackApi, initialMessage, onInitialMessageShown]);
 
-  const executeActionInstruction = useCallback(
-    (action: ActionInstruction<Id, Value>): AppOperationResult => {
+  const appApi = useMemo<AppApi>(() => {
+    const getNavigationContext = () => {
       const state = runtime.getState();
       const root = appMethods.stateMethods.getRoot(state);
       const folds = appMethods.stateMethods.getFolds(state);
-      const navEntry = appMethods.navMethods.from(root, folds);
+      const navigation = appMethods.navMethods.from(root, folds);
 
-      if (navEntry === undefined) {
-        throw new Error('Tree-surfer state root must be a loaded branch.');
+      if (navigation === undefined) {
+        throw new Error('Treevim state root must be a loaded branch.');
       }
 
-      const effectActionResult = effectToAction(action, navEntry, state);
+      return {
+        navigation,
+        cursor: appMethods.stateMethods.getCursor(state),
+      };
+    };
 
-      switch (effectActionResult.kind) {
-        case 'action':
-          dispatch(effectActionResult.action);
-          return { kind: 'applied' };
-
-        case 'rejected':
-          return { kind: 'rejected', message: effectActionResult.message };
-
-        case 'ignored':
-          return { kind: 'ignored' };
+    const changeCursor = (
+      cursor: ReturnType<typeof appMethods.stateMethods.getCursor> | undefined,
+    ): AppOperationResult => {
+      if (cursor === undefined) {
+        return { kind: 'ignored' };
       }
-    },
-    [
-      runtime,
-      appMethods.stateMethods,
-      appMethods.navMethods,
-      effectToAction,
-      dispatch,
-    ],
-  );
 
-  const appApi = useMemo<AppApi>(
-    () => ({
+      dispatch({ kind: 'changeCursor', cursor });
+      return { kind: 'applied' };
+    };
+
+    const navigateSibling = (
+      direction: 'first' | 'last',
+    ): AppOperationResult => {
+      const { navigation, cursor } = getNavigationContext();
+      const { cursorMethods } = appMethods.stateMethods;
+      const navNodeApi = appMethods.navMethods;
+
+      if (cursorMethods.isNodeCursor(cursor) && cursor.path.length === 0) {
+        return { kind: 'ignored' };
+      }
+
+      // TODO: Encode the loaded-root invariant in the navigation type.
+      const navNode = navigation.children;
+      if (navNode === null) {
+        return { kind: 'ignored' };
+      }
+
+      const parentPath = cursorMethods.getPath(cursor).slice(0, -1);
+      const parent = navNodeApi.getNodeAtPath(navNode, parentPath);
+
+      if (parent === undefined) {
+        return { kind: 'ignored' };
+      }
+
+      const siblings = navNodeApi.cursors(parent, parentPath);
+      const target =
+        direction === 'first'
+          ? siblings[0]
+          : siblings
+              .reverse()
+              .find(
+                (candidate) =>
+                  cursorMethods.getPath(candidate).length ===
+                  parentPath.length + 1,
+              );
+
+      if (target === undefined || cursorMethods.equal(cursor, target)) {
+        return { kind: 'ignored' };
+      }
+
+      return changeCursor(target);
+    };
+
+    const navigateRootSection = (
+      direction: 'previous' | 'next',
+    ): AppOperationResult => {
+      const { navigation, cursor } = getNavigationContext();
+      const { cursorMethods } = appMethods.stateMethods;
+      const navNodeApi = appMethods.navMethods;
+
+      // TODO: Encode the loaded-root invariant in the navigation type.
+      const navNode = navigation.children;
+      if (navNode === null) {
+        return { kind: 'ignored' };
+      }
+
+      const positions = navNodeApi.cursors(navNode);
+      const sections = positions.filter(
+        (candidate) => cursorMethods.getPath(candidate).length === 1,
+      );
+
+      if (cursorMethods.isNodeCursor(cursor) && cursor.path.length === 0) {
+        return changeCursor(direction === 'next' ? sections[0] : undefined);
+      }
+
+      // Do not navigate from a cursor absent from the current projection.
+      if (
+        !positions.some((candidate) => cursorMethods.equal(candidate, cursor))
+      ) {
+        return { kind: 'ignored' };
+      }
+
+      const sectionIndex = sections.findIndex((section) =>
+        cursorMethods.cursorBelongsToSubtree(
+          cursor,
+          cursorMethods.getPath(section),
+        ),
+      );
+
+      if (sectionIndex === -1) {
+        return { kind: 'ignored' };
+      }
+
+      const currentSection = sections[sectionIndex];
+      if (currentSection === undefined) {
+        return { kind: 'ignored' };
+      }
+
+      const targetIndex =
+        direction === 'next'
+          ? sectionIndex + 1
+          : cursorMethods.equal(cursor, currentSection)
+            ? sectionIndex - 1
+            : sectionIndex;
+
+      return changeCursor(sections[targetIndex]);
+    };
+
+    const resolveFoldTreeIndex = (
+      folds: ReturnType<typeof appMethods.stateMethods.getFolds>,
+      foldTree: IndexOrName,
+    ) => {
+      const { foldMethods } = appMethods.stateMethods;
+
+      if ('index' in foldTree) {
+        return foldMethods.hasAtIndex(folds, foldTree.index)
+          ? { kind: 'found' as const, index: foldTree.index }
+          : {
+              kind: 'rejected' as const,
+              message: `Fold tree at index ${foldTree.index} not found.`,
+            };
+      }
+
+      const index = foldMethods.getIndexByName(folds, foldTree.name);
+
+      return index === undefined
+        ? {
+            kind: 'rejected' as const,
+            message: `Fold tree named "${foldTree.name}" not found.`,
+          }
+        : { kind: 'found' as const, index };
+    };
+
+    const setFoldState = (
+      kind: 'fold' | 'unfold' | 'toggleFold',
+      foldTree: IndexOrName,
+    ): AppOperationResult => {
+      const folds = appMethods.stateMethods.getFolds(runtime.getState());
+      const resolved = resolveFoldTreeIndex(folds, foldTree);
+
+      if (resolved.kind === 'rejected') {
+        return resolved;
+      }
+
+      dispatch({ kind, foldTreeIndex: resolved.index });
+      return { kind: 'applied' };
+    };
+
+    return {
       pathAtCursor: () =>
         appMethods.stateMethods.cursorPath(runtime.getState()),
       // TODO: Implement with appMethods
@@ -255,26 +382,40 @@ export function App<Id, Value>({
           : appMethods.navMethods.visiblePaths(navigation.children);
       },
       navigation: {
-        nextEntry: () =>
-          executeActionInstruction({ effectActionType: 'nextEntry' }),
+        nextEntry: () => {
+          const { navigation, cursor } = getNavigationContext();
+          return changeCursor(
+            appMethods.navMethods.nextCursor(navigation, cursor),
+          );
+        },
 
-        prevEntry: () =>
-          executeActionInstruction({ effectActionType: 'prevEntry' }),
+        prevEntry: () => {
+          const { navigation, cursor } = getNavigationContext();
+          return changeCursor(
+            appMethods.navMethods.previousCursor(navigation, cursor),
+          );
+        },
 
-        firstSibling: () =>
-          executeActionInstruction({ effectActionType: 'firstSibling' }),
+        firstSibling: () => navigateSibling('first'),
 
-        lastSibling: () =>
-          executeActionInstruction({ effectActionType: 'lastSibling' }),
+        lastSibling: () => navigateSibling('last'),
 
-        previousRootSection: () =>
-          executeActionInstruction({ effectActionType: 'previousRootSection' }),
+        previousRootSection: () => navigateRootSection('previous'),
 
-        nextRootSection: () =>
-          executeActionInstruction({ effectActionType: 'nextRootSection' }),
+        nextRootSection: () => navigateRootSection('next'),
 
-        navigateToParent: () =>
-          executeActionInstruction({ effectActionType: 'navigateToParent' }),
+        navigateToParent: () => {
+          const { navigation, cursor } = getNavigationContext();
+
+          // TODO: Encode the loaded-root invariant in the navigation type.
+          if (navigation.children === null) {
+            return { kind: 'ignored' };
+          }
+
+          return changeCursor(
+            appMethods.navMethods.parentCursor(navigation.children, cursor),
+          );
+        },
       },
       folds: {
         list: () => {
@@ -287,54 +428,211 @@ export function App<Id, Value>({
             active: foldMethods.isActiveAtIndex(folds, index) === true,
           }));
         },
-        addToFoldTree: (foldTree) =>
-          executeActionInstruction({
-            effectActionType: 'addToFoldTree',
-            foldTree,
-          }),
+        fold: (foldTree) => setFoldState('fold', foldTree),
 
-        removeFromFoldTree: (foldTree) =>
-          executeActionInstruction({
-            effectActionType: 'removeFromFoldTree',
-            foldTree,
-          }),
+        unfold: (foldTree) => setFoldState('unfold', foldTree),
 
-        fold: (foldTree) =>
-          executeActionInstruction({ effectActionType: 'fold', foldTree }),
+        toggleFold: (foldTree) => setFoldState('toggleFold', foldTree),
 
-        unfold: (foldTree) =>
-          executeActionInstruction({ effectActionType: 'unfold', foldTree }),
+        createFoldTree: (name) => {
+          const folds = appMethods.stateMethods.getFolds(runtime.getState());
+          const { foldMethods } = appMethods.stateMethods;
 
-        toggleFold: (foldTree) =>
-          executeActionInstruction({
-            effectActionType: 'toggleFold',
-            foldTree,
-          }),
+          if (foldMethods.getIndexByName(folds, name) !== undefined) {
+            return {
+              kind: 'rejected',
+              message: `Fold tree named "${name}" already exists.`,
+            };
+          }
 
-        createFoldTree: (name) =>
-          executeActionInstruction({
-            effectActionType: 'createFoldTree',
-            name,
-          }),
+          dispatch({ kind: 'createFoldTree', name });
+          return { kind: 'applied' };
+        },
 
-        deleteFoldTree: (name) =>
-          executeActionInstruction({
-            effectActionType: 'deleteFoldTree',
-            name,
-          }),
+        deleteFoldTree: (name) => {
+          const folds = appMethods.stateMethods.getFolds(runtime.getState());
+          const { foldMethods } = appMethods.stateMethods;
+          const foldTreeIndex = foldMethods.getIndexByName(folds, name);
+
+          if (foldTreeIndex === undefined) {
+            return {
+              kind: 'rejected',
+              message: `Fold tree named "${name}" not found.`,
+            };
+          }
+
+          if (foldTreeIndex === 0) {
+            return {
+              kind: 'rejected',
+              message: 'The primary fold tree at index 0 cannot be deleted.',
+            };
+          }
+
+          dispatch({ kind: 'deleteFoldTree', name });
+          return { kind: 'applied' };
+        },
+
+        addToFoldTree: (foldTree) => {
+          const state = runtime.getState();
+          const folds = appMethods.stateMethods.getFolds(state);
+          const resolved = resolveFoldTreeIndex(folds, foldTree);
+
+          if (resolved.kind === 'rejected') {
+            return resolved;
+          }
+
+          const { cursorMethods, foldMethods } = appMethods.stateMethods;
+          const cursor = appMethods.stateMethods.getCursor(state);
+
+          // The root cannot be folded, and a fold marker is already folded.
+          if (!cursorMethods.isNodeCursor(cursor) || cursor.path.length === 0) {
+            return { kind: 'ignored' };
+          }
+
+          const root = appMethods.stateMethods.getRoot(state);
+          const navigation = appMethods.navMethods.from(root, folds);
+
+          if (navigation === undefined) {
+            throw new Error('Treevim state root must be a loaded branch.');
+          }
+
+          /*
+           * Adding an entry to an inactive fold tree does not change the
+           * navigation projection, so keep the cursor where it is.
+           */
+          const nextCursor =
+            foldMethods.isActiveAtIndex(folds, resolved.index) === true
+              ? appMethods.navMethods.cursorAfterFold(navigation, cursor)
+              : cursor;
+
+          if (nextCursor === undefined) {
+            return { kind: 'ignored' };
+          }
+
+          dispatch({
+            kind: 'addToFoldTree',
+            path: cursor.path,
+            cursor: nextCursor,
+            foldTreeIndex: resolved.index,
+          });
+          return { kind: 'applied' };
+        },
+
+        removeFromFoldTree: (foldTree) => {
+          const state = runtime.getState();
+          const folds = appMethods.stateMethods.getFolds(state);
+          const resolved = resolveFoldTreeIndex(folds, foldTree);
+
+          if (resolved.kind === 'rejected') {
+            return resolved;
+          }
+
+          const { cursorMethods, foldMethods } = appMethods.stateMethods;
+          const navNodeApi = appMethods.navMethods;
+          const cursor = appMethods.stateMethods.getCursor(state);
+          const root = appMethods.stateMethods.getRoot(state);
+          const navigation = navNodeApi.from(root, folds);
+
+          if (navigation === undefined) {
+            throw new Error('Treevim state root must be a loaded branch.');
+          }
+
+          // TODO: Encode the loaded-root invariant in the navigation type.
+          const navNode = navigation.children;
+          if (navNode === null) {
+            return { kind: 'ignored' };
+          }
+
+          if (cursorMethods.isFoldCursor(cursor)) {
+            const parent = navNodeApi.getNodeAtPath(navNode, cursor.parentPath);
+
+            const foldEntry = parent?.entries.find((entry) => {
+              if (!navNodeApi.entryIsFold(entry)) {
+                return false;
+              }
+
+              const firstEntry = entry.folded[0];
+
+              return (
+                firstEntry !== undefined &&
+                !navNodeApi.entryIsFold(firstEntry) &&
+                firstEntry.id === cursor.firstId
+              );
+            });
+
+            if (foldEntry === undefined || !navNodeApi.entryIsFold(foldEntry)) {
+              return { kind: 'ignored' };
+            }
+
+            /*
+             * Remove only this fold tree's contribution to the selected
+             * ordered run. Other fold trees may still hide some entries.
+             */
+            const entryIds: Id[] = [];
+
+            for (const entry of foldEntry.folded) {
+              if (
+                !navNodeApi.entryIsFold(entry) &&
+                foldMethods.isEntryHiddenInFoldAtPath(
+                  folds,
+                  resolved.index,
+                  cursor.parentPath,
+                  entry.id,
+                )
+              ) {
+                entryIds.push(entry.id);
+              }
+            }
+
+            const firstId = entryIds[0];
+            if (firstId === undefined) {
+              return { kind: 'ignored' };
+            }
+
+            dispatch({
+              kind: 'removeFromFoldTree',
+              path: cursor.parentPath,
+              entryIds,
+              cursor: { path: [...cursor.parentPath, firstId] },
+              foldTreeIndex: resolved.index,
+            });
+            return { kind: 'applied' };
+          }
+
+          /*
+           * In unordered navigation, folds are summarized on the selected
+           * parent. Reveal all direct entries hidden by this fold tree there.
+           */
+          const node = navNodeApi.getNodeAtPath(navNode, cursor.path);
+          const hasFoldedEntries = node?.entries.some(
+            (entry) => navNodeApi.entryIsFold(entry) && entry.folded.length > 0,
+          );
+
+          if (!hasFoldedEntries) {
+            return { kind: 'ignored' };
+          }
+
+          dispatch({
+            kind: 'removeFromFoldTree',
+            path: cursor.path,
+            entryIds: null,
+            cursor,
+            foldTreeIndex: resolved.index,
+          });
+          return { kind: 'applied' };
+        },
       },
       addMessage: (message: string, type?: FeedbackType) => {
         feedbackApi.addMessage(message, type);
       },
-    }),
-    [
-      feedbackApi,
-      appMethods.stateMethods,
-      appMethods.navMethods,
-      runtime,
-      executeActionInstruction,
-    ],
-  );
+    };
+  }, [
+    feedbackApi,
+    appMethods.stateMethods,
+    appMethods.navMethods,
+    runtime,
+    dispatch,
+  ]);
 
   // ===========================================================================
   // Execution
@@ -417,7 +715,12 @@ export function App<Id, Value>({
       externalExecution?.abort();
     };
   }, [activeTools, tools, toolInvoker]);
-  
+
+  // ===========================================================================
+  // Executing Effects
+  // Make state changes using available APIs
+  // TODO Later: State used and at time of action dispatched may differ!
+  // ===========================================================================
   // TODO Later: Add runShell and use it with `:!` prefix in submitLine
   const runUserCode = useCallback(
     (code: string): void => {
@@ -479,7 +782,7 @@ export function App<Id, Value>({
     },
     [appApi, executeCode],
   );
-  
+
   const runTool = useCallback(
     (name: string, input: Parameters<typeof toolInvoker>[1]): void => {
       setInputState(clearInputState);
@@ -502,9 +805,7 @@ export function App<Id, Value>({
           }
 
           appApi.addMessage(
-            value === null
-              ? `Tool "${name}" completed.`
-              : inspect(value),
+            value === null ? `Tool "${name}" completed.` : inspect(value),
           );
         })
         .catch((error: unknown) => {
@@ -515,10 +816,7 @@ export function App<Id, Value>({
           const message =
             error instanceof Error ? error.message : String(error);
 
-          appApi.addMessage(
-            `Tool "${name}" failed: ${message}`,
-            'error',
-          );
+          appApi.addMessage(`Tool "${name}" failed: ${message}`, 'error');
         })
         .finally(() => {
           if (toolExecution.current === controller) {
@@ -531,11 +829,6 @@ export function App<Id, Value>({
     [appApi, toolInvoker],
   );
 
-  // ===========================================================================
-  // Executing Effects
-  // Make state changes using available APIs
-  // TODO Later: State used and at time of action dispatched may differ!
-  // ===========================================================================
   const executeEffect = useCallback(
     (effect: Effect): void => {
       switch (effect.effectType) {
@@ -562,12 +855,10 @@ export function App<Id, Value>({
         case 'normalArrow': {
           const state = runtime.getState();
           const stateMethods = appMethods.stateMethods;
-          const dispatchAction = (
-            action: ActionInstruction<Id, Value>,
-          ): void => {
-            inputApi.setInputState({ mode: 'normal', normalBuffer: '' });
+          const runNavigation = (operation: () => AppOperationResult): void => {
+            inputApi.setInputState(clearInputState);
 
-            const result = executeActionInstruction(action);
+            const result = operation();
 
             if (result.kind === 'rejected') {
               appApi.addMessage(result.message, 'error');
@@ -576,16 +867,16 @@ export function App<Id, Value>({
 
           switch (effect.direction) {
             case 'down':
-              dispatchAction({ effectActionType: 'nextEntry' });
+              runNavigation(appApi.navigation.nextEntry);
               return;
 
             case 'up':
-              dispatchAction({ effectActionType: 'prevEntry' });
+              runNavigation(appApi.navigation.prevEntry);
               return;
 
             case 'left':
               if (!stateMethods.isCursorRoot(state)) {
-                dispatchAction({ effectActionType: 'navigateToParent' });
+                runNavigation(appApi.navigation.navigateToParent);
               }
               return;
 
@@ -619,8 +910,9 @@ export function App<Id, Value>({
                   return;
 
                 case 'loaded-branch':
-                  dispatchAction({
-                    effectActionType: 'setBranchEntries',
+                  inputApi.setInputState(clearInputState);
+                  dispatch({
+                    kind: 'updateBranch',
                     path,
                     entries: null,
                   });
@@ -678,14 +970,24 @@ export function App<Id, Value>({
         }
       }
     },
-    [runtime, inputApi, tools, normalCommands, appApi, executeActionInstruction, appMethods, dispatch, runUserCode, runTool],
+    [
+      runtime,
+      inputApi,
+      tools,
+      normalCommands,
+      appApi,
+      appMethods,
+      dispatch,
+      runUserCode,
+      runTool,
+    ],
   );
-  
+
   const normalCommandNames = useMemo(
     () => new Set(normalCommands.keys()),
     [normalCommands],
   );
-  
+
   // ===========================================================================
   // Input hook
   // Input and state is transformed to an Effect, then executed by runtime
@@ -714,6 +1016,7 @@ export function App<Id, Value>({
   // ===========================================================================
   // Render
   // ===========================================================================
+  const ScreenRenderer = screenRenderer;
   return (
     <ScreenRenderer
       view={view}
