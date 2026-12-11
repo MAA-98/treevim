@@ -27,7 +27,7 @@ command line, bind them to normal-mode keys, or call them through MCP.
 Install `treevim` globally with npm:
 
 ```sh
-npm install -g @mak-98/treevim@latest
+npm install -g treevim@latest
 ```
 
 Requirements:
