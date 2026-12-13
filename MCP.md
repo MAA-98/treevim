@@ -74,7 +74,7 @@ Run Treevim and Pi in separate terminals.
 cd ~/dev/treevim
 export TREEVIM_MCP_TOKEN="$(<~/.local/state/treevim-mcp/token)"
 
-node packages/dirvi-cli/dist/index.js --mcp-port 8765
+node packages/treevim-cli/dist/index.js --mcp-port 8765
 ```
 
 Leave Treevim running. Without `--mcp-port`, it does not start the MCP server.

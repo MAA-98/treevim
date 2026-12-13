@@ -17,26 +17,25 @@ import { createMcpHttpServer } from './infrastructure/create-mcp-http-server.js'
 const program = new Command();
 
 // =============================================================================
-// Terminal Screen Setup
+// Terminal Screen
 // =============================================================================
-// Restore the terminal away from alternate screen during normal cleanup and as
-// a last-resort fallback when Node is exiting.
 const uiOutput = process.stderr;
-const enterAlternateScreen = '\u001b[?1049h\u001b[2J\u001b[H\u001b[?25l';
-const leaveAlternateScreen = '\u001b[?25h\u001b[?1049l';
+const enterAltScreenEscSeq = '\u001b[?1049h\u001b[2J\u001b[H\u001b[?25l';
+const leaveAltScreenEscSeq = '\u001b[?25h\u001b[?1049l';
 
 // Idempotent terminal restoration
-let alternateScreenActive = false;
+// Can't assume leaving alt screen is idempotent in all terminals.
+// Restore the terminal away from alternate screen during normal cleanup and as
+// a last-resort fallback when Node is exiting.
+let enteredAltScreen = false;
 const restoreTerminal = () => {
-  if (!alternateScreenActive) {
+  if (!enteredAltScreen) {
     return;
   }
 
-  uiOutput.write(leaveAlternateScreen);
-  alternateScreenActive = false;
+  uiOutput.write(leaveAltScreenEscSeq);
+  enteredAltScreen = false;
 };
-
-// Node exit last resort
 process.on('exit', restoreTerminal);
 
 // =============================================================================
@@ -57,14 +56,14 @@ const treevimConfigDirectory = join(getXdgConfigHome(), 'treevim');
 const initPath = join(treevimConfigDirectory, 'init.mjs');
 
 // =============================================================================
-// Commands
+// Commander
 // =============================================================================
 program
   .name('treevim')
   .description('View and edit tree structures.')
   .version('0.1.0-beta.11')
   .helpOption('--help')
-  .option('-a, --app <id>', 'App name to open at startup.')
+  .option('-a, --app <id>', 'Name of app to open at startup.')
   .option('-i, --input <value>', 'Input for the app at startup.')
   .option('--mcp-port <port>', 'Enable MCP on a loopback TCP port.')
   .action(async () => {
@@ -77,11 +76,11 @@ program
     };
     const initResult = await createInitialization(initPath);
 
-    const useAlternateScreen = uiOutput.isTTY === true;
-    const stdoutIsInteractive = process.stdout.isTTY === true;
+    const useAlternateScreen = uiOutput.isTTY;
+    const stdoutIsInteractive = process.stdout.isTTY;
     if (useAlternateScreen) {
-      uiOutput.write(enterAlternateScreen);
-      alternateScreenActive = true;
+      uiOutput.write(enterAltScreenEscSeq);
+      enteredAltScreen = true;
     }
     const stdoutWrite = process.stdout.write.bind(process.stdout);
     const clipboard = createClipboard();

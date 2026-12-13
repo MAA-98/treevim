@@ -23,7 +23,7 @@ If you return to this guide in a new shell, set `version` again.
 Update the version in both places:
 
 - `packaging/treevim/package.json`
-- The hard-coded CLI version in `packages/dirvi-cli/src/index.tsx`
+- The hard-coded CLI version in `packages/treevim-cli/src/index.tsx`
 
 Also update the README's version-specific source link and any release notes.
 

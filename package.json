@@ -1,5 +1,5 @@
 {
-  "name": "dirvi",
+  "name": "treevim",
   "version": "0.11.0-beta.24",
   "description": "TUI for tree structures.",
   "private": true,
@@ -9,8 +9,8 @@
     "format": "prettier . --write --log-level warn",
     "typecheck": "pnpm -r typecheck",
     "clean": "rm -rf dist packages/*/dist",
-    "build": "pnpm --filter dirvi-apis build && pnpm --filter dirvi-lib build && pnpm --filter @mak-98/dirvi-app build && pnpm --filter @mak-98/dirvi-cli build",
-    "dev": "node packages/dirvi-cli/dist/index.js",
+    "build": "pnpm --filter dirvi-apis build && pnpm --filter dirvi-lib build && pnpm --filter @mak-98/dirvi-app build && pnpm --filter treevim-cli build",
+    "dev": "node packages/cli/dist/index.js",
     "update": "pnpm clean && pnpm format && pnpm -r build && git add -A",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

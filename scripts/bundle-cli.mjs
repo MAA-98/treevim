@@ -12,7 +12,7 @@ function isInternalPackage(specifier) {
 await mkdir('release/treevim/dist', { recursive: true });
 
 const result = await build({
-  entryPoints: ['packages/dirvi-cli/src/index.tsx'],
+  entryPoints: ['packages/treevim-cli/src/index.tsx'],
   outfile: 'release/treevim/dist/cli.js',
 
   bundle: true,

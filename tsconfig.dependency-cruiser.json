@@ -11,8 +11,10 @@
       "@mak-98/dirvi-app": ["packages/dirvi-app/src/index.ts"],
       "@mak-98/dirvi-app/*": ["packages/dirvi-app/src/*"],
 
-      "@mak-98/dirvi-cli": ["packages/dirvi-cli/src/index.ts"],
-      "@mak-98/dirvi-cli/*": ["packages/dirvi-cli/src/*"],
+      "@mak-98/treevim-cli": ["packages/treevim-cli/src/index.ts"],
+      "@mak-98/treevim-cli/*": ["packages/treevim-cli/src/*"],
+      "treevim-cli": ["packages/treevim-cli/src/index.ts"],
+      "treevim-cli/*": ["packages/treevim-cli/src/*"],
 
       "@mak-98/dirvi-lib": ["packages/dirvi-lib/src/index.ts"],
       "@mak-98/dirvi-lib/*": ["packages/dirvi-lib/src/*"],
