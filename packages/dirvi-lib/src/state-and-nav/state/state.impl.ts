@@ -42,7 +42,7 @@ function createState<Id, Value>(data: StateData<Id, Value>): State<Id, Value> {
 /**
  * Creates operations for navigating and resynchronizing tree-surfer state.
  */
-export function createStateApi<Id, Value>(
+export function createStateMethods<Id, Value>(
   treeMethods: TreeMethods<Id, Value>,
   foldsApi: FoldMethods<Id, Value>,
   cursorApi: CursorMethods<Id>,

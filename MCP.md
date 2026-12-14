@@ -74,10 +74,10 @@ Run Treevim and Pi in separate terminals.
 cd ~/dev/treevim
 export TREEVIM_MCP_TOKEN="$(<~/.local/state/treevim-mcp/token)"
 
-node packages/treevim-cli/dist/index.js --mcp-port 8765
+node packages/treevim-cli/dist/index.js --port 8765
 ```
 
-Leave Treevim running. Without `--mcp-port`, it does not start the MCP server.
+Leave Treevim running. Without `--port`, it does not start the MCP server.
 
 ### Terminal 2: Pi
 
@@ -126,7 +126,7 @@ unset TREEVIM_MCP_TOKEN
   lowercase hexadecimal characters and export it in the Treevim terminal.
 - **Pi reports unauthorized:** Export the same token in the Pi terminal before
   starting Pi or running `pi mcp list`.
-- **Connection refused:** Start Treevim with `--mcp-port 8765` and check for
+- **Connection refused:** Start Treevim with `--port 8765` and check for
   startup errors. Ensure both configurations use the same port.
 - **Port already in use:** Choose another port for both Treevim and the Pi
   server URL. On macOS, inspect the port with:

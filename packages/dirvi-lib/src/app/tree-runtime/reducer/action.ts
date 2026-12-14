@@ -3,7 +3,7 @@ import type {
   FoldIndex,
   State,
   TreeNode,
-} from '../../state-and-nav/index.js';
+} from '../../../state-and-nav/index.js';
 
 export type Action<Id, Value> =
   | {
@@ -19,6 +19,14 @@ export type Action<Id, Value> =
       kind: 'setState';
       oldState: State<Id, Value>; // For checking new state is latest
       newState: State<Id, Value>;
+    }
+  | {
+      kind: 'createFoldTree';
+      name: string;
+    }
+  | {
+      kind: 'deleteFoldTree';
+      name: string;
     }
   | {
       kind: 'addToFoldTree';
@@ -44,28 +52,20 @@ export type Action<Id, Value> =
        * Activates a fold tree, making its hidden entries contribute to the
        * visible navigation projection.
        */
-      kind: 'fold';
+      kind: 'activateFold';
       foldTreeIndex: FoldIndex;
     }
   | {
       /**
        * Deactivates a fold tree while preserving its fold definition.
        */
-      kind: 'unfold';
+      kind: 'deactivateFold';
       foldTreeIndex: FoldIndex;
     }
   | {
       /**
        * Inverts whether a fold tree contributes to hiding entries.
        */
-      kind: 'toggleFold';
+      kind: 'toggleFoldActivation';
       foldTreeIndex: FoldIndex;
-    }
-  | {
-      kind: 'createFoldTree';
-      name: string;
-    }
-  | {
-      kind: 'deleteFoldTree';
-      name: string;
     };

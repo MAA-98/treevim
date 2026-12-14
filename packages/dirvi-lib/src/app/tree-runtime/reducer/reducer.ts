@@ -1,12 +1,23 @@
-import type { Cursor } from '../../state-and-nav/cursor.js';
+import { Result } from 'effect';
+import type { Cursor } from '../../../state-and-nav/cursor.js';
 import type {
   FoldIndex,
   FoldMethods,
   Folds,
-} from '../../state-and-nav/index.js';
-import type { NavMethods } from '../../state-and-nav/index.js';
-import type { State, StateMethods } from '../../state-and-nav/index.js';
+} from '../../../state-and-nav/index.js';
+import type { NavMethods } from '../../../state-and-nav/index.js';
+import type { State, StateMethods } from '../../../state-and-nav/index.js';
 import type { Action } from './action.js';
+
+export type ActionRejection =
+  | { readonly kind: 'staleState' }
+  | { readonly kind: 'foldTreeNotFound'; readonly name: string }
+  | { readonly kind: 'cannotDeletePrimaryFoldTree' };
+
+export type Reducer<Id, Value> = (
+  state: State<Id, Value>,
+  action: Action<Id, Value>,
+) => Result.Result<State<Id, Value>, ActionRejection>;
 
 function firstAvailableAdditionalFoldIndex<Id, Value>(
   foldsApi: FoldMethods<Id, Value>,
@@ -20,11 +31,6 @@ function firstAvailableAdditionalFoldIndex<Id, Value>(
 
   return index;
 }
-
-export type Reducer<Id, Value> = (
-  state: State<Id, Value>,
-  action: Action<Id, Value>,
-) => State<Id, Value>;
 
 /**
  * Produced reducer must preserve immutability, i.e. when state changes value,
@@ -138,7 +144,7 @@ export function createReducer<Id, Value>(
   return (state, action) => {
     switch (action.kind) {
       case 'changeCursor':
-        return update(state, { cursor: action.cursor });
+        return Result.succeed(update(state, { cursor: action.cursor }));
 
       case 'updateBranch': {
         const root = treeMethods.updateAtPath(
@@ -167,26 +173,59 @@ export function createReducer<Id, Value>(
          * refuse an accidental updateBranch with path [] and entries null.
          */
         if (root === undefined || treeMethods.kind(root) !== 'loaded-branch') {
-          return state;
+          return Result.succeed(state);
         }
 
-        return update(state, { root });
+        return Result.succeed(update(state, { root }));
       }
 
       case 'setState': {
         // A newer update has already been applied.
         if (state !== action.oldState) {
-          return state;
+          return Result.fail({ kind: 'staleState' });
         }
 
-        return reconcileCursor(action.newState);
+        return Result.succeed(reconcileCursor(action.newState));
+      }
+
+      case 'activateFold': {
+        const folds = foldMethods.activateAtIndex(
+          stateMethods.getFolds(state),
+          action.foldTreeIndex,
+        );
+        
+        return Result.succeed(
+          folds === undefined ? state : update(state, { folds }),
+        );
+      }
+
+      case 'deactivateFold': {
+        const folds = foldMethods.deactivateAtIndex(
+          stateMethods.getFolds(state),
+          action.foldTreeIndex,
+        );
+        
+        return Result.succeed(
+          folds === undefined ? state : update(state, { folds }),
+        );
+      }
+
+      case 'toggleFoldActivation': {
+        const folds = foldMethods.toggleActiveAtIndex(
+          stateMethods.getFolds(state),
+          action.foldTreeIndex,
+        );
+        
+        return Result.succeed(
+          folds === undefined ? state : update(state, { folds }),
+        );
       }
 
       case 'addToFoldTree': {
         const entryId = action.path.at(-1);
-
+        
         if (entryId === undefined) {
-          return state;
+          return Result.succeed(state);
         }
 
         const parentPath = action.path.slice(0, -1);
@@ -196,15 +235,17 @@ export function createReducer<Id, Value>(
           parentPath,
           entryId,
         );
-
+        
         if (folds === undefined) {
-          return state;
+          return Result.succeed(state);
         }
 
-        return update(state, {
-          folds,
-          cursor: action.cursor,
-        });
+        return Result.succeed(
+          update(state, {
+            folds,
+            cursor: action.cursor,
+          }),
+        );
       }
 
       case 'removeFromFoldTree': {
@@ -216,9 +257,9 @@ export function createReducer<Id, Value>(
             action.foldTreeIndex,
             action.path,
           );
-
+          
           if (nextFolds === undefined) {
-            return state;
+            return Result.succeed(state);
           }
 
           folds = nextFolds;
@@ -230,46 +271,21 @@ export function createReducer<Id, Value>(
               action.path,
               entryId,
             );
-
+            
             if (nextFolds === undefined) {
-              return state;
+              return Result.succeed(state);
             }
 
             folds = nextFolds;
           }
         }
-
-        return update(state, {
-          folds,
-          cursor: action.cursor,
-        });
-      }
-
-      case 'fold': {
-        const folds = foldMethods.activateAtIndex(
-          stateMethods.getFolds(state),
-          action.foldTreeIndex,
+        
+        return Result.succeed(
+          update(state, {
+            folds,
+            cursor: action.cursor,
+          }),
         );
-
-        return folds === undefined ? state : update(state, { folds });
-      }
-
-      case 'unfold': {
-        const folds = foldMethods.deactivateAtIndex(
-          stateMethods.getFolds(state),
-          action.foldTreeIndex,
-        );
-
-        return folds === undefined ? state : update(state, { folds });
-      }
-
-      case 'toggleFold': {
-        const folds = foldMethods.toggleActiveAtIndex(
-          stateMethods.getFolds(state),
-          action.foldTreeIndex,
-        );
-
-        return folds === undefined ? state : update(state, { folds });
       }
 
       case 'createFoldTree': {
@@ -290,15 +306,24 @@ export function createReducer<Id, Value>(
           },
         );
 
-        return folds === undefined ? state : update(state, { folds });
+        return Result.succeed(
+          folds === undefined ? state : update(state, { folds }),
+        );
       }
 
       case 'deleteFoldTree': {
         const currentFolds = stateMethods.getFolds(state);
         const index = foldMethods.getIndexByName(currentFolds, action.name);
 
-        if (index === undefined || index === 0) {
-          return state;
+        if (index === undefined) {
+          return Result.fail({
+            kind: 'foldTreeNotFound',
+            name: action.name,
+          });
+        }
+
+        if (index === 0) {
+          return Result.fail({ kind: 'cannotDeletePrimaryFoldTree' });
         }
 
         const folds = foldMethods.removeAdditionalFoldAtIndex(
@@ -306,7 +331,9 @@ export function createReducer<Id, Value>(
           index,
         );
 
-        return folds === undefined ? state : update(state, { folds });
+        return Result.succeed(
+          folds === undefined ? state : update(state, { folds }),
+        );
       }
 
       default: {

@@ -34,7 +34,7 @@ import type {
 import {
   createFeedbackApi,
   userInputToIntent,
-  createAppRuntime,
+  createRuntime,
   interpretIntent,
 } from 'dirvi-lib';
 
@@ -86,9 +86,26 @@ export function App<Id, Value>({
   activeTools,
   onError,
 }: AppProps<Id, Value>) {
+  const onErrorRef = useRef(onError);
+
+  useLayoutEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
+
   // The runtime owns the current app state, applies reducer actions and
   // notifies listeners synchronously.
-  const [runtime] = useState(() => createAppRuntime(reducer, initialState));
+  const [runtime] = useState(() =>
+    createRuntime(reducer, initialState, (error) => {
+      const appError =
+        error instanceof Error ? error : new Error(String(error));
+
+      if (onErrorRef.current !== undefined) {
+        onErrorRef.current(appError);
+      } else {
+        console.error('Treevim runtime listener error:', appError);
+      }
+    }),
+  );
   // React subscribes to synchronous state notifications. On receiving
   // notification, React will use `getState` to re-render.
   const state = useSyncExternalStore(runtime.subscribe, runtime.getState);
@@ -348,7 +365,7 @@ export function App<Id, Value>({
     };
 
     const setFoldState = (
-      kind: 'fold' | 'unfold' | 'toggleFold',
+      kind: 'activateFold' | 'deactivateFold' | 'toggleFoldActivation',
       foldTree: IndexOrName,
     ): AppOperationResult => {
       const folds = appMethods.stateMethods.getFolds(runtime.getState());
@@ -428,11 +445,12 @@ export function App<Id, Value>({
             active: foldMethods.isActiveAtIndex(folds, index) === true,
           }));
         },
-        fold: (foldTree) => setFoldState('fold', foldTree),
+        fold: (foldTree) => setFoldState('activateFold', foldTree),
 
-        unfold: (foldTree) => setFoldState('unfold', foldTree),
+        unfold: (foldTree) => setFoldState('deactivateFold', foldTree),
 
-        toggleFold: (foldTree) => setFoldState('toggleFold', foldTree),
+        toggleFold: (foldTree) =>
+          setFoldState('toggleFoldActivation', foldTree),
 
         createFoldTree: (name) => {
           const folds = appMethods.stateMethods.getFolds(runtime.getState());

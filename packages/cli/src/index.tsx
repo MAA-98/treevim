@@ -65,10 +65,10 @@ program
   .helpOption('--help')
   .option('-a, --app <id>', 'Name of app to open at startup.')
   .option('-i, --input <value>', 'Input for the app at startup.')
-  .option('--mcp-port <port>', 'Enable MCP on a loopback TCP port.')
+  .option('-p, --port <port>', 'Enable MCP on a loopback TCP port.')
   .action(async () => {
     const options = program.opts<
-      InitialAppOptions & { mcpPort?: string }
+      InitialAppOptions & { port?: string }
     >();
     const initialAppOptions: InitialAppOptions = {
       ...(options.app === undefined ? {} : { app: options.app }),
@@ -95,13 +95,13 @@ program
     });
 
     try {
-      if (options.mcpPort !== undefined) {
-        if (!/^\d+$/.test(options.mcpPort)) {
+      if (options.port !== undefined) {
+        if (!/^\d+$/.test(options.port)) {
           throw new Error('MCP port must be an integer from 1 to 65535.');
         }
 
         mcpHttpServer = await createMcpHttpServer(activeTools, {
-          port: Number(options.mcpPort),
+          port: Number(options.port),
           token: process.env.TREEVIM_MCP_TOKEN ?? '',
           onError: (error) => activeToolsListenerErrors.push(error),
         });

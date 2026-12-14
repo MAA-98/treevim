@@ -9,7 +9,7 @@ import {
   createUnorderedNavMethods,
   createOrderedNavMethods,
   createTreeMethods,
-  createStateApi,
+  createStateMethods,
 } from 'dirvi-lib';
 import type { AppDefinition, AppDefinitionApplicator } from 'dirvi-apis';
 
@@ -37,7 +37,7 @@ export function createAppMethods<Id, Value>(
   const foldTreeMethods = createTreeMethods<Id, readonly Id[]>();
   const foldMethods = createFoldMethods(foldTreeMethods);
   const cursorMethods = createCursorMethods<Id>();
-  const stateApi = createStateApi<Id, Value>(
+  const stateApi = createStateMethods<Id, Value>(
     treeMethods,
     foldMethods,
     cursorMethods,

@@ -14,7 +14,7 @@ export { createCursorMethods } from './cursor.js';
 // Main products of module:
 // State
 export type { State, StateMethods } from './state/state.types.js';
-export { createStateApi } from './state/state.impl.js';
+export { createStateMethods } from './state/state.impl.js';
 // Navigation
 export type {
   NavEntry,
