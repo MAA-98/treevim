@@ -7,6 +7,9 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "format": "prettier . --write --log-level warn",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "typecheck": "pnpm -r typecheck",
     "clean": "rm -rf dist packages/*/dist",
     "build": "pnpm --filter dirvi-apis build && pnpm --filter dirvi-lib build && pnpm --filter @mak-98/dirvi-app build && pnpm --filter treevim-cli build",
@@ -34,13 +37,19 @@
     "node": ">=24.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitest/coverage-v8": "4.1.11",
     "dependency-cruiser": "^18.4.0",
     "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "fast-check": "^4.9.0",
+    "globals": "^17.15.0",
     "prettier": "^3.8.4",
     "typedoc": "^0.28.20",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
     "typescript-language-server": "^6.0.1",
     "vitest": "^4.1.11"
   }
