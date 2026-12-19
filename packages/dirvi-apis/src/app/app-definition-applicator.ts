@@ -1,4 +1,4 @@
-import type { AppDefinition } from './app-definition.js';
+import type { AppDefinition } from './app-definition.js'
 
 /**
  * Creates and applies the AppDefinition to a given consumer of it.
@@ -7,19 +7,19 @@ import type { AppDefinition } from './app-definition.js';
  */
 export type AppDefinitionApplicator = <Result>(
   appDefinitionConsumer: AppDefinitionConsumer<Result>,
-) => Result;
+) => Result
 
 /**
  * The function that creates an AppApi from AppDefinition will be the consumer.
  */
 export type AppDefinitionConsumer<Result> = <Id, Value>(
   appDefinition: AppDefinition<Id, Value>,
-) => Result;
+) => Result
 
 export type CreateAppDefinitionApplicator = (
   input: string | undefined,
-) => AppDefinitionApplicator;
+) => AppDefinitionApplicator
 
 export type AsyncCreateAppDefinitionApplicator = (
   input: string | undefined,
-) => Promise<AppDefinitionApplicator>;
+) => Promise<AppDefinitionApplicator>

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef } from 'react'
 
 import type {
   CursorMethods,
@@ -6,9 +6,9 @@ import type {
   NavMethods,
   State,
   StateMethods,
-} from 'dirvi-lib';
-import type { NodePresenter } from 'dirvi-apis';
-import { View, type ViewRow } from '../view.js';
+} from 'dirvi-lib'
+import type { NodePresenter } from 'dirvi-apis'
+import { View, type ViewRow } from '../view.js'
 
 // Hooks that keeps Ref of the viewport's start, and returns View sliced to
 // only the rows that should be visible.
@@ -21,10 +21,10 @@ export function useView<Id, Value>(
   rowCount: number,
   presentNode: NodePresenter<Id, Value>,
 ): View {
-  const viewportStartRef = useRef(0);
+  const viewportStartRef = useRef(0)
 
   if (rowCount === 0) {
-    return { rows: [] };
+    return { rows: [] }
   }
 
   const rows = View.createRows(
@@ -33,13 +33,13 @@ export function useView<Id, Value>(
     stateApi.getCursor(state),
     cursorMethods,
     presentNode,
-  );
+  )
 
   viewportStartRef.current = viewportStart(
     rows,
     rowCount,
     viewportStartRef.current,
-  );
+  )
 
   return View.create(
     navNode,
@@ -49,7 +49,7 @@ export function useView<Id, Value>(
     rowCount,
     viewportStartRef.current,
     presentNode,
-  );
+  )
 }
 
 function viewportStart(
@@ -57,26 +57,26 @@ function viewportStart(
   viewportHeight: number,
   currentViewportStart: number,
 ): number {
-  const scrollMargin = 3;
+  const scrollMargin = 3
 
-  const cursorIndex = rows.findIndex((row) => row.cursor);
+  const cursorIndex = rows.findIndex((row) => row.cursor)
 
-  const maximumViewportStart = Math.max(0, rows.length - viewportHeight);
+  const maximumViewportStart = Math.max(0, rows.length - viewportHeight)
 
-  let viewportStart = currentViewportStart;
+  let viewportStart = currentViewportStart
 
   if (cursorIndex >= 0) {
-    const firstVisibleCursorIndex = viewportStart + scrollMargin;
+    const firstVisibleCursorIndex = viewportStart + scrollMargin
 
     const lastVisibleCursorIndex =
-      viewportStart + viewportHeight - 1 - scrollMargin;
+      viewportStart + viewportHeight - 1 - scrollMargin
 
     if (cursorIndex < firstVisibleCursorIndex) {
-      viewportStart = cursorIndex - scrollMargin;
+      viewportStart = cursorIndex - scrollMargin
     } else if (cursorIndex > lastVisibleCursorIndex) {
-      viewportStart = cursorIndex - viewportHeight + 1 + scrollMargin;
+      viewportStart = cursorIndex - viewportHeight + 1 + scrollMargin
     }
   }
 
-  return Math.max(0, Math.min(viewportStart, maximumViewportStart));
+  return Math.max(0, Math.min(viewportStart, maximumViewportStart))
 }

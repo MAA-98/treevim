@@ -46,10 +46,10 @@ Each `FoldNode` has two collections of direct fold-state children:
 
 ```ts
 type FoldNode<Id> = {
-  id: Id;
-  children: FoldNode<Id>[];
-  foldedChildren: FoldNode<Id>[];
-};
+  id: Id
+  children: FoldNode<Id>[]
+  foldedChildren: FoldNode<Id>[]
+}
 ```
 
 ### `children`

@@ -1,4 +1,4 @@
-import { watch, type FSWatcher } from 'node:fs';
+import { watch, type FSWatcher } from 'node:fs'
 
 /**
  * Creates a resync subscription for a directory and its descendants.
@@ -20,14 +20,14 @@ import { watch, type FSWatcher } from 'node:fs';
 export function createFsResyncSubscription(
   directory: string,
 ): (listener: () => void) => () => void {
-  const listeners = new Set<() => void>();
+  const listeners = new Set<() => void>()
 
-  let watcher: FSWatcher | undefined;
-  let notificationTimer: ReturnType<typeof setTimeout> | undefined;
+  let watcher: FSWatcher | undefined
+  let notificationTimer: ReturnType<typeof setTimeout> | undefined
 
   function notifyListeners() {
     for (const listener of listeners) {
-      listener();
+      listener()
     }
   }
 
@@ -35,21 +35,21 @@ export function createFsResyncSubscription(
     // fs.watch can emit several events for one filesystem operation.
     // Debounce them into a single resync request.
     if (notificationTimer !== undefined) {
-      clearTimeout(notificationTimer);
+      clearTimeout(notificationTimer)
     }
 
     notificationTimer = setTimeout(() => {
-      notificationTimer = undefined;
+      notificationTimer = undefined
 
       if (listeners.size > 0) {
-        notifyListeners();
+        notifyListeners()
       }
-    }, 100);
+    }, 100)
   }
 
   function startWatcher() {
     if (watcher !== undefined) {
-      return;
+      return
     }
 
     watcher = watch(
@@ -58,42 +58,42 @@ export function createFsResyncSubscription(
         recursive: true,
       },
       (_eventType, _filename) => {
-        scheduleNotification();
+        scheduleNotification()
       },
-    );
+    )
 
     watcher.on('error', () => {
       // The next loadBranches call will report the relevant error.
-    });
+    })
   }
 
   function stopWatcher() {
     if (notificationTimer !== undefined) {
-      clearTimeout(notificationTimer);
-      notificationTimer = undefined;
+      clearTimeout(notificationTimer)
+      notificationTimer = undefined
     }
 
-    watcher?.close();
-    watcher = undefined;
+    watcher?.close()
+    watcher = undefined
   }
 
   return (listener) => {
-    listeners.add(listener);
-    startWatcher();
+    listeners.add(listener)
+    startWatcher()
 
-    let subscribed = true;
+    let subscribed = true
 
     return () => {
       if (!subscribed) {
-        return;
+        return
       }
 
-      subscribed = false;
-      listeners.delete(listener);
+      subscribed = false
+      listeners.delete(listener)
 
       if (listeners.size === 0) {
-        stopWatcher();
+        stopWatcher()
       }
-    };
-  };
+    }
+  }
 }

@@ -16,7 +16,6 @@ section of the UI, meaning it is not overlaying the tree but taking a portion of
 
 A new message clears previous one. We will add more functionality and configs later on.
 
-
 ## Theme
 
 **Requirement:**
@@ -35,4 +34,3 @@ A new message clears previous one. We will add more functionality and configs la
   config for UI colors, the UI is also styled by highlight resolvers. Treevim exposes
   `uiHighlightTokens` for the status bar, tree, and feedback bar; applications
   resolve these alongside their content tokens.
-

@@ -1,7 +1,7 @@
-import { Option } from 'effect';
-import type { InputState } from 'dirvi-apis';
+import { Option } from 'effect'
+import type { InputState } from 'dirvi-apis'
 
-import type { UserInput, Intent } from '../domain/index.js';
+import type { UserInput, Intent } from '../domain/index.js'
 
 /**
  * Converts a user input, mode and mode's buffer into an intent.
@@ -21,10 +21,10 @@ export function userInputToIntent(
 ): Option.Option<Intent> {
   switch (inputState.mode) {
     case 'normal':
-      return normalUserInputToIntent(userInput, inputState.normalBuffer);
+      return normalUserInputToIntent(userInput, inputState.normalBuffer)
 
     case 'lineInput':
-      return commandUserInputToIntent(userInput, inputState.line);
+      return commandUserInputToIntent(userInput, inputState.line)
   }
 }
 
@@ -37,7 +37,7 @@ function normalUserInputToIntent(
     return Option.some({
       intentType: 'setNormalBuffer',
       normalBuffer: '',
-    });
+    })
   }
 
   switch (userInput.userInputType) {
@@ -47,47 +47,47 @@ function normalUserInputToIntent(
           return Option.some({
             intentType: 'enterLineMode',
             lineModeType: 'ex',
-          });
+          })
         }
 
         if (userInput.string === '!') {
           return Option.some({
             intentType: 'enterLineMode',
             lineModeType: 'code',
-          });
+          })
         }
       }
 
       return Option.some({
         intentType: 'setNormalBuffer',
         normalBuffer: normalBuffer + userInput.string,
-      });
+      })
 
     case 'rightArrow':
       return Option.some({
         intentType: 'normalArrow',
-        direction: 'right'
-      });
+        direction: 'right',
+      })
 
     case 'leftArrow':
       return Option.some({
         intentType: 'normalArrow',
         direction: 'left',
-      });
+      })
 
     case 'downArrow':
       return Option.some({
         intentType: 'normalArrow',
         direction: 'down',
-      });
+      })
 
     case 'upArrow':
       return Option.some({
         intentType: 'normalArrow',
         direction: 'up',
-      });
+      })
   }
-  return Option.none();
+  return Option.none()
 }
 
 function commandUserInputToIntent(
@@ -97,34 +97,34 @@ function commandUserInputToIntent(
   if (userInput.userInputType === 'esc') {
     return Option.some({
       intentType: 'exitLineMode',
-    });
+    })
   }
 
   if (userInput.userInputType === 'enter') {
     return Option.some({
       intentType: 'submitLine',
       line: commandLine,
-    });
+    })
   }
 
   if (userInput.userInputType === 'backspace') {
     if (commandLine.length < 2) {
       return Option.some({
         intentType: 'exitLineMode',
-      });
+      })
     }
     return Option.some({
       intentType: 'setLine',
       line: commandLine.slice(0, -1),
-    });
+    })
   }
 
   if (userInput.userInputType === 'character') {
     return Option.some({
       intentType: 'setLine',
       line: commandLine + userInput.string,
-    });
+    })
   }
-  
-  return Option.none();
+
+  return Option.none()
 }

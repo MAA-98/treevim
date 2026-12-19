@@ -1,26 +1,26 @@
 export type UserInput =
   | {
-      userInputType: 'character';
-      string: string;
+      userInputType: 'character'
+      string: string
     }
   | {
-      userInputType: 'enter';
+      userInputType: 'enter'
     }
   | {
-      userInputType: 'backspace';
+      userInputType: 'backspace'
     }
   | {
-      userInputType: 'esc';
+      userInputType: 'esc'
     }
   | {
-      userInputType: 'rightArrow';
+      userInputType: 'rightArrow'
     }
   | {
-      userInputType: 'leftArrow';
+      userInputType: 'leftArrow'
     }
   | {
-      userInputType: 'downArrow';
+      userInputType: 'downArrow'
     }
   | {
-      userInputType: 'upArrow';
-    };
+      userInputType: 'upArrow'
+    }

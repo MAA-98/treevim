@@ -1,29 +1,29 @@
-import type { Feedback, FeedbackApi } from './feedback.types.js';
-import type { FeedbackType } from 'dirvi-apis';
+import type { Feedback, FeedbackApi } from './feedback.types.js'
+import type { FeedbackType } from 'dirvi-apis'
 
 type FeedbackValue = Readonly<{
-  message: string;
-  type: FeedbackType;
-}>;
+  message: string
+  type: FeedbackType
+}>
 
-const values = new WeakMap<Feedback, FeedbackValue>();
+const values = new WeakMap<Feedback, FeedbackValue>()
 
 function createFeedback(message: string, type: FeedbackType): Feedback {
-  const feedback = Object.freeze({}) as Feedback;
+  const feedback = Object.freeze({}) as Feedback
 
-  values.set(feedback, { message, type });
+  values.set(feedback, { message, type })
 
-  return feedback;
+  return feedback
 }
 
 function getValue(feedback: Feedback): FeedbackValue {
-  const value = values.get(feedback);
+  const value = values.get(feedback)
 
   if (value === undefined) {
-    throw new Error('Invalid Feedback value');
+    throw new Error('Invalid Feedback value')
   }
 
-  return value;
+  return value
 }
 
 /**
@@ -37,19 +37,19 @@ export function createFeedbackApi(
 ): FeedbackApi {
   return {
     addMessage(message, type = 'message') {
-      const feedback = createFeedback(message, type);
+      const feedback = createFeedback(message, type)
 
-      onMessageAdded?.(feedback, message);
+      onMessageAdded?.(feedback, message)
 
-      return feedback;
+      return feedback
     },
 
     getMessage(feedback) {
-      return getValue(feedback).message;
+      return getValue(feedback).message
     },
 
     getType(feedback) {
-      return getValue(feedback).type;
+      return getValue(feedback).type
     },
-  };
+  }
 }

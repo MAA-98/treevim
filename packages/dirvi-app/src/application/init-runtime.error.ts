@@ -8,7 +8,7 @@ export type InitRuntimeErrorCode =
   | 'INVALID_APP_PACKAGE_REFERENCE'
   | 'NO_APPS_REGISTERED'
   | 'INITIAL_APP_NOT_REGISTERED'
-  | 'INTERNAL_INVARIANT';
+  | 'INTERNAL_INVARIANT'
 
 /**
  * Base class for errors raised by the initialization runtime.
@@ -22,8 +22,8 @@ export class InitRuntimeError extends Error {
     message: string,
     options?: ErrorOptions,
   ) {
-    super(message, options);
-    this.name = new.target.name;
+    super(message, options)
+    this.name = new.target.name
   }
 }
 
@@ -33,14 +33,14 @@ export class InitializationAlreadyFinishedError extends InitRuntimeError {
     super(
       'ALREADY_FINISHED',
       'Initialization has finished. Make all registrations while init.mjs is evaluated.',
-    );
+    )
   }
 }
 
 /** A registration API received a value of the wrong type or an empty string. */
 export class InvalidInitializationValueError extends InitRuntimeError {
   constructor(label: string, expected: string) {
-    super('INVALID_VALUE', `${label} ${expected}.`);
+    super('INVALID_VALUE', `${label} ${expected}.`)
   }
 }
 
@@ -50,7 +50,7 @@ export class DuplicateAppRegistrationError extends InitRuntimeError {
     super(
       'DUPLICATE_APP',
       `An app with ID "${id}" was registered multiple times.`,
-    );
+    )
   }
 }
 
@@ -60,7 +60,7 @@ export class DuplicateToolRegistrationError extends InitRuntimeError {
     super(
       'DUPLICATE_TOOL',
       `A tool named "${name}" was registered multiple times.`,
-    );
+    )
   }
 }
 
@@ -71,7 +71,7 @@ export class InvalidInitializationConfigError extends InitRuntimeError {
       'INVALID_CONFIG',
       `Initialization produced invalid configuration: ${getErrorMessage(cause)}`,
       { cause },
-    );
+    )
   }
 }
 
@@ -83,7 +83,7 @@ export class NoAppsRegisteredError extends InitRuntimeError {
       'Initialization did not register any apps.' +
         'Call dirvi.app.register(app) at least once in init.mjs.' +
         'See /examples/ts-init/ for writing an init.mjs in TypeScript.',
-    );
+    )
   }
 }
 
@@ -93,17 +93,17 @@ export class InitialAppNotRegisteredError extends InitRuntimeError {
     super(
       'INITIAL_APP_NOT_REGISTERED',
       `Startup app "${id}" has not been registered.`,
-    );
+    )
   }
 }
 
 /** An internal invariant required by the initialization runtime was violated. */
 export class InitRuntimeInvariantError extends InitRuntimeError {
   constructor(message: string) {
-    super('INTERNAL_INVARIANT', message);
+    super('INTERNAL_INVARIANT', message)
   }
 }
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return error instanceof Error ? error.message : String(error)
 }

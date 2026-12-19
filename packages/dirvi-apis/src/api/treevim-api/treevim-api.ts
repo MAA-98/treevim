@@ -1,6 +1,6 @@
-import type { ShellApi } from './shell-api.js';
-import type { AppApi } from './app-api.js';
-import type { InputApi } from './input-api.js';
+import type { ShellApi } from './shell-api.js'
+import type { AppApi } from './app-api.js'
+import type { InputApi } from './input-api.js'
 
 /**
  * General API for performing actions in a running Dirvi session.
@@ -15,7 +15,7 @@ import type { InputApi } from './input-api.js';
  * Implementation is in {@link App}, where commands call it.
  */
 export type TreevimApi = {
-  shell: ShellApi;
-  app: AppApi;
-  input: InputApi;
-};
+  shell: ShellApi
+  app: AppApi
+  input: InputApi
+}

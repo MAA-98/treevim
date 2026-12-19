@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from 'react';
-import { Box, useInput, useWindowSize } from 'ink';
+import { useEffect, useMemo } from 'react'
+import { Box, useInput, useWindowSize } from 'ink'
 
 import type {
   Config,
@@ -7,21 +7,17 @@ import type {
   HighlightResolver,
   InputState,
   UiHighlightToken,
-} from 'dirvi-apis';
-import type {
-  Feedback,
-  FeedbackApi,
-  UserInput,
-} from 'dirvi-lib';
-import type { AppScreenRenderer } from '@mak-98/dirvi-app';
-import type { View } from '@mak-98/dirvi-app';
-import { colorConfigToInkColor } from '@mak-98/dirvi-app';
+} from 'dirvi-apis'
+import type { Feedback, FeedbackApi, UserInput } from 'dirvi-lib'
+import type { AppScreenRenderer } from '@mak-98/dirvi-app'
+import type { View } from '@mak-98/dirvi-app'
+import { colorConfigToInkColor } from '@mak-98/dirvi-app'
 
-import { ViewRowsComponent } from './components/ViewRowsComponent.js';
-import { FeedbackBar } from './components/FeedbackBar.js';
-import { STATUS_BAR_HEIGHT, StatusBar } from './components/StatusBar.js';
-import { inkInputToUserInput } from '../infrastructure/ink-input-to-user-input.js';
-import { createFeedbackDisplay } from './helpers/feedback-display.js';
+import { ViewRowsComponent } from './components/ViewRowsComponent.js'
+import { FeedbackBar } from './components/FeedbackBar.js'
+import { STATUS_BAR_HEIGHT, StatusBar } from './components/StatusBar.js'
+import { inkInputToUserInput } from '../infrastructure/ink-input-to-user-input.js'
+import { createFeedbackDisplay } from './helpers/feedback-display.js'
 
 export const InkAppScreen: AppScreenRenderer = ({
   view,
@@ -33,37 +29,37 @@ export const InkAppScreen: AppScreenRenderer = ({
   handleInput,
   onRowsChange,
 }: {
-  view: View;
-  feedback: Feedback | undefined;
-  feedbackApi: FeedbackApi;
-  config: Config;
-  highlightResolver: HighlightResolver;
-  inputState: InputState;
-  handleInput: (userInput: UserInput) => void;
-  onRowsChange: (rows: number) => void;
+  view: View
+  feedback: Feedback | undefined
+  feedbackApi: FeedbackApi
+  config: Config
+  highlightResolver: HighlightResolver
+  inputState: InputState
+  handleInput: (userInput: UserInput) => void
+  onRowsChange: (rows: number) => void
 }) => {
   const feedbackType: FeedbackType =
-    feedback === undefined ? 'message' : feedbackApi.getType(feedback);
+    feedback === undefined ? 'message' : feedbackApi.getType(feedback)
 
   // ===========================================================================
   // Ink input hook
   // ===========================================================================
   useInput((input, key) => {
-    const userInput = inkInputToUserInput(input, key);
+    const userInput = inkInputToUserInput(input, key)
     if (userInput === undefined) {
-      return;
+      return
     }
-    handleInput(userInput);
-  });
+    handleInput(userInput)
+  })
 
   // ===========================================================================
   // Report back row count
   // ===========================================================================
-  const { columns: terminalColumns, rows: terminalRows } = useWindowSize();
-  const viewportHeight = Math.max(0, terminalRows - STATUS_BAR_HEIGHT);
+  const { columns: terminalColumns, rows: terminalRows } = useWindowSize()
+  const viewportHeight = Math.max(0, terminalRows - STATUS_BAR_HEIGHT)
   useEffect(() => {
-    onRowsChange(viewportHeight);
-  }, [onRowsChange, viewportHeight]);
+    onRowsChange(viewportHeight)
+  }, [onRowsChange, viewportHeight])
 
   // ===========================================================================
   // Ink specific display hooks
@@ -73,27 +69,27 @@ export const InkAppScreen: AppScreenRenderer = ({
       return {
         content: '',
         height: 0,
-      };
+      }
     }
 
     return createFeedbackDisplay(
       feedbackApi.getMessage(feedback),
       terminalColumns,
       viewportHeight,
-    );
-  }, [feedback, terminalColumns, viewportHeight]);
-  
-  const feedbackToken: UiHighlightToken = `ui.feedback-bar.${feedbackType}`;
+    )
+  }, [feedback, terminalColumns, viewportHeight])
+
+  const feedbackToken: UiHighlightToken = `ui.feedback-bar.${feedbackType}`
 
   const feedbackHighlight =
-    feedbackDisplay.height > 0 ? highlightResolver(feedbackToken) : undefined;
+    feedbackDisplay.height > 0 ? highlightResolver(feedbackToken) : undefined
 
-  const feedbackBackground = feedbackHighlight?.bg;
+  const feedbackBackground = feedbackHighlight?.bg
 
   const statusBarToken: UiHighlightToken =
     inputState.mode === 'lineInput'
       ? 'ui.status-bar.command'
-      : 'ui.status-bar.normal';
+      : 'ui.status-bar.normal'
 
   return (
     <Box flexDirection="column" height={terminalRows}>
@@ -134,5 +130,5 @@ export const InkAppScreen: AppScreenRenderer = ({
         highlight={highlightResolver(statusBarToken)}
       />
     </Box>
-  );
-};
+  )
+}

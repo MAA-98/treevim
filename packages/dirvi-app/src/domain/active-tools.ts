@@ -1,17 +1,17 @@
-import type { JsonValue, ToolDefinition } from 'dirvi-apis';
+import type { JsonValue, ToolDefinition } from 'dirvi-apis'
 
 /** An active app's tool registry and its guarded invoker. */
 export type ActiveToolRegistration = {
   /** The merged registry, keyed by the names accepted by `invoke`. */
-  tools: ReadonlyMap<string, ToolDefinition<any>>;
+  tools: ReadonlyMap<string, ToolDefinition<any>>
 
   /** Invokes a tool using the active app's execution guard. */
   invoke: (
     name: string,
     input: unknown,
     signal: AbortSignal,
-  ) => Promise<JsonValue>;
-};
+  ) => Promise<JsonValue>
+}
 
 /**
  * Publishes the current app's tools to long-lived consumers.
@@ -21,7 +21,7 @@ export type ActiveToolRegistration = {
  */
 export type ActiveTools = {
   /** Returns the current registration, or `undefined` if no app is ready. */
-  get: () => ActiveToolRegistration | undefined;
+  get: () => ActiveToolRegistration | undefined
 
   /**
    * Replaces the current registration and notifies subscribers.
@@ -29,7 +29,7 @@ export type ActiveTools = {
    * Returns a cleanup function that removes this registration only if it is
    * still current. Removing it also notifies subscribers.
    */
-  register: (registration: ActiveToolRegistration) => () => void;
+  register: (registration: ActiveToolRegistration) => () => void
 
   /**
    * Subscribes to registration changes.
@@ -40,5 +40,5 @@ export type ActiveTools = {
    *
    * Returns a function that unsubscribes this listener.
    */
-  subscribe: (listener: () => void) => () => void;
-};
+  subscribe: (listener: () => void) => () => void
+}

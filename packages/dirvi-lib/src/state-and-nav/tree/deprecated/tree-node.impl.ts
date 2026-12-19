@@ -6,7 +6,7 @@ import type {
   SerializableKey,
   TreeNode,
   TreeNodeApi,
-} from './tree-node.types.js';
+} from './tree-node.types.js'
 
 /**
  * Creates an API for inspecting and immutably updating tree nodes (of the
@@ -25,102 +25,102 @@ export function createTreeNodeApi<
 >(): TreeNodeApi<Id, Node> {
   const treeNodeApi: TreeNodeApi<Id, Node> = {
     isLeaf(node): node is Node & LeafTreeNode<Id> {
-      return !('children' in node);
+      return !('children' in node)
     },
 
     isBranch(node): node is Node & BranchTreeNode<Id, Node> {
-      return 'children' in node;
+      return 'children' in node
     },
 
     isClosedBranch(node): node is Node & ClosedBranchTreeNode<Id> {
-      return node.children === null;
+      return node.children === null
     },
 
     isOpenBranch(node): node is Node & OpenBranchTreeNode<Id, Node> {
-      return node.children !== null;
+      return node.children !== null
     },
 
     getChildren(node) {
-      return node.children;
+      return node.children
     },
 
     getChildById(node, id) {
-      return node.children.find((child) => child.id === id);
+      return node.children.find((child) => child.id === id)
     },
 
     getAtPath(root, path, selector) {
-      let node = root;
+      let node = root
 
       for (const id of path) {
         if (!treeNodeApi.isBranch(node) || !treeNodeApi.isOpenBranch(node)) {
-          return undefined;
+          return undefined
         }
 
-        const child = treeNodeApi.getChildById(node, id);
+        const child = treeNodeApi.getChildById(node, id)
 
         if (child === undefined) {
-          return undefined;
+          return undefined
         }
 
-        node = child;
+        node = child
       }
 
-      return selector(node);
+      return selector(node)
     },
 
     modifyAtPath(root, path, modifier) {
       if (path.length === 0) {
-        return modifier(root);
+        return modifier(root)
       }
 
-      return modifyChildAtPath(root, path, modifier);
+      return modifyChildAtPath(root, path, modifier)
     },
-  };
+  }
 
   function modifyChildAtPath(
     node: Node,
     path: readonly Id[],
     modifier: (node: Node) => Node | undefined,
   ): Node | undefined {
-    const childId = path[0];
+    const childId = path[0]
 
     if (
       childId === undefined ||
       !treeNodeApi.isBranch(node) ||
       !treeNodeApi.isOpenBranch(node)
     ) {
-      return undefined;
+      return undefined
     }
 
-    const childIndex = node.children.findIndex((child) => child.id === childId);
+    const childIndex = node.children.findIndex((child) => child.id === childId)
 
     if (childIndex === -1) {
-      return undefined;
+      return undefined
     }
 
-    const child = node.children[childIndex];
+    const child = node.children[childIndex]
 
     if (child === undefined) {
-      return undefined;
+      return undefined
     }
 
     const updatedChild =
       path.length === 1
         ? modifier(child)
-        : modifyChildAtPath(child, path.slice(1), modifier);
+        : modifyChildAtPath(child, path.slice(1), modifier)
 
     if (updatedChild === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const children = [...node.children];
-    children[childIndex] = updatedChild;
+    const children = [...node.children]
+    children[childIndex] = updatedChild
 
     return {
       ...node,
       children,
-    } as Node;
+    } as Node
   }
 
-  return treeNodeApi;
+  return treeNodeApi
 }

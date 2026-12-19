@@ -1,6 +1,6 @@
-import * as fc from 'fast-check';
+import * as fc from 'fast-check'
 
-import type { TreeNodeModel } from './tree-node.model.js';
+import type { TreeNodeModel } from './tree-node.model.js'
 
 /**
  * The ID and Values types used for the generated test trees.
@@ -8,13 +8,13 @@ import type { TreeNodeModel } from './tree-node.model.js';
  * Short strings keep generated counterexamples readable. Values just have to
  * be something easily checked for equality.
  */
-type Id = string;
-type Value = number;
+type Id = string
+type Value = number
 
 type ModelAndPath = {
-  model: TreeNodeModel<Id, Value>;
-  path: Id[];
-};
+  model: TreeNodeModel<Id, Value>
+  path: Id[]
+}
 
 /**
  * A model and a pair of a model and its path for every reachable path in the
@@ -24,9 +24,9 @@ type ModelAndPath = {
  * branches. Descendants behind unloaded branches are intentionally absent.
  */
 type ModelWithReachableModels = {
-  model: TreeNodeModel<Id, Value>;
-  reachableModels: ModelAndPath[];
-};
+  model: TreeNodeModel<Id, Value>
+  reachableModels: ModelAndPath[]
+}
 
 // =============================================================================
 // ID and Value Arbitraries
@@ -35,7 +35,7 @@ type ModelWithReachableModels = {
 /**
  * Characters used for readable generated node IDs.
  */
-const smallLetterCharacters = Array.from('abcdefghijklmnopqrstuvwxyz');
+const smallLetterCharacters = Array.from('abcdefghijklmnopqrstuvwxyz')
 
 /**
  * Generates valid string IDs for test nodes. Note that the API just does
@@ -45,7 +45,7 @@ export const idArb = fc.string({
   unit: fc.constantFrom(...smallLetterCharacters),
   minLength: 1,
   maxLength: 8,
-});
+})
 
 /**
  * Generates serializable application values for test nodes.
@@ -53,7 +53,7 @@ export const idArb = fc.string({
 export const valueArb = fc.integer({
   min: -10_000,
   max: 10_000,
-});
+})
 
 // =============================================================================
 // Generating Models with Reachable Models
@@ -65,13 +65,13 @@ const createLeafModel = (id: Id, value: Value): ModelWithReachableModels => {
   const model: TreeNodeModel<Id, Value> = {
     id,
     value,
-  };
+  }
 
   return {
     model,
     reachableModels: [{ path: [], model }],
-  };
-};
+  }
+}
 
 function createUnloadedBranchModel(
   id: Id,
@@ -81,12 +81,12 @@ function createUnloadedBranchModel(
     id,
     value,
     children: null,
-  };
+  }
 
   return {
     model,
     reachableModels: [{ path: [], model }],
-  };
+  }
 }
 
 /**
@@ -105,7 +105,7 @@ function createLoadedBranchModel(
     id,
     value,
     children: children.map(({ model: child }) => child),
-  };
+  }
 
   const reachableDescendants = children.flatMap(
     ({ model: childModel, reachableModels }) =>
@@ -113,12 +113,12 @@ function createLoadedBranchModel(
         path: [childModel.id, ...path],
         model: reachableModel,
       })),
-  );
+  )
 
   return {
     model,
     reachableModels: [{ path: [], model }, ...reachableDescendants],
-  };
+  }
 }
 
 // Arbs
@@ -128,7 +128,7 @@ function createLoadedBranchModel(
  */
 export const leafModelWRMArb: fc.Arbitrary<ModelWithReachableModels> = fc
   .tuple(idArb, valueArb)
-  .map(([id, value]) => createLeafModel(id, value));
+  .map(([id, value]) => createLeafModel(id, value))
 
 /**
  * Generates an unloaded-branch model.
@@ -136,7 +136,7 @@ export const leafModelWRMArb: fc.Arbitrary<ModelWithReachableModels> = fc
 export const unloadedBranchModelWRMArb: fc.Arbitrary<ModelWithReachableModels> =
   fc
     .tuple(idArb, valueArb)
-    .map(([id, value]) => createUnloadedBranchModel(id, value));
+    .map(([id, value]) => createUnloadedBranchModel(id, value))
 
 /**
  * Generates either kind of 'terminal' model.
@@ -146,7 +146,7 @@ export const unloadedBranchModelWRMArb: fc.Arbitrary<ModelWithReachableModels> =
 const terminalModelWRMArb: fc.Arbitrary<ModelWithReachableModels> = fc.oneof(
   leafModelWRMArb,
   unloadedBranchModelWRMArb,
-);
+)
 
 /**
  * Generates a leaf, an unloaded branch, or a loaded branch.
@@ -160,7 +160,7 @@ export const modelWithReachableModelsArb: fc.Arbitrary<ModelWithReachableModels>
   fc.letrec((tie) => {
     const generatedChildModelArb = tie(
       'node',
-    ) as fc.Arbitrary<ModelWithReachableModels>;
+    ) as fc.Arbitrary<ModelWithReachableModels>
 
     /**
      * Generates the loaded children of a loaded branch.
@@ -173,7 +173,7 @@ export const modelWithReachableModelsArb: fc.Arbitrary<ModelWithReachableModels>
       maxLength: 4,
       size: 'medium',
       selector: ({ model }) => model.id,
-    });
+    })
 
     /**
      * Generates a loaded branch and its reachable descendants.
@@ -182,7 +182,7 @@ export const modelWithReachableModelsArb: fc.Arbitrary<ModelWithReachableModels>
       .tuple(idArb, valueArb, generatedLoadedChildrenArb)
       .map(([id, value, children]) =>
         createLoadedBranchModel(id, value, children),
-      );
+      )
 
     return {
       node: fc
@@ -194,8 +194,8 @@ export const modelWithReachableModelsArb: fc.Arbitrary<ModelWithReachableModels>
           // 5046 works for getAtPath tests, but too heavy for modifyAtPath tests
           choice >= 5050 ? generatedLoadedBranchModelArb : terminalModelWRMArb,
         ),
-    };
-  }).node;
+    }
+  }).node
 
 // =============================================================================
 // Generating Models
@@ -213,7 +213,7 @@ export const siblingModelsWRMArb = fc.uniqueArray(modelWithReachableModelsArb, {
   minLength: 0,
   size: 'small',
   selector: (generated) => generated.model.id,
-});
+})
 
 // Generating Models with a Selected Reachable Target
 
@@ -230,7 +230,7 @@ export const modelAndReachablePathArb = modelWithReachableModelsArb.chain(
       path,
       expected: model,
     })),
-);
+)
 
 /**
  * Generates a root model and a path to one of its reachable branch models.
@@ -251,7 +251,7 @@ export const modelAndBranchPathArb = modelWithReachableModelsArb
       path,
       expected: model,
     })),
-  );
+  )
 
 /**
  * Generates a new array of loaded child models.
@@ -261,7 +261,7 @@ export const modelAndBranchPathArb = modelWithReachableModelsArb
  */
 export const childrenModelsArb = siblingModelsWRMArb.map((generatedNodes) =>
   generatedNodes.map(({ model }) => model),
-);
+)
 
 /**
  * Generates either a new array of loaded child models or `null`.
@@ -272,4 +272,4 @@ export const childrenModelsArb = siblingModelsWRMArb.map((generatedNodes) =>
 export const childrenStateModelArb = fc.oneof(
   childrenModelsArb,
   fc.constant(null),
-);
+)

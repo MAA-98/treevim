@@ -1,15 +1,15 @@
-import type {} from 'treevim/treevim';
-import type { HighlightStyle, TreevimApi, UiHighlightToken } from 'treevim';
+import type {} from 'treevim/treevim'
+import type { HighlightStyle, TreevimApi, UiHighlightToken } from 'treevim'
 
-import { promisify } from 'node:util';
-import { execFile } from 'node:child_process';
-const execFileAsync = promisify(execFile);
+import { promisify } from 'node:util'
+import { execFile } from 'node:child_process'
+const execFileAsync = promisify(execFile)
 
-import { highlightResolver as fsHlRes } from '@mak-98/posix-fs-dirvi-app/highlight';
+import { highlightResolver as fsHlRes } from '@mak-98/posix-fs-dirvi-app/highlight'
 
 const commonConfig = {
   firstIndent: ' ',
-};
+}
 const fsUiHighlights = new Map<string, HighlightStyle>(
   Object.entries({
     'ui.status-bar.normal': { fg: { hex: '#b9f5ed' }, bg: { hex: '#164e59' } },
@@ -19,7 +19,7 @@ const fsUiHighlights = new Map<string, HighlightStyle>(
     'ui.tree.indent-guide': { fg: { hex: '#527b8d' } },
     'ui.tree.indent-guide.active': { fg: { hex: '#80d4ca' } },
   } satisfies Partial<Record<UiHighlightToken, HighlightStyle>>),
-);
+)
 
 const xmlUiHighlights = new Map<string, HighlightStyle>(
   Object.entries({
@@ -30,14 +30,14 @@ const xmlUiHighlights = new Map<string, HighlightStyle>(
     'ui.tree.indent-guide': { fg: { hex: '#82769c' } },
     'ui.tree.indent-guide.active': { fg: { hex: '#e2bd81' } },
   } satisfies Partial<Record<UiHighlightToken, HighlightStyle>>),
-);
+)
 const commonCommands = [
   {
     command: 'shell',
     execute: async (api: TreevimApi, rawArgs: string | undefined) => {
       if (rawArgs === undefined || rawArgs.trim() === '') {
-        api.app.addMessage('Usage: :shell <shell command>', 'error');
-        return;
+        api.app.addMessage('Usage: :shell <shell command>', 'error')
+        return
       }
 
       try {
@@ -49,14 +49,14 @@ const commonCommands = [
             timeout: 30_000,
             maxBuffer: 1024 * 1024,
           },
-        );
+        )
 
         if (stdout !== '') {
-          api.app.addMessage(stdout.trimEnd(), 'message');
+          api.app.addMessage(stdout.trimEnd(), 'message')
         }
 
         if (stderr !== '') {
-          api.app.addMessage(stderr.trimEnd(), 'error');
+          api.app.addMessage(stderr.trimEnd(), 'error')
         }
       } catch (error) {
         // Failed commands may still have produced useful output.
@@ -66,7 +66,7 @@ const commonCommands = [
           typeof error.stdout === 'string' &&
           error.stdout !== ''
         ) {
-          api.app.addMessage(error.stdout.trimEnd(), 'message');
+          api.app.addMessage(error.stdout.trimEnd(), 'message')
         }
 
         const stderr =
@@ -74,47 +74,47 @@ const commonCommands = [
           'stderr' in error &&
           typeof error.stderr === 'string'
             ? error.stderr.trimEnd()
-            : '';
+            : ''
 
         api.app.addMessage(
           stderr || (error instanceof Error ? error.message : String(error)),
           'error',
-        );
+        )
       }
     },
   },
-];
+]
 
 treevim.app.register({
   id: 'fs',
   create: async (input) => {
-    const { app } = await import('@mak-98/posix-fs-dirvi-app/app');
-    return app(input);
+    const { app } = await import('@mak-98/posix-fs-dirvi-app/app')
+    return app(input)
   },
   config: commonConfig,
   ex: [
     {
       command: 'show-path',
       execute: (api, _rawArg) => {
-        const path = api.app.pathAtCursor();
-        api.app.addMessage(path.join('/'));
+        const path = api.app.pathAtCursor()
+        api.app.addMessage(path.join('/'))
       },
     },
   ],
   highlightResolver: (token: string) =>
     // Use icon highlights then theme
     fsHlRes(token) ?? fsUiHighlights.get(token),
-});
+})
 
-treevim.app.initial('fs');
+treevim.app.initial('fs')
 
 treevim.app.register({
   id: 'xml',
   create: async (input) => {
-    const { app } = await import('@mak-98/xml-dirvi-app');
-    return app(input);
+    const { app } = await import('@mak-98/xml-dirvi-app')
+    return app(input)
   },
   config: commonConfig,
   ex: commonCommands,
   highlightResolver: (token: string) => xmlUiHighlights.get(token),
-});
+})

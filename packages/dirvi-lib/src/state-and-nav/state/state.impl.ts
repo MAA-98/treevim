@@ -1,7 +1,7 @@
-import type { TreeNode, TreeMethods } from '../tree/index.js';
-import type { Folds, FoldMethods } from '../fold-node/index.js';
-import type { Cursor, CursorMethods } from '../cursor.js';
-import type { StateMethods, State } from './state.types.js';
+import type { TreeNode, TreeMethods } from '../tree/index.js'
+import type { Folds, FoldMethods } from '../fold-node/index.js'
+import type { Cursor, CursorMethods } from '../cursor.js'
+import type { StateMethods, State } from './state.types.js'
 
 // =============================================================================
 // Opaque Type Implementation
@@ -20,19 +20,19 @@ import type { StateMethods, State } from './state.types.js';
  * @typeParam Value - Application-owned value stored in every tree node.
  */
 type StateData<Id, Value> = Readonly<{
-  root: TreeNode<Id, Value>;
-  folds: Folds<Id>;
-  cursor: Cursor<Id>;
-}>;
+  root: TreeNode<Id, Value>
+  folds: Folds<Id>
+  cursor: Cursor<Id>
+}>
 
 function getStateData<Id, Value>(
   state: State<Id, Value>,
 ): StateData<Id, Value> {
-  return state as unknown as StateData<Id, Value>;
+  return state as unknown as StateData<Id, Value>
 }
 
 function createState<Id, Value>(data: StateData<Id, Value>): State<Id, Value> {
-  return data as unknown as State<Id, Value>;
+  return data as unknown as State<Id, Value>
 }
 
 // =============================================================================
@@ -57,7 +57,7 @@ export function createStateMethods<Id, Value>(
     _newRoot: TreeNode<Id, Value>,
     _newFolds: Folds<Id>,
   ): Cursor<Id> {
-    return { path: [] };
+    return { path: [] }
   }
 
   return {
@@ -68,29 +68,29 @@ export function createStateMethods<Id, Value>(
     create(root, folds, cursor) {
       return treeMethods.kind(root) === 'loaded-branch'
         ? createState({ root, folds, cursor })
-        : undefined;
+        : undefined
     },
 
     getRoot(state) {
-      return getStateData(state).root;
+      return getStateData(state).root
     },
 
     getFolds(state) {
-      return getStateData(state).folds;
+      return getStateData(state).folds
     },
 
     getCursor(state) {
-      return getStateData(state).cursor;
+      return getStateData(state).cursor
     },
 
     update(state, changes) {
-      const data = getStateData(state);
-      const root = changes.root ?? data.root;
-      const folds = changes.folds ?? data.folds;
-      const cursor = changes.cursor ?? data.cursor;
+      const data = getStateData(state)
+      const root = changes.root ?? data.root
+      const folds = changes.folds ?? data.folds
+      const cursor = changes.cursor ?? data.cursor
 
       if (treeMethods.kind(root) !== 'loaded-branch') {
-        return undefined;
+        return undefined
       }
 
       if (
@@ -98,36 +98,36 @@ export function createStateMethods<Id, Value>(
         folds === data.folds &&
         cursor === data.cursor
       ) {
-        return state;
+        return state
       }
 
-      return createState({ root, folds, cursor });
+      return createState({ root, folds, cursor })
     },
 
     getNodeAtCursor(state) {
-      const { root, cursor } = getStateData(state);
+      const { root, cursor } = getStateData(state)
 
       /*
        * A fold cursor identifies a display item, not a single source node.
        * Its representative path must not silently select its first child.
        */
       if (!cursorApi.isNodeCursor(cursor)) {
-        return undefined;
+        return undefined
       }
 
-      return treeMethods.selectAtPath(root, cursor.path, (node) => node);
+      return treeMethods.selectAtPath(root, cursor.path, (node) => node)
     },
 
     isCursorRoot(state) {
-      const { cursor } = getStateData(state);
+      const { cursor } = getStateData(state)
 
-      return cursorApi.isNodeCursor(cursor) && cursor.path.length === 0;
+      return cursorApi.isNodeCursor(cursor) && cursor.path.length === 0
     },
 
     cursorPath(state) {
-      const { cursor } = getStateData(state);
+      const { cursor } = getStateData(state)
 
-      return cursorApi.getPath(cursor);
+      return cursorApi.getPath(cursor)
     },
-  };
+  }
 }

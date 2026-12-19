@@ -3,8 +3,8 @@ import type {
   TreeMethods,
   MatchByKind,
   TreeNodeKind,
-} from './tree.types.js';
-import type { TreeNodeModel } from './tree-node.model.js';
+} from './tree.types.js'
+import type { TreeNodeModel } from './tree-node.model.js'
 
 // =============================================================================
 // Opaque Type Implementation
@@ -16,25 +16,25 @@ import type { TreeNodeModel } from './tree-node.model.js';
 type TreeNodeData<Id, Value> =
   | LeafTreeNodeData<Id, Value>
   | UnloadedBranchTreeNodeData<Id, Value>
-  | LoadedBranchTreeNodeData<Id, Value>;
+  | LoadedBranchTreeNodeData<Id, Value>
 
 type LeafTreeNodeData<Id, Value> = Readonly<{
-  id: Id;
-  value: Value;
-  children?: never;
-}>;
+  id: Id
+  value: Value
+  children?: never
+}>
 
 type UnloadedBranchTreeNodeData<Id, Value> = Readonly<{
-  id: Id;
-  value: Value;
-  children: null;
-}>;
+  id: Id
+  value: Value
+  children: null
+}>
 
 type LoadedBranchTreeNodeData<Id, Value> = Readonly<{
-  id: Id;
-  value: Value;
-  children: readonly TreeNode<Id, Value>[];
-}>;
+  id: Id
+  value: Value
+  children: readonly TreeNode<Id, Value>[]
+}>
 
 /**
  * Crosses from the opaque public type into the private representation.
@@ -43,7 +43,7 @@ type LoadedBranchTreeNodeData<Id, Value> = Readonly<{
  * need to know that tree nodes currently use `{ id, value, children }`.
  */
 function toData<Id, Value>(node: TreeNode<Id, Value>): TreeNodeData<Id, Value> {
-  return node as unknown as TreeNodeData<Id, Value>;
+  return node as unknown as TreeNodeData<Id, Value>
 }
 
 /**
@@ -52,7 +52,7 @@ function toData<Id, Value>(node: TreeNode<Id, Value>): TreeNodeData<Id, Value> {
 function fromData<Id, Value>(
   data: TreeNodeData<Id, Value>,
 ): TreeNode<Id, Value> {
-  return data as unknown as TreeNode<Id, Value>;
+  return data as unknown as TreeNode<Id, Value>
 }
 
 // =============================================================================
@@ -62,19 +62,19 @@ function fromData<Id, Value>(
 function isLeafData<Id, Value>(
   node: TreeNodeData<Id, Value>,
 ): node is LeafTreeNodeData<Id, Value> {
-  return !('children' in node);
+  return !('children' in node)
 }
 
 function isUnloadedBranchData<Id, Value>(
   node: TreeNodeData<Id, Value>,
 ): node is UnloadedBranchTreeNodeData<Id, Value> {
-  return 'children' in node && node.children === null;
+  return 'children' in node && node.children === null
 }
 
 function isLoadedBranchData<Id, Value>(
   node: TreeNodeData<Id, Value>,
 ): node is LoadedBranchTreeNodeData<Id, Value> {
-  return 'children' in node && node.children !== null;
+  return 'children' in node && node.children !== null
 }
 
 /**
@@ -86,9 +86,9 @@ function asChildrenIterable<Id, Value>(
 ): Iterable<TreeNode<Id, Value>> {
   return Object.freeze({
     *[Symbol.iterator](): Iterator<TreeNode<Id, Value>> {
-      yield* children;
+      yield* children
     },
-  });
+  })
 }
 
 /**
@@ -103,21 +103,21 @@ function copyUniqueChildren<Id, Value>(
   children: Iterable<TreeNode<Id, Value>>,
   getId: (node: TreeNode<Id, Value>) => Id,
 ): readonly TreeNode<Id, Value>[] | undefined {
-  const copiedChildren: TreeNode<Id, Value>[] = [];
-  const seenIds = new Set<Id>();
+  const copiedChildren: TreeNode<Id, Value>[] = []
+  const seenIds = new Set<Id>()
 
   for (const child of children) {
-    const id = getId(child);
+    const id = getId(child)
 
     if (seenIds.has(id)) {
-      return undefined;
+      return undefined
     }
 
-    seenIds.add(id);
-    copiedChildren.push(child);
+    seenIds.add(id)
+    copiedChildren.push(child)
   }
 
-  return Object.freeze(copiedChildren);
+  return Object.freeze(copiedChildren)
 }
 
 function createLeafData<Id, Value>(
@@ -127,7 +127,7 @@ function createLeafData<Id, Value>(
   return Object.freeze({
     id,
     value,
-  });
+  })
 }
 
 function createUnloadedBranchData<Id, Value>(
@@ -138,7 +138,7 @@ function createUnloadedBranchData<Id, Value>(
     id,
     value,
     children: null,
-  });
+  })
 }
 
 function createLoadedBranchData<Id, Value>(
@@ -150,7 +150,7 @@ function createLoadedBranchData<Id, Value>(
     id,
     value,
     children,
-  });
+  })
 }
 
 // =============================================================================
@@ -172,9 +172,9 @@ export function createTreeMethods<Id, Value>(): TreeMethods<Id, Value> {
   function getLoadedChildrenData(
     node: TreeNode<Id, Value>,
   ): readonly TreeNode<Id, Value>[] | undefined {
-    const data = toData(node);
+    const data = toData(node)
 
-    return isLoadedBranchData(data) ? data.children : undefined;
+    return isLoadedBranchData(data) ? data.children : undefined
   }
 
   /**
@@ -193,17 +193,17 @@ export function createTreeMethods<Id, Value>(): TreeMethods<Id, Value> {
       path: readonly Id[],
     ) => Promise<readonly TreeNode<Id, Value>[]>,
   ): Promise<TreeNode<Id, Value>> {
-    const oldChildren = methods.getLoadedChildren(oldRoot);
+    const oldChildren = methods.getLoadedChildren(oldRoot)
 
     /*
      * The old node was either a leaf or a closed branch. In either case, it
      * had no loaded child collection to resynchronize.
      */
     if (oldChildren === undefined) {
-      return oldRoot;
+      return oldRoot
     }
 
-    const loadedChildren = await loadBranches(parentPath);
+    const loadedChildren = await loadBranches(parentPath)
 
     /*
      * `withLoadedChildren` retains oldRoot's ID and application value, replacing
@@ -213,12 +213,12 @@ export function createTreeMethods<Id, Value>(): TreeMethods<Id, Value> {
      * methods contract. This is a loader/data-integrity error rather than
      * an ordinary missing-path condition.
      */
-    let newRoot = methods.withLoadedChildren(oldRoot, loadedChildren);
+    let newRoot = methods.withLoadedChildren(oldRoot, loadedChildren)
 
     if (newRoot === undefined) {
       throw new Error(
         'Cannot resync tree: loaded branch contains duplicate sibling IDs',
-      );
+      )
     }
 
     /*
@@ -229,257 +229,257 @@ export function createTreeMethods<Id, Value>(): TreeMethods<Id, Value> {
      * previously loaded descendant collections.
      */
     for (const oldEntry of oldChildren) {
-      const oldEntryChildren = methods.getLoadedChildren(oldEntry);
+      const oldEntryChildren = methods.getLoadedChildren(oldEntry)
 
       /*
        * A leaf or closed branch did not have loaded descendants in old state.
        */
       if (oldEntryChildren === undefined) {
-        continue;
+        continue
       }
 
-      const oldEntryId = methods.id(oldEntry);
-      const currentChildren = methods.getLoadedChildren(newRoot);
+      const oldEntryId = methods.id(oldEntry)
+      const currentChildren = methods.getLoadedChildren(newRoot)
 
       if (currentChildren === undefined) {
         throw new Error(
           'Cannot resync tree: replacement root unexpectedly has no children',
-        );
+        )
       }
 
-      const currentChildrenArray = [...currentChildren];
+      const currentChildrenArray = [...currentChildren]
 
       const currentChildIndex = currentChildrenArray.findIndex(
         (child) => methods.id(child) === oldEntryId,
-      );
+      )
 
       if (currentChildIndex === -1) {
-        continue;
+        continue
       }
 
-      const currentChild = currentChildrenArray[currentChildIndex];
+      const currentChild = currentChildrenArray[currentChildIndex]
 
       if (currentChild === undefined) {
-        continue;
+        continue
       }
 
       if (methods.kind(currentChild) === 'leaf') {
-        continue;
+        continue
       }
 
       const reloadedChild = await reload(
         oldEntry,
         [...parentPath, oldEntryId],
         loadBranches,
-      );
+      )
 
-      const reloadedGrandchildren = methods.getLoadedChildren(reloadedChild);
+      const reloadedGrandchildren = methods.getLoadedChildren(reloadedChild)
 
       if (reloadedGrandchildren === undefined) {
         throw new Error(
           'Cannot resync tree: reloaded open branch has no children',
-        );
+        )
       }
 
       const updatedCurrentChild = methods.withLoadedChildren(
         currentChild,
         reloadedGrandchildren,
-      );
+      )
 
       if (updatedCurrentChild === undefined) {
         throw new Error(
           'Cannot resync tree: reloaded descendants contain duplicate sibling IDs',
-        );
+        )
       }
 
-      const updatedChildren = [...currentChildrenArray];
-      updatedChildren[currentChildIndex] = updatedCurrentChild;
+      const updatedChildren = [...currentChildrenArray]
+      updatedChildren[currentChildIndex] = updatedCurrentChild
 
-      const updatedRoot = methods.withLoadedChildren(newRoot, updatedChildren);
+      const updatedRoot = methods.withLoadedChildren(newRoot, updatedChildren)
 
       if (updatedRoot === undefined) {
         throw new Error(
           'Cannot resync tree: updated branch contains duplicate sibling IDs',
-        );
+        )
       }
 
-      newRoot = updatedRoot;
+      newRoot = updatedRoot
     }
 
-    return newRoot;
+    return newRoot
   }
 
   const methods: TreeMethods<Id, Value> = {
     createLeaf(id, value) {
-      return fromData(createLeafData(id, value));
+      return fromData(createLeafData(id, value))
     },
 
     createUnloadedBranch(id, value) {
-      return fromData(createUnloadedBranchData(id, value));
+      return fromData(createUnloadedBranchData(id, value))
     },
 
     createLoadedBranch(id, value, children) {
-      const copiedChildren = copyUniqueChildren(children, methods.id);
+      const copiedChildren = copyUniqueChildren(children, methods.id)
 
       if (copiedChildren === undefined) {
-        return undefined;
+        return undefined
       }
 
-      return fromData(createLoadedBranchData(id, value, copiedChildren));
+      return fromData(createLoadedBranchData(id, value, copiedChildren))
     },
 
     id(node) {
-      return toData(node).id;
+      return toData(node).id
     },
 
     value(node) {
-      return toData(node).value;
+      return toData(node).value
     },
 
     kind(node): TreeNodeKind {
-      const data = toData(node);
+      const data = toData(node)
 
       if (isLeafData(data)) {
-        return 'leaf';
+        return 'leaf'
       }
 
       if (isUnloadedBranchData(data)) {
-        return 'unloaded-branch';
+        return 'unloaded-branch'
       }
 
-      return 'loaded-branch';
+      return 'loaded-branch'
     },
 
     matchByKind<Result>(
       node: TreeNode<Id, Value>,
       handlers: MatchByKind<Id, Value, Result>,
     ): Result {
-      const data = toData(node);
+      const data = toData(node)
 
       if (isLeafData(data)) {
         return handlers.leaf({
           id: data.id,
           value: data.value,
-        });
+        })
       }
 
       if (isUnloadedBranchData(data)) {
         return handlers.unloadedBranch({
           id: data.id,
           value: data.value,
-        });
+        })
       }
 
       return handlers.loadedBranch({
         id: data.id,
         value: data.value,
         children: asChildrenIterable(data.children),
-      });
+      })
     },
 
     getLoadedChildren(node) {
-      const children = getLoadedChildrenData(node);
+      const children = getLoadedChildrenData(node)
 
-      return children === undefined ? undefined : asChildrenIterable(children);
+      return children === undefined ? undefined : asChildrenIterable(children)
     },
 
     findChildById(node, id) {
-      const children = getLoadedChildrenData(node);
+      const children = getLoadedChildrenData(node)
 
       if (children === undefined) {
-        return undefined;
+        return undefined
       }
 
       for (const child of children) {
         if (methods.id(child) === id) {
-          return child;
+          return child
         }
       }
 
-      return undefined;
+      return undefined
     },
 
     withValue(node, value) {
-      const data = toData(node);
+      const data = toData(node)
 
       if (isLeafData(data)) {
-        return fromData(createLeafData(data.id, value));
+        return fromData(createLeafData(data.id, value))
       }
 
       if (isUnloadedBranchData(data)) {
-        return fromData(createUnloadedBranchData(data.id, value));
+        return fromData(createUnloadedBranchData(data.id, value))
       }
 
-      return fromData(createLoadedBranchData(data.id, value, data.children));
+      return fromData(createLoadedBranchData(data.id, value, data.children))
     },
 
     toLeaf(node) {
-      const data = toData(node);
+      const data = toData(node)
 
-      return fromData(createLeafData(data.id, data.value));
+      return fromData(createLeafData(data.id, data.value))
     },
 
     toUnloadedBranch(node) {
-      const data = toData(node);
+      const data = toData(node)
 
-      return fromData(createUnloadedBranchData(data.id, data.value));
+      return fromData(createUnloadedBranchData(data.id, data.value))
     },
 
     withLoadedChildren(node, children) {
-      const copiedChildren = copyUniqueChildren(children, methods.id);
+      const copiedChildren = copyUniqueChildren(children, methods.id)
 
       if (copiedChildren === undefined) {
-        return undefined;
+        return undefined
       }
 
-      const data = toData(node);
+      const data = toData(node)
 
       return fromData(
         createLoadedBranchData(data.id, data.value, copiedChildren),
-      );
+      )
     },
 
     async reload(root, loadBranches) {
-      const reloaded = await reload(root, [], loadBranches);
-      return reloaded;
+      const reloaded = await reload(root, [], loadBranches)
+      return reloaded
     },
 
     findAtPath(root, path) {
-      return methods.selectAtPath(root, path, (node) => node);
+      return methods.selectAtPath(root, path, (node) => node)
     },
 
     selectAtPath(root, path, selector) {
-      let node = root;
+      let node = root
 
       for (const id of path) {
-        const child = methods.findChildById(node, id);
+        const child = methods.findChildById(node, id)
 
         if (child === undefined) {
-          return undefined;
+          return undefined
         }
 
-        node = child;
+        node = child
       }
 
-      return selector(node);
+      return selector(node)
     },
 
     updateAtPath(root, path, update) {
       if (path.length === 0) {
-        return update(root);
+        return update(root)
       }
 
-      return modifyChildAtPath(root, path, update);
+      return modifyChildAtPath(root, path, update)
     },
 
     toModel(node): TreeNodeModel<Id, Value> {
-      const data = toData(node);
+      const data = toData(node)
 
       if (isLeafData(data)) {
         return {
           id: data.id,
           value: data.value,
-        };
+        }
       }
 
       if (isUnloadedBranchData(data)) {
@@ -487,94 +487,94 @@ export function createTreeMethods<Id, Value>(): TreeMethods<Id, Value> {
           id: data.id,
           value: data.value,
           children: null,
-        };
+        }
       }
 
       return {
         id: data.id,
         value: data.value,
         children: data.children.map(methods.toModel),
-      };
+      }
     },
 
     fromModel(model) {
       if (!('children' in model)) {
-        return methods.createLeaf(model.id, model.value);
+        return methods.createLeaf(model.id, model.value)
       }
 
       if (model.children === null) {
-        return methods.createUnloadedBranch(model.id, model.value);
+        return methods.createUnloadedBranch(model.id, model.value)
       }
 
-      const children: TreeNode<Id, Value>[] = [];
+      const children: TreeNode<Id, Value>[] = []
 
       for (const childModel of model.children) {
-        const child = methods.fromModel(childModel);
+        const child = methods.fromModel(childModel)
 
         if (child === undefined) {
-          return undefined;
+          return undefined
         }
 
-        children.push(child);
+        children.push(child)
       }
 
-      return methods.createLoadedBranch(model.id, model.value, children);
+      return methods.createLoadedBranch(model.id, model.value, children)
     },
-  };
+  }
 
   function modifyChildAtPath(
     node: TreeNode<Id, Value>,
     path: readonly Id[],
     modifier: (node: TreeNode<Id, Value>) => TreeNode<Id, Value> | undefined,
   ): TreeNode<Id, Value> | undefined {
-    const childId = path[0];
-    const children = getLoadedChildrenData(node);
+    const childId = path[0]
+    const children = getLoadedChildrenData(node)
 
     if (childId === undefined || children === undefined) {
-      return undefined;
+      return undefined
     }
 
-    let childIndex = -1;
+    let childIndex = -1
 
     for (const [index, child] of children.entries()) {
       if (methods.id(child) === childId) {
-        childIndex = index;
-        break;
+        childIndex = index
+        break
       }
     }
 
     if (childIndex === -1) {
-      return undefined;
+      return undefined
     }
 
-    const child = children[childIndex];
+    const child = children[childIndex]
 
     if (child === undefined) {
-      return undefined;
+      return undefined
     }
 
     const updatedChild =
       path.length === 1
         ? modifier(child)
-        : modifyChildAtPath(child, path.slice(1), modifier);
+        : modifyChildAtPath(child, path.slice(1), modifier)
 
     if (updatedChild === undefined) {
-      return undefined;
+      return undefined
     }
 
     /*
      * Replace the child at its existing position, preserving sibling order even
      * when the replacement has a different ID.
      */
-    const updatedChildren = [...children];
-    updatedChildren[childIndex] = updatedChild;
+    const updatedChildren = [...children]
+    updatedChildren[childIndex] = updatedChild
 
     /*
      * `withLoadedChildren` revalidates sibling-ID uniqueness. This matters when
      * `modifier` replaces a node with another node having a different ID.
      */
-    return methods.withLoadedChildren(node, updatedChildren);
+    return methods.withLoadedChildren(node, updatedChildren)
   }
 
-  return methods;
+  return methods
 }

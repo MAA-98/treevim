@@ -1,7 +1,7 @@
-import { z } from 'zod';
-import type { ToolDefinition } from 'dirvi-apis';
+import { z } from 'zod'
+import type { ToolDefinition } from 'dirvi-apis'
 
-const parameters = z.object({}).strict();
+const parameters = z.object({}).strict()
 
 export const appListTool = {
   name: 'app.list',
@@ -9,4 +9,4 @@ export const appListTool = {
   description: 'List the available apps.',
   parameters,
   createExecute: (api) => () => [...api.shell.listApps()],
-} satisfies ToolDefinition<typeof parameters>;
+} satisfies ToolDefinition<typeof parameters>

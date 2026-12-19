@@ -1,21 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest'
 
-import type { InputState } from 'dirvi-apis';
-import type { UserInput } from '../domain/index.js';
-import { userInputToIntent } from './user-input-to-intent.js';
+import type { InputState } from 'dirvi-apis'
+import type { UserInput } from '../domain/index.js'
+import { userInputToIntent } from './user-input-to-intent.js'
 
 function normalInputState(normalBuffer = ''): InputState {
   return {
     mode: 'normal',
     normalBuffer,
-  };
+  }
 }
 
 function commandInputState(commandLine = ':'): InputState {
   return {
     mode: 'lineInput',
     line: commandLine,
-  };
+  }
 }
 
 describe('userInputToIntent', () => {
@@ -32,48 +32,48 @@ describe('userInputToIntent', () => {
         const userInput: UserInput = {
           userInputType: 'character',
           string: character,
-        };
+        }
 
         expect(userInputToIntent(userInput, normalInputState())).toEqual(
           expected,
-        );
+        )
       },
-    );
+    )
 
     it('adds an unrecognized character to the normal buffer', () => {
       const userInput: UserInput = {
         userInputType: 'character',
         string: 'g',
-      };
+      }
 
       expect(userInputToIntent(userInput, normalInputState())).toEqual({
         intentType: 'setNormalBuffer',
         normalBuffer: 'g',
-      });
-    });
+      })
+    })
 
     it('appends a character to an existing normal buffer', () => {
       const userInput: UserInput = {
         userInputType: 'character',
         string: 'g',
-      };
+      }
 
       expect(userInputToIntent(userInput, normalInputState('2'))).toEqual({
         intentType: 'setNormalBuffer',
         normalBuffer: '2g',
-      });
-    });
+      })
+    })
 
     it('clears the normal buffer when Escape is pressed', () => {
       const userInput: UserInput = {
         userInputType: 'esc',
-      };
+      }
 
       expect(userInputToIntent(userInput, normalInputState('gg'))).toEqual({
         intentType: 'setNormalBuffer',
         normalBuffer: '',
-      });
-    });
+      })
+    })
 
     it.each([
       ['rightArrow', 'normalRight'],
@@ -83,71 +83,71 @@ describe('userInputToIntent', () => {
     ] as const)('converts %s to %s', (userInputType, intentType) => {
       const userInput: UserInput = {
         userInputType,
-      };
+      }
 
       expect(userInputToIntent(userInput, normalInputState())).toEqual({
         intentType,
-      });
-    });
+      })
+    })
 
     it('does not enter command-line mode when the normal buffer is non-empty', () => {
       const userInput: UserInput = {
         userInputType: 'character',
         string: ':',
-      };
+      }
 
       expect(userInputToIntent(userInput, normalInputState('g'))).toEqual({
         intentType: 'setNormalBuffer',
         normalBuffer: 'g:',
-      });
-    });
-  });
+      })
+    })
+  })
 
   describe('command-line mode', () => {
     it('appends a character to the command line', () => {
       const userInput: UserInput = {
         userInputType: 'character',
         string: 'w',
-      };
+      }
 
       expect(userInputToIntent(userInput, commandInputState(':'))).toEqual({
         intentType: 'setCommandLine',
         commandLine: ':w',
-      });
-    });
+      })
+    })
 
     it('executes the command line when Enter is pressed', () => {
       const userInput: UserInput = {
         userInputType: 'enter',
-      };
+      }
 
       expect(userInputToIntent(userInput, commandInputState(':w'))).toEqual({
         intentType: 'executeCommandLine',
         commandLine: ':w',
-      });
-    });
+      })
+    })
 
     it('exits command-line mode when Escape is pressed', () => {
       const userInput: UserInput = {
         userInputType: 'esc',
-      };
+      }
 
       expect(userInputToIntent(userInput, commandInputState(':w'))).toEqual({
         intentType: 'exitCommandLineMode',
-      });
-    });
+      })
+    })
 
     it.each(['rightArrow', 'leftArrow', 'downArrow', 'upArrow'] as const)(
       'ignores %s in command-line mode',
       (userInputType) => {
         const userInput: UserInput = {
           userInputType,
-        };
+        }
 
         expect(
           userInputToIntent(userInput, commandInputState()),
-        ).toBeUndefined();
+        ).toBeUndefined()
       },
-    );
-  });
-});
+    )
+  })
+})

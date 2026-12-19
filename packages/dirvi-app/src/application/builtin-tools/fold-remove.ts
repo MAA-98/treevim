@@ -1,11 +1,11 @@
-import { z } from 'zod';
-import type { ToolDefinition } from 'dirvi-apis';
+import { z } from 'zod'
+import type { ToolDefinition } from 'dirvi-apis'
 
 const parameters = z
   .object({
     index: z.number().int().nonnegative().default(0),
   })
-  .strict();
+  .strict()
 
 export const foldRemoveTool = {
   name: 'fold.remove',
@@ -15,12 +15,12 @@ export const foldRemoveTool = {
   createExecute:
     (api) =>
     ({ index }) => {
-      const result = api.app.folds.removeFromFoldTree({ index });
+      const result = api.app.folds.removeFromFoldTree({ index })
 
       if (result.kind === 'rejected') {
-        throw new Error(result.message);
+        throw new Error(result.message)
       }
 
-      return { kind: result.kind };
+      return { kind: result.kind }
     },
-} satisfies ToolDefinition<typeof parameters>;
+} satisfies ToolDefinition<typeof parameters>

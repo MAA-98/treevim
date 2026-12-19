@@ -1,5 +1,5 @@
-import type { TreeNode, TreeMethods } from '../../tree/index.js';
-import type { SerializableKey } from '../../tree/deprecated/tree-node.types.js';
+import type { TreeNode, TreeMethods } from '../../tree/index.js'
+import type { SerializableKey } from '../../tree/deprecated/tree-node.types.js'
 
 /**
  * Application-specific state stored in each fold-tree node.
@@ -8,8 +8,8 @@ import type { SerializableKey } from '../../tree/deprecated/tree-node.types.js';
  * fold-state children: direct buffer entries whose contents are folded.
  */
 export type FoldNodeValue<Id extends SerializableKey> = Readonly<{
-  foldedChildren: readonly FoldNode<Id>[];
-}>;
+  foldedChildren: readonly FoldNode<Id>[]
+}>
 
 /**
  * A fold-state node.
@@ -20,7 +20,7 @@ export type FoldNodeValue<Id extends SerializableKey> = Readonly<{
 export type FoldNode<Id extends SerializableKey> = TreeNode<
   Id,
   FoldNodeValue<Id>
->;
+>
 
 /**
  * Generic structural operations specialized to a fold-state tree.
@@ -28,7 +28,7 @@ export type FoldNode<Id extends SerializableKey> = TreeNode<
 export type FoldNodeApi<Id extends SerializableKey> = TreeMethods<
   Id,
   FoldNodeValue<Id>
->;
+>
 
 /**
  * Semantic operations for managing fold state.
@@ -58,7 +58,7 @@ export type FoldNodeService<Id extends SerializableKey> = {
    *
    * @returns A new empty fold-state node.
    */
-  createEmptyNode(id: Id): FoldNode<Id>;
+  createEmptyNode(id: Id): FoldNode<Id>
 
   /**
    * Tests whether a node is folded.
@@ -79,7 +79,7 @@ export type FoldNodeService<Id extends SerializableKey> = {
     rootNode: FoldNode<Id>,
     path: readonly Id[],
     entryId: Id,
-  ): boolean;
+  ): boolean
 
   /**
    * Returns the IDs of folded entries at the node at the path.
@@ -89,7 +89,7 @@ export type FoldNodeService<Id extends SerializableKey> = {
   foldedEntriesAtPath(
     rootNode: FoldNode<Id>,
     path: readonly Id[],
-  ): Id[] | undefined;
+  ): Id[] | undefined
 
   /**
    * Marks a direct buffer entry as folded at a node.
@@ -113,7 +113,7 @@ export type FoldNodeService<Id extends SerializableKey> = {
     rootNode: FoldNode<Id>,
     path: readonly Id[],
     entryId: Id,
-  ): FoldNode<Id> | undefined;
+  ): FoldNode<Id> | undefined
 
   /**
    * Removes the folded state for a direct buffer entry at a node.
@@ -137,7 +137,7 @@ export type FoldNodeService<Id extends SerializableKey> = {
     rootNode: FoldNode<Id>,
     path: readonly Id[],
     entryId: Id,
-  ): FoldNode<Id> | undefined;
+  ): FoldNode<Id> | undefined
 
   /**
    * Removes the folded state for all direct buffer entries at a node.
@@ -161,5 +161,5 @@ export type FoldNodeService<Id extends SerializableKey> = {
   clearFoldedEntriesAtPath(
     rootNode: FoldNode<Id>,
     path: readonly Id[],
-  ): FoldNode<Id> | undefined;
-};
+  ): FoldNode<Id> | undefined
+}

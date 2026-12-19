@@ -1,7 +1,7 @@
-import type { ConfigPatch } from './treevim-api/index.js';
-import type { HighlightResolver } from './highlight-resolver/highlight-resolver.js';
-import type { AsyncCreateAppDefinitionApplicator } from '../app/index.js';
-import type { ToolDefinition } from './tool-definition.js';
+import type { ConfigPatch } from './treevim-api/index.js'
+import type { HighlightResolver } from './highlight-resolver/highlight-resolver.js'
+import type { AsyncCreateAppDefinitionApplicator } from '../app/index.js'
+import type { ToolDefinition } from './tool-definition.js'
 
 // An `InitRuntime` provides this API while the script runs. It describes
 // the intended API for TypeScript consumers and provides editor guidance and
@@ -22,20 +22,20 @@ export type PublicInitApi = {
      *
      * If omitted, the runtime falls back to the most recently registered app.
      */
-    initial: (appId: string) => void;
+    initial: (appId: string) => void
     /**
      * Registers an application made available by init.mjs.
      */
     register: (app: {
-      id: string;
-      create: AsyncCreateAppDefinitionApplicator;
+      id: string
+      create: AsyncCreateAppDefinitionApplicator
       /**
        * Configuration patch for this app. Sets indentation behavior.
        *
        * The runtime merges it with the default configuration and validates
        * the result. When the app becomes active, its configuration is used.
        */
-      config?: ConfigPatch;
+      config?: ConfigPatch
       /**
        * Normal commands invoked in normal mode while the app is active.
        *
@@ -50,9 +50,9 @@ export type PublicInitApi = {
        * for entering command-line mode.
        */
       normal?: readonly {
-        command: string;
-        tool: string;
-      }[];
+        command: string
+        tool: string
+      }[]
       /**
        * Tools available in JS mode while this app is active.
        *
@@ -61,11 +61,11 @@ export type PublicInitApi = {
        * Tool names must be unique within this app. The runtime rejects invalid
        * registrations and invalid inputs.
        */
-      tools?: readonly ToolDefinition<any>[];
+      tools?: readonly ToolDefinition<any>[]
       /**
        * App-specific highlight resolver for content and UI tokens.
        */
-      highlightResolver?: HighlightResolver;
-    }) => void;
-  };
-};
+      highlightResolver?: HighlightResolver
+    }) => void
+  }
+}

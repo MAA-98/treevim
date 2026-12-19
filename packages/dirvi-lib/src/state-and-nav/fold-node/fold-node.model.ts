@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 /**
  * Returns whether every value appears at most once.
@@ -7,7 +7,7 @@ import { z } from 'zod';
  * appropriate equality relation for fold-node IDs.
  */
 function hasUniqueValues<Value>(values: readonly Value[]): boolean {
-  return new Set(values).size === values.length;
+  return new Set(values).size === values.length
 }
 
 /**
@@ -41,7 +41,7 @@ export type FoldNodeModel<Id> = Readonly<{
   /**
    * The source-tree node ID represented by this fold-state node.
    */
-  id: Id;
+  id: Id
 
   /**
    * IDs of direct source-tree entries hidden at this node.
@@ -49,15 +49,15 @@ export type FoldNodeModel<Id> = Readonly<{
    * These IDs are semantically a set: duplicates are invalid and iteration
    * order has no meaning.
    */
-  hiddenEntryIds: readonly Id[];
+  hiddenEntryIds: readonly Id[]
 
   /**
    * Sparse child fold-state nodes.
    *
    * This is semantically keyed by child ID. Array order has no meaning.
    */
-  children: readonly FoldNodeModel<Id>[];
-}>;
+  children: readonly FoldNodeModel<Id>[]
+}>
 
 /**
  * Creates a schema for one serialized fold-state tree.
@@ -80,12 +80,12 @@ export type FoldNodeModel<Id> = Readonly<{
 export function createFoldNodeModelSchema<Id>(
   idSchema: z.ZodType<Id>,
 ): z.ZodType<FoldNodeModel<Id>> {
-  let nodeSchema: z.ZodType<FoldNodeModel<Id>>;
+  let nodeSchema: z.ZodType<FoldNodeModel<Id>>
 
   const hiddenEntryIdsSchema = z.array(idSchema).refine(hasUniqueValues, {
     message: 'Hidden entry IDs must be unique within a fold node',
     path: ['hiddenEntryIds'],
-  });
+  })
 
   nodeSchema = z.lazy(() =>
     z
@@ -102,9 +102,9 @@ export function createFoldNodeModelSchema<Id>(
           path: ['children'],
         },
       ),
-  );
+  )
 
-  return nodeSchema;
+  return nodeSchema
 }
 
 /**
@@ -117,12 +117,12 @@ export type FoldSlotModel<Id> = Readonly<{
   /**
    * User-facing name of this fold tree.
    */
-  name: string;
+  name: string
 
   /**
    * User-facing description of this fold tree, or `null` when it has none.
    */
-  description: string | null;
+  description: string | null
 
   /**
    * Whether this fold tree currently contributes to hiding entries.
@@ -130,13 +130,13 @@ export type FoldSlotModel<Id> = Readonly<{
    * An inactive fold tree retains its fold definition but does not affect the
    * visible navigation projection.
    */
-  active: boolean;
+  active: boolean
 
   /**
    * The fold-state tree stored in this slot.
    */
-  tree: FoldNodeModel<Id>;
-}>;
+  tree: FoldNodeModel<Id>
+}>
 
 /**
  * Serializable representation of Folds.
@@ -145,8 +145,8 @@ export type FoldSlotModel<Id> = Readonly<{
  * JSON serialization converts undefined array entries to null anyway.
  */
 export type FoldsModel<Id> = Readonly<{
-  slots: readonly [FoldSlotModel<Id>, ...(FoldSlotModel<Id> | null)[]];
-}>;
+  slots: readonly [FoldSlotModel<Id>, ...(FoldSlotModel<Id> | null)[]]
+}>
 
 /**
  * Creates a schema for the serializable fold collection.
@@ -166,7 +166,7 @@ export type FoldsModel<Id> = Readonly<{
 export function createFoldsModelSchema<Id>(
   idSchema: z.ZodType<Id>,
 ): z.ZodType<FoldsModel<Id>> {
-  const foldNodeSchema = createFoldNodeModelSchema(idSchema);
+  const foldNodeSchema = createFoldNodeModelSchema(idSchema)
 
   const foldSlotSchema: z.ZodType<FoldSlotModel<Id>> = z
     .object({
@@ -175,7 +175,7 @@ export function createFoldsModelSchema<Id>(
       active: z.boolean(),
       tree: foldNodeSchema,
     })
-    .strict();
+    .strict()
 
   return z
     .object({
@@ -183,5 +183,5 @@ export function createFoldsModelSchema<Id>(
         .tuple([foldSlotSchema])
         .rest(z.union([foldSlotSchema, z.null()])),
     })
-    .strict();
+    .strict()
 }

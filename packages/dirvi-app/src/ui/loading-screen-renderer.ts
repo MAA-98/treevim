@@ -1,3 +1,3 @@
-import type { ComponentType } from 'react';
+import type { ComponentType } from 'react'
 
-export type LoadingScreenRenderer = ComponentType<{}>;
+export type LoadingScreenRenderer = ComponentType<{}>

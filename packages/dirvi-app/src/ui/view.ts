@@ -1,4 +1,4 @@
-import type { NodePresenter } from 'dirvi-apis';
+import type { NodePresenter } from 'dirvi-apis'
 
 import type {
   Cursor,
@@ -9,33 +9,33 @@ import type {
   NavMethods,
   CursorMethods,
   FoldCursor,
-} from 'dirvi-lib';
-import type { HighlightSpan } from 'dirvi-apis';
+} from 'dirvi-lib'
+import type { HighlightSpan } from 'dirvi-apis'
 
 type ViewRowBase = {
-  indent: number;
-  cursor: boolean;
-  selected: boolean;
-};
+  indent: number
+  cursor: boolean
+  selected: boolean
+}
 
 export type ViewRow =
   | (ViewRowBase & {
-      type: 'leaf';
-      spans: readonly HighlightSpan[];
+      type: 'leaf'
+      spans: readonly HighlightSpan[]
     })
   | (ViewRowBase & {
-      type: 'branch';
-      spans: readonly HighlightSpan[];
-      foldedCount?: number;
+      type: 'branch'
+      spans: readonly HighlightSpan[]
+      foldedCount?: number
     })
   | (ViewRowBase & {
-      type: 'fold';
-      foldedCount: number;
-    });
+      type: 'fold'
+      foldedCount: number
+    })
 
 export type View = {
-  rows: ViewRow[];
-};
+  rows: ViewRow[]
+}
 
 export const View = {
   /**
@@ -53,16 +53,16 @@ export const View = {
     cursorMethods: CursorMethods<Id>,
     presentNode: NodePresenter<Id, Value>,
   ): ViewRow[] {
-    const rootCursor: Cursor<Id> = { path: [] };
+    const rootCursor: Cursor<Id> = { path: [] }
 
     // Collect all FoldCursors in the tree, stays empty when unordered since
     // there's no fold cursors.
-    const allFoldCursors: FoldCursor<Id>[] = [];
+    const allFoldCursors: FoldCursor<Id>[] = []
 
     if (rootNode.children !== null) {
       for (const position of navMethods.cursors(rootNode.children)) {
         if (cursorMethods.isFoldCursor(position)) {
-          allFoldCursors.push(position);
+          allFoldCursors.push(position)
         }
       }
     }
@@ -73,10 +73,10 @@ export const View = {
       cursorMethods.equal(cursor, rootCursor),
       navMethods,
       presentNode,
-    );
+    )
 
     if (rootNode.children === null) {
-      return [rootRow];
+      return [rootRow]
     }
 
     return [
@@ -90,7 +90,7 @@ export const View = {
         presentNode,
         allFoldCursors,
       ),
-    ];
+    ]
   },
 
   create<Id, Value>(
@@ -108,13 +108,13 @@ export const View = {
       cursor,
       cursorMethods,
       presentNode,
-    );
+    )
 
     return {
       rows: rows.slice(viewportStart, viewportStart + viewportHeight),
-    };
+    }
   },
-};
+}
 
 function isInlineFold<Id>(
   inlineFoldCursors: readonly FoldCursor<Id>[],
@@ -125,11 +125,11 @@ function isInlineFold<Id>(
   const entryCursor: Cursor<Id> = {
     parentPath: [...parentPath],
     firstId,
-  };
+  }
 
   return inlineFoldCursors.some((position) =>
     cursorMethods.equal(position, entryCursor),
-  );
+  )
 }
 
 /**
@@ -150,18 +150,18 @@ function viewRowsAtNode<Id, Value>(
   presentNode: NodePresenter<Id, Value>,
   foldCursors: FoldCursor<Id>[],
 ): ViewRow[] {
-  const rows: ViewRow[] = [];
+  const rows: ViewRow[] = []
 
   for (const entry of node.entries) {
     if (navMethods.entryIsFold(entry)) {
-      const firstFoldedNavEntry = entry.folded[0];
+      const firstFoldedNavEntry = entry.folded[0]
 
       // Match navigation's guard for empty or richer future fold contents.
       if (
         firstFoldedNavEntry === undefined ||
         navMethods.entryIsFold(firstFoldedNavEntry)
       ) {
-        continue;
+        continue
       }
 
       // Unordered summaries belong to the parent, not separate rows.
@@ -173,13 +173,13 @@ function viewRowsAtNode<Id, Value>(
           cursorMethods,
         )
       ) {
-        continue;
+        continue
       }
 
       const entryCursor: Cursor<Id> = {
         parentPath: [...parentPath],
         firstId: firstFoldedNavEntry.id,
-      };
+      }
 
       // Fold view rows created here
       rows.push({
@@ -188,24 +188,24 @@ function viewRowsAtNode<Id, Value>(
         selected: false,
         type: 'fold',
         foldedCount: entry.folded.length,
-      });
+      })
 
       // Hidden descendants are never rendered separately.
-      continue;
+      continue
     }
 
     const entryCursor: Cursor<Id> = {
       path: [...parentPath, entry.id],
-    };
-    const isCursor = cursorMethods.equal(cursor, entryCursor);
+    }
+    const isCursor = cursorMethods.equal(cursor, entryCursor)
 
     rows.push(
       viewRowForEntry(entry, parentPath, isCursor, navMethods, presentNode),
-    );
+    )
 
     // Case where there's no branches
     if (!navMethods.entryIsBranch(entry) || entry.children === null) {
-      continue;
+      continue
     }
 
     rows.push(
@@ -218,10 +218,10 @@ function viewRowsAtNode<Id, Value>(
         presentNode,
         foldCursors,
       ),
-    );
+    )
   }
 
-  return rows;
+  return rows
 }
 
 /**
@@ -240,18 +240,18 @@ function viewRowForEntry<Id, Value>(
   navMethods: NavMethods<Id, Value>,
   presentNode: NodePresenter<Id, Value>,
 ): ViewRow {
-  const indent = parentPath ? parentPath.length + 1 : 0;
-  const selected = false;
+  const indent = parentPath ? parentPath.length + 1 : 0
+  const selected = false
 
   if (navMethods.entryIsBranch(entry)) {
     // For unordered trees: count folded entries to display, by assuming the
     // `NavFold` is the first in the `NavNode` entries.
-    const foldedCount = navMethods.foldedCountIfUnordered(entry) ?? 0;
+    const foldedCount = navMethods.foldedCountIfUnordered(entry) ?? 0
     const spans = presentNode(
       entry.id,
       entry.value,
       entry.children ? 'loaded-branch' : 'unloaded-branch',
-    );
+    )
 
     return {
       indent,
@@ -260,15 +260,15 @@ function viewRowForEntry<Id, Value>(
       spans,
       type: 'branch',
       ...(foldedCount > 0 ? { foldedCount } : {}),
-    };
+    }
   }
 
-  const spans = presentNode(entry.id, entry.value, 'leaf');
+  const spans = presentNode(entry.id, entry.value, 'leaf')
   return {
     indent,
     selected,
     cursor,
     spans,
     type: 'leaf',
-  };
+  }
 }

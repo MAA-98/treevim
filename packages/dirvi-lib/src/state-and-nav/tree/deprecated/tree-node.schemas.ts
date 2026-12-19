@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import type { SerializableKey, TreeNode } from './tree-node.types.js';
+import { z } from 'zod'
+import type { SerializableKey, TreeNode } from './tree-node.types.js'
 
 /**
  * Runtime schema for IDs that can be safely represented as serializable
@@ -11,7 +11,7 @@ import type { SerializableKey, TreeNode } from './tree-node.types.js';
  * Applications should derive a more specific schema when those constraints
  * are needed.
  */
-export const serializableKeySchema = z.union([z.string(), z.number().finite()]);
+export const serializableKeySchema = z.union([z.string(), z.number().finite()])
 
 /**
  * Helper for creating the schemas for the structural variants of a tree node.
@@ -24,21 +24,21 @@ export function createTreeNodeSchemas<
 >(idSchema: z.ZodType<Id>, nodeSchema: z.ZodType<Node>) {
   const leafSchema = z.object({
     id: idSchema,
-  });
+  })
 
   const closedBranchSchema = z.object({
     id: idSchema,
     children: z.null(),
-  });
+  })
 
   const openBranchSchema = z.object({
     id: idSchema,
     children: z.array(nodeSchema),
-  });
+  })
 
   return {
     leafSchema,
     closedBranchSchema,
     openBranchSchema,
-  };
+  }
 }

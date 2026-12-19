@@ -1,30 +1,30 @@
-import type { Intent, Effect } from '../domain/index.js';
+import type { Intent, Effect } from '../domain/index.js'
 
 export function interpretIntent(
   intent: Intent,
-  normalCommands: ReadonlySet<string>
+  normalCommands: ReadonlySet<string>,
 ): Effect {
   switch (intent.intentType) {
     case 'normalArrow': {
       return {
         effectType: 'normalArrow',
         direction: intent.direction,
-      };
+      }
     }
 
     case 'setNormalBuffer': {
-      const normalBuffer = intent.normalBuffer;
+      const normalBuffer = intent.normalBuffer
 
       const isCommandPrefix = [...normalCommands].some((command) =>
         command.startsWith(normalBuffer),
-      );
+      )
 
       if (isCommandPrefix) {
         if (normalCommands.has(normalBuffer)) {
           return {
             effectType: 'normalCommand',
             command: normalBuffer,
-          };
+          }
         }
         return {
           effectType: 'setInputState',
@@ -32,7 +32,7 @@ export function interpretIntent(
             mode: 'normal',
             normalBuffer: normalBuffer,
           },
-        };
+        }
       }
       return {
         effectType: 'setInputState',
@@ -40,7 +40,7 @@ export function interpretIntent(
           mode: 'normal',
           normalBuffer: '',
         },
-      };
+      }
     }
 
     case 'enterLineMode': {
@@ -50,7 +50,7 @@ export function interpretIntent(
           mode: 'lineInput',
           line: intent.lineModeType === 'code' ? '!' : ':',
         },
-      };
+      }
     }
 
     case 'setLine': {
@@ -60,14 +60,14 @@ export function interpretIntent(
           mode: 'lineInput',
           line: intent.line,
         },
-      };
+      }
     }
 
     case 'submitLine': {
       return {
         effectType: 'submitLine',
         line: intent.line,
-      };
+      }
     }
 
     case 'exitLineMode': {
@@ -77,7 +77,7 @@ export function interpretIntent(
           mode: 'normal',
           normalBuffer: '',
         },
-      };
+      }
     }
   }
 }

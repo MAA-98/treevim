@@ -1,10 +1,10 @@
-import { access } from 'node:fs/promises';
-import { pathToFileURL } from 'node:url';
+import { access } from 'node:fs/promises'
+import { pathToFileURL } from 'node:url'
 
-import type { PublicInitApi } from 'dirvi-apis';
-import type { InitializationResult } from '@mak-98/dirvi-app';
-import { createInitRuntime } from '@mak-98/dirvi-app';
-import { createNoFileInitialization } from './create-no-file-initialization.js';
+import type { PublicInitApi } from 'dirvi-apis'
+import type { InitializationResult } from '@mak-98/dirvi-app'
+import { createInitRuntime } from '@mak-98/dirvi-app'
+import { createNoFileInitialization } from './create-no-file-initialization.js'
 
 /**
  * Evaluates the user's init.mjs startup script and returns its resolved
@@ -35,47 +35,44 @@ export async function createInitialization(
   // A missing init.mjs means no script registrations. Other access failures are
   // startup errors and must not be treated as a missing configuration file.
   try {
-    await access(initPath);
+    await access(initPath)
   } catch (error: unknown) {
     if (isFileNotFoundError(error)) {
-      const value = createNoFileInitialization();
-      return { kind: 'default', value };
+      const value = createNoFileInitialization()
+      return { kind: 'default', value }
     }
-    throw error;
+    throw error
   }
 
-  const runtime = createInitRuntime();
+  const runtime = createInitRuntime()
   // Preserve an existing property descriptor so this loader does not leak its
   // startup API into the process after init.mjs evaluation completes.
-  const previousTreevim = Object.getOwnPropertyDescriptor(
-    globalThis,
-    'treevim',
-  );
+  const previousTreevim = Object.getOwnPropertyDescriptor(globalThis, 'treevim')
 
   Object.defineProperty(globalThis, 'treevim', {
     configurable: true,
     value: runtime.api,
     // init.mjs may call the global `treevim` API but cannot replace it.
     writable: false,
-  });
+  })
 
   try {
     // Convert the filesystem path into a file URL before dynamic ESM import.
     // init.mjs may use imports and top-level await normally.
-    await import(pathToFileURL(initPath).href);
+    await import(pathToFileURL(initPath).href)
 
     // Seal startup registration only after the full init module graph has
     // finished evaluating.
-    const value = runtime.finish();
-    return { kind: 'init', value };
+    const value = runtime.finish()
+    return { kind: 'init', value }
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = error instanceof Error ? error.message : String(error)
 
     throw new Error(
       `Unable to evaluate configuration at ${initPath}: ${message}`,
-    );
+    )
   } finally {
-    restoreGlobalTreevim(previousTreevim);
+    restoreGlobalTreevim(previousTreevim)
   }
 }
 
@@ -91,11 +88,11 @@ function restoreGlobalTreevim(
   previousTreevim: PropertyDescriptor | undefined,
 ): void {
   if (previousTreevim === undefined) {
-    delete (globalThis as { treevim?: PublicInitApi }).treevim;
-    return;
+    delete (globalThis as { treevim?: PublicInitApi }).treevim
+    return
   }
 
-  Object.defineProperty(globalThis, 'treevim', previousTreevim);
+  Object.defineProperty(globalThis, 'treevim', previousTreevim)
 }
 
 function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
@@ -103,5 +100,5 @@ function isFileNotFoundError(error: unknown): error is NodeJS.ErrnoException {
     error instanceof Error &&
     'code' in error &&
     (error as NodeJS.ErrnoException).code === 'ENOENT'
-  );
+  )
 }

@@ -22,11 +22,11 @@ export type BasicColorName =
   | 'blueBright'
   | 'cyanBright'
   | 'magentaBright'
-  | 'whiteBright';
+  | 'whiteBright'
 
 /** Terminal color profiles for one logical highlight color. */
 export type LogicalColor = {
-  hex?: string | undefined;
-  ansi256?: number | undefined;
-  basic?: BasicColorName | undefined;
-};
+  hex?: string | undefined
+  ansi256?: number | undefined
+  basic?: BasicColorName | undefined
+}

@@ -23,6 +23,6 @@ export const uiHighlightTokens = [
   'ui.feedback-bar.message',
   'ui.feedback-bar.success',
   'ui.feedback-bar.error',
-] as const;
+] as const
 
-export type UiHighlightToken = (typeof uiHighlightTokens)[number];
+export type UiHighlightToken = (typeof uiHighlightTokens)[number]

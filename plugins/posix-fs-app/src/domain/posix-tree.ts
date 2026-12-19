@@ -1,12 +1,12 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
-import { type UnixPath, UnixPathSchema } from './unix-path.js';
+import { type UnixPath, UnixPathSchema } from './unix-path.js'
 
 // -----------------------------------------------------------------------------
 // Utility
 // -----------------------------------------------------------------------------
 
-type Assert<True extends true> = True;
+type Assert<True extends true> = True
 
 // -----------------------------------------------------------------------------
 // PosixId: Id extends SerializableKey
@@ -28,12 +28,12 @@ export const posixFilenameSchema = z
   })
   .refine((value) => value !== '.' && value !== '..', {
     message: "Entry name must not be '.' or '..'.",
-  });
+  })
 
 /**
  * `Id` type used for posix-fs-dirvi-app.
  */
-export type PosixId = z.output<typeof posixFilenameSchema>;
+export type PosixId = z.output<typeof posixFilenameSchema>
 
 // -----------------------------------------------------------------------------
 // PosixEntry: node-attached value
@@ -46,15 +46,15 @@ export type PosixId = z.output<typeof posixFilenameSchema>;
  */
 export type PosixValue =
   | Readonly<{
-      kind: 'file';
+      kind: 'file'
     }>
   | Readonly<{
-      kind: 'symlink';
-      target: UnixPath;
+      kind: 'symlink'
+      target: UnixPath
     }>
   | Readonly<{
-      kind: 'directory';
-    }>;
+      kind: 'directory'
+    }>
 
 // Schema ----------------------------------------------------------------------
 
@@ -62,25 +62,25 @@ const PosixFileEntrySchema = z
   .object({
     kind: z.literal('file'),
   })
-  .strict();
+  .strict()
 
 const PosixSymlinkEntrySchema = z
   .object({
     kind: z.literal('symlink'),
     target: UnixPathSchema,
   })
-  .strict();
+  .strict()
 
 const PosixDirectoryEntrySchema = z
   .object({
     kind: z.literal('directory'),
   })
-  .strict();
+  .strict()
 
 export const posixValueSchema: z.ZodType<PosixValue> = z.discriminatedUnion(
   'kind',
   [PosixFileEntrySchema, PosixSymlinkEntrySchema, PosixDirectoryEntrySchema],
-);
+)
 
 // -----------------------------------------------------------------------------
 // POSIX domain constructors

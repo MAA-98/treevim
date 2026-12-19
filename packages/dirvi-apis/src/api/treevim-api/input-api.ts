@@ -1,5 +1,5 @@
-import type { InputState } from './input-state.js';
+import type { InputState } from './input-state.js'
 
 export type InputApi = {
-  setInputState: (inputState: InputState) => void;
-};
+  setInputState: (inputState: InputState) => void
+}

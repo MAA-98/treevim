@@ -1,13 +1,9 @@
-import type { ComponentType } from 'react';
+import type { ComponentType } from 'react'
 
-import type { Config, HighlightResolver, InputState } from 'dirvi-apis';
-import type {
-  Feedback,
-  FeedbackApi,
-  UserInput,
-} from 'dirvi-lib';
+import type { Config, HighlightResolver, InputState } from 'dirvi-apis'
+import type { Feedback, FeedbackApi, UserInput } from 'dirvi-lib'
 
-import { View } from './view.js';
+import { View } from './view.js'
 
 /**
  * State and callbacks required by a React host screen.
@@ -16,16 +12,16 @@ import { View } from './view.js';
  * measurement, and host exit. App owns Dirvi state transitions and effects.
  */
 export type AppScreenProps = {
-  readonly view: View;
-  readonly feedback: Feedback | undefined;
-  readonly feedbackApi: FeedbackApi;
-  readonly config: Config;
-  readonly highlightResolver: HighlightResolver;
-  readonly inputState: InputState;
+  readonly view: View
+  readonly feedback: Feedback | undefined
+  readonly feedbackApi: FeedbackApi
+  readonly config: Config
+  readonly highlightResolver: HighlightResolver
+  readonly inputState: InputState
 
-  readonly handleInput: (userInput: UserInput) => void;
-  readonly onRowsChange: (rows: number) => void;
-};
+  readonly handleInput: (userInput: UserInput) => void
+  readonly onRowsChange: (rows: number) => void
+}
 
 /**
  * A host-specific React implementation of the Dirvi application screen.
@@ -33,4 +29,4 @@ export type AppScreenProps = {
  * InkScreen is the terminal implementation. A future web or React Native host
  * can provide a different component that conforms to this same contract.
  */
-export type AppScreenRenderer = ComponentType<AppScreenProps>;
+export type AppScreenRenderer = ComponentType<AppScreenProps>

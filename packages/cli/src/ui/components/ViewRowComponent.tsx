@@ -1,19 +1,19 @@
-import { Box, Text } from 'ink';
+import { Box, Text } from 'ink'
 
-import type { UiHighlightToken } from 'dirvi-apis';
-import type { HighlightResolver, Config } from 'dirvi-apis';
-import type { ViewRow } from '@mak-98/dirvi-app';
-import { colorConfigToInkColor } from '@mak-98/dirvi-app';
+import type { UiHighlightToken } from 'dirvi-apis'
+import type { HighlightResolver, Config } from 'dirvi-apis'
+import type { ViewRow } from '@mak-98/dirvi-app'
+import { colorConfigToInkColor } from '@mak-98/dirvi-app'
 
-import type { StyledSpan } from '../../domain/styled-span.js';
+import type { StyledSpan } from '../../domain/styled-span.js'
 
 type ViewRowComponentProps = {
-  row: ViewRow;
-  config: Config;
-  styledSpans: readonly StyledSpan[];
-  rowIndex: number;
-  highlightResolver: HighlightResolver;
-};
+  row: ViewRow
+  config: Config
+  styledSpans: readonly StyledSpan[]
+  rowIndex: number
+  highlightResolver: HighlightResolver
+}
 
 function indentationPrefix(
   indent: number,
@@ -22,14 +22,14 @@ function indentationPrefix(
   showGuides: boolean,
 ): string {
   if (indent <= 0 || indentSize <= 0) {
-    return '';
+    return ''
   }
 
   const remainingIndentation = showGuides
     ? `│${' '.repeat(Math.max(0, indentSize - 1))}`
-    : ' '.repeat(indentSize);
+    : ' '.repeat(indentSize)
 
-  return `${firstIndent}${remainingIndentation.repeat(indent - 1)}`;
+  return `${firstIndent}${remainingIndentation.repeat(indent - 1)}`
 }
 
 /**
@@ -52,35 +52,35 @@ export function ViewRowComponent({
     ? 'ui.tree.cursor-line'
     : rowIndex % 2 === 0
       ? 'ui.tree.bg.even'
-      : 'ui.tree.bg.odd';
+      : 'ui.tree.bg.odd'
 
-  const rowHighlight = highlightResolver(rowToken);
+  const rowHighlight = highlightResolver(rowToken)
   const rowBackgroundColor =
     rowHighlight?.bg === undefined
       ? undefined
-      : colorConfigToInkColor(rowHighlight.bg);
-  
-  const indentationGuide = highlightResolver('ui.tree.indent-guide');
+      : colorConfigToInkColor(rowHighlight.bg)
+
+  const indentationGuide = highlightResolver('ui.tree.indent-guide')
 
   const indentationGuideColor =
     indentationGuide?.fg === undefined
       ? undefined
-      : colorConfigToInkColor(indentationGuide.fg);
+      : colorConfigToInkColor(indentationGuide.fg)
   const indentationGuideBackgroundColor =
     indentationGuide?.bg === undefined
       ? undefined
-      : colorConfigToInkColor(indentationGuide.bg);
+      : colorConfigToInkColor(indentationGuide.bg)
 
   const firstIndent =
     config.firstIndent === undefined
       ? ' '.repeat(config.indentSize)
-      : config.firstIndent;
+      : config.firstIndent
   const indentation = indentationPrefix(
     row.indent,
     config.indentSize,
     firstIndent,
     indentationGuideColor !== undefined,
-  );
+  )
 
   return (
     <Box width="100%" backgroundColor={rowBackgroundColor}>
@@ -125,5 +125,5 @@ export function ViewRowComponent({
         ))}
       </Text>
     </Box>
-  );
+  )
 }

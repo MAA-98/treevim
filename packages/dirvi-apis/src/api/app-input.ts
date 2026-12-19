@@ -1,1 +1,1 @@
-export type AppInput = string | undefined;
+export type AppInput = string | undefined

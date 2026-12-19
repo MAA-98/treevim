@@ -1,6 +1,6 @@
-import type { NavMethods, StateMethods } from '../state-and-nav/index.js';
-import type { TreeNode } from '../state-and-nav/index.js';
-import type { NodePresenter, NodePresenterOptions } from 'dirvi-apis';
+import type { NavMethods, StateMethods } from '../state-and-nav/index.js'
+import type { TreeNode } from '../state-and-nav/index.js'
+import type { NodePresenter, NodePresenterOptions } from 'dirvi-apis'
 
 export type AppMethods<Id, Value> = Readonly<{
   /**
@@ -9,9 +9,7 @@ export type AppMethods<Id, Value> = Readonly<{
    * Returned nodes must be opaque tree values created or decoded through this
    * application's TreeNodeApi specialization.
    */
-  loadChildren: (
-    path: readonly Id[],
-  ) => Promise<readonly TreeNode<Id, Value>[]>;
+  loadChildren: (path: readonly Id[]) => Promise<readonly TreeNode<Id, Value>[]>
 
   /**
    * Creates the application's root node.
@@ -19,11 +17,11 @@ export type AppMethods<Id, Value> = Readonly<{
    * Invariant: the returned node is an open branch. That invariant is checked
    * when an initial State is created.
    */
-  loadRoot: () => Promise<TreeNode<Id, Value>>;
+  loadRoot: () => Promise<TreeNode<Id, Value>>
 
   createNodePresenter: (
     options: NodePresenterOptions,
-  ) => NodePresenter<Id, Value>;
+  ) => NodePresenter<Id, Value>
 
   /**
    * Subscribes to external data changes that require tree state to be loaded
@@ -31,15 +29,15 @@ export type AppMethods<Id, Value> = Readonly<{
    *
    * Returns an unsubscribe function.
    */
-  subscribeToResync: (listener: () => void) => () => void;
+  subscribeToResync: (listener: () => void) => () => void
 
-  stateMethods: StateMethods<Id, Value>;
+  stateMethods: StateMethods<Id, Value>
 
   /**
    * UI navigation projection and cursor-navigation operations.
    */
-  navMethods: NavMethods<Id, Value>;
-}>;
+  navMethods: NavMethods<Id, Value>
+}>
 
 /**
  * An operation that can consume `AppMethods` of any valid concrete type and
@@ -47,11 +45,11 @@ export type AppMethods<Id, Value> = Readonly<{
  */
 export type AppMethodsConsumer<Result> = <Id, Value>(
   appMethods: AppMethods<Id, Value>,
-) => Result;
+) => Result
 
 /**
  * Creates and applies the AppMethods to a given consumer of it.
  */
 export type AppMethodsApplicator = <Result>(
   appMethodsConsumer: AppMethodsConsumer<Result>,
-) => Result;
+) => Result

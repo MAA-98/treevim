@@ -1,5 +1,5 @@
-import type { ZodType } from 'zod';
-import type { NodePresenter, NodePresenterOptions } from './node-presenter.js';
+import type { ZodType } from 'zod'
+import type { NodePresenter, NodePresenterOptions } from './node-presenter.js'
 
 /**
  * Data used by Dirvi to construct the application's root.
@@ -8,9 +8,9 @@ import type { NodePresenter, NodePresenterOptions } from './node-presenter.js';
  * direct children returned by `loadChildren([])`.
  */
 export type AppRoot<Id, Value> = Readonly<{
-  id: Id;
-  value: Value;
-}>;
+  id: Id
+  value: Value
+}>
 
 /**
  * A direct child returned by an application.
@@ -19,10 +19,10 @@ export type AppRoot<Id, Value> = Readonly<{
  * Child IDs must be unique among siblings.
  */
 export type AppChild<Id, Value> = Readonly<{
-  id: Id;
-  value: Value;
-  kind: 'leaf' | 'unloaded-branch';
-}>;
+  id: Id
+  value: Value
+  kind: 'leaf' | 'unloaded-branch'
+}>
 
 /**
  * The needed information for dirvi to create an App instance.
@@ -39,12 +39,12 @@ export type AppDefinition<Id, Value> = Readonly<{
    * introducing separate navigable fold markers. Visible siblings still
    * have a presentation order.
    */
-  readonly semanticOrder: boolean;
+  readonly semanticOrder: boolean
 
   /**
    * Validates application tree node data.
    */
-  readonly valueSchema: ZodType<Value>;
+  readonly valueSchema: ZodType<Value>
 
   /**
    * Loads direct children for the branch addressed by `path`.
@@ -55,7 +55,7 @@ export type AppDefinition<Id, Value> = Readonly<{
    */
   readonly loadChildren: (
     path: readonly Id[],
-  ) => Promise<readonly AppChild<Id, Value>[]>;
+  ) => Promise<readonly AppChild<Id, Value>[]>
 
   /**
    * Supplies the application's root ID and value.
@@ -63,7 +63,7 @@ export type AppDefinition<Id, Value> = Readonly<{
    * Dirvi constructs the root as a loaded branch using these fields and
    * the direct children returned by `loadChildren([])`.
    */
-  readonly loadRoot: () => Promise<AppRoot<Id, Value>>;
+  readonly loadRoot: () => Promise<AppRoot<Id, Value>>
 
   /**
    * Creates a presenter for the current presentation options.
@@ -74,11 +74,11 @@ export type AppDefinition<Id, Value> = Readonly<{
    */
   readonly createNodePresenter: (
     options: NodePresenterOptions,
-  ) => NodePresenter<Id, Value>;
+  ) => NodePresenter<Id, Value>
 
   /**
    * Listener for when to reload to add or remove new children in loaded
    * branches.
    */
-  readonly subscribeToResync: (listener: () => void) => () => void;
-}>;
+  readonly subscribeToResync: (listener: () => void) => () => void
+}>

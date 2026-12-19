@@ -13,74 +13,74 @@
  * These types describe the tree but do not enforce every XML validity rule.
  */
 
-export type XmlNodePath = readonly number[];
+export type XmlNodePath = readonly number[]
 
 /**
  * Used by both XML attributes and elements.
  */
 export type XmlName = {
-  qualifiedName: string;
-  localName: string;
-  prefix: string | null;
-  namespaceUri: string | null;
-};
+  qualifiedName: string
+  localName: string
+  prefix: string | null
+  namespaceUri: string | null
+}
 
 export type XmlDocument = {
-  kind: 'document';
-  children?: readonly XmlDocumentChild[];
-};
+  kind: 'document'
+  children?: readonly XmlDocumentChild[]
+}
 
 export type XmlDeclaration = {
-  kind: 'declaration';
-  version: string;
-  encoding: string | null;
-  standalone: 'yes' | 'no' | null;
-};
+  kind: 'declaration'
+  version: string
+  encoding: string | null
+  standalone: 'yes' | 'no' | null
+}
 
 export type XmlDoctype = {
-  kind: 'doctype';
-  name: string;
-  publicId: string | null;
-  systemId: string | null;
-  internalSubset: string | null;
-};
+  kind: 'doctype'
+  name: string
+  publicId: string | null
+  systemId: string | null
+  internalSubset: string | null
+}
 
 // ===========================
 // Elements
 // ===========================
 
 export type XmlAttribute = {
-  name: XmlName;
-  value: string;
-};
+  name: XmlName
+  value: string
+}
 
 export type XmlElement = {
-  kind: 'element';
-  name: XmlName;
-  attributes: readonly XmlAttribute[];
-  children?: readonly XmlElementChild[];
-};
+  kind: 'element'
+  name: XmlName
+  attributes: readonly XmlAttribute[]
+  children?: readonly XmlElementChild[]
+}
 
 export type XmlText = {
-  kind: 'text';
-  text: string;
-};
+  kind: 'text'
+  text: string
+}
 
 export type XmlCdata = {
-  kind: 'cdata';
-  text: string;
-};
+  kind: 'cdata'
+  text: string
+}
 
 export type XmlComment = {
-  kind: 'comment';
-  text: string;
-};
+  kind: 'comment'
+  text: string
+}
 
 export type XmlProcessingInstruction = {
-  kind: 'processing-instruction';
-  target: string;
-  data: string;
-};
+  kind: 'processing-instruction'
+  target: string
+  data: string
+}
 
 export type XmlDocumentChild =
   | XmlDeclaration
@@ -88,14 +88,14 @@ export type XmlDocumentChild =
   | XmlElement
   | XmlText
   | XmlComment
-  | XmlProcessingInstruction;
+  | XmlProcessingInstruction
 
 export type XmlElementChild =
   | XmlElement
   | XmlText
   | XmlCdata
   | XmlComment
-  | XmlProcessingInstruction;
+  | XmlProcessingInstruction
 
-export type XmlChildNode = XmlDocumentChild | XmlElementChild;
-export type XmlNode = XmlDocument | XmlChildNode;
+export type XmlChildNode = XmlDocumentChild | XmlElementChild
+export type XmlNode = XmlDocument | XmlChildNode

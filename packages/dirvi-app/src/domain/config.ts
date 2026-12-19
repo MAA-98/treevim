@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import type { Config } from 'dirvi-apis';
+import { z } from 'zod'
+import type { Config } from 'dirvi-apis'
 
 // =============================================================================
 // Configuration
@@ -10,9 +10,9 @@ export const ConfigSchema = z.object({
   // An empty string is valid and removes the first indentation prefix.
   firstIndent: z.string().optional(),
   nerdFonts: z.boolean().default(false),
-}) satisfies z.ZodType<Config>;
+}) satisfies z.ZodType<Config>
 
-export const defaultConfig: Config = ConfigSchema.parse({});
+export const defaultConfig: Config = ConfigSchema.parse({})
 
 // =============================================================================
 // Configuration Patch Methods
@@ -21,7 +21,7 @@ export type DeepPartial<Value> = Value extends readonly unknown[]
   ? Value
   : Value extends object
     ? { readonly [Key in keyof Value]?: DeepPartial<Value[Key]> }
-    : Value;
+    : Value
 
 /**
  * Deeply merges plain configuration objects without mutating either input.
@@ -33,21 +33,21 @@ export type DeepPartial<Value> = Value extends readonly unknown[]
  */
 export function merge<Value>(current: Value, patch: DeepPartial<Value>): Value {
   if (!isRecord(current) || !isRecord(patch)) {
-    return patch as Value;
+    return patch as Value
   }
 
-  const result: Record<string, unknown> = { ...current };
+  const result: Record<string, unknown> = { ...current }
 
   for (const [key, patchValue] of Object.entries(patch)) {
-    const currentValue = result[key];
+    const currentValue = result[key]
 
     result[key] =
       isRecord(currentValue) && isRecord(patchValue)
         ? merge(currentValue, patchValue)
-        : patchValue;
+        : patchValue
   }
 
-  return result as Value;
+  return result as Value
 }
 
 /**
@@ -57,5 +57,5 @@ export function merge<Value>(current: Value, patch: DeepPartial<Value>): Value {
  * atomically rather than collections to merge by numeric index.
  */
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

@@ -8,16 +8,16 @@
  */
 export type CodeModeMessage =
   | Readonly<{
-      type: 'text';
-      text: string;
+      type: 'text'
+      text: string
       /** Whether the text originated from console output. */
-      console?: true;
+      console?: true
     }>
   | Readonly<{
-      type: 'image';
-      data: string;
-      mimeType: string;
-    }>;
+      type: 'image'
+      data: string
+      mimeType: string
+    }>
 
 /**
  * The outcome of executing a code-mode script, including any messages emitted
@@ -25,16 +25,16 @@ export type CodeModeMessage =
  */
 export type CodeExecutionResult =
   | Readonly<{
-      kind: 'success';
+      kind: 'success'
       /** The script's return value, or `undefined` if it returned nothing. */
-      value: unknown;
-      messages: readonly CodeModeMessage[];
+      value: unknown
+      messages: readonly CodeModeMessage[]
     }>
   | Readonly<{
-      kind: 'failure';
+      kind: 'failure'
       error: Readonly<{
-        kind: 'script' | 'timeout' | 'aborted' | 'sandbox';
-        message: string;
-      }>;
-      messages: readonly CodeModeMessage[];
-    }>;
+        kind: 'script' | 'timeout' | 'aborted' | 'sandbox'
+        message: string
+      }>
+      messages: readonly CodeModeMessage[]
+    }>

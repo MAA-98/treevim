@@ -1,18 +1,18 @@
-import type { AppInput } from '../app-input.js';
-import type { BufferEncoding } from './buffer-encoding.js';
+import type { AppInput } from '../app-input.js'
+import type { BufferEncoding } from './buffer-encoding.js'
 
 export type OpenAppResult =
   | { readonly kind: 'loaded' }
   | {
-      readonly kind: 'notRegistered';
-      readonly appId: string;
-      readonly message: string;
+      readonly kind: 'notRegistered'
+      readonly appId: string
+      readonly message: string
     }
   | {
-      readonly kind: 'loadFailed';
-      readonly appId: string;
-      readonly message: string;
-    };
+      readonly kind: 'loadFailed'
+      readonly appId: string
+      readonly message: string
+    }
 
 /**
  * API exposing methods at the dirvi shell-level.
@@ -21,7 +21,7 @@ export type OpenAppResult =
  */
 export type ShellApi = {
   /** Lists all app IDs registered in initialization. */
-  readonly listApps: () => string[];
+  readonly listApps: () => string[]
 
   /**
    * Loads an app by ID and input.
@@ -35,18 +35,18 @@ export type ShellApi = {
    * @returns A result describing whether the app was loaded or why loading
    * failed. Loading failures do not cause the promise to throw.
    */
-  readonly loadApp: (appId: string, input: AppInput) => Promise<OpenAppResult>;
+  readonly loadApp: (appId: string, input: AppInput) => Promise<OpenAppResult>
 
   /** Stdout write handle, copies Node's process.atdout.write signature. */
   readonly stdout?: (
     str: Uint8Array | string,
     encoding?: BufferEncoding,
     cb?: (err?: Error | null) => void,
-  ) => boolean;
+  ) => boolean
 
   /** Requests that text be copied to the platform clipboard, when available. */
-  readonly clipboard?: (value: string) => void;
+  readonly clipboard?: (value: string) => void
 
   /** Optional exit message to display. */
-  readonly quit: (message?: string) => void;
-};
+  readonly quit: (message?: string) => void
+}

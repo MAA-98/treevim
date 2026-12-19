@@ -1,6 +1,6 @@
-import type { TreeNode } from '../tree/index.js';
-import type { Cursor } from '../cursor.js';
-import type { Folds } from '../fold-node/index.js';
+import type { TreeNode } from '../tree/index.js'
+import type { Cursor } from '../cursor.js'
+import type { Folds } from '../fold-node/index.js'
 
 export type NavNode<Id, Value> = {
   /**
@@ -14,28 +14,28 @@ export type NavNode<Id, Value> = {
    * trees, the fold summary is not navigable and the NavMethod implementation
    * should skip it.
    */
-  entries: NavEntry<Id, Value>[];
-};
+  entries: NavEntry<Id, Value>[]
+}
 
 export type NavEntry<Id, Value> =
   | NavLeaf<Id, Value>
   | NavBranch<Id, Value>
-  | NavFold<Id, Value>;
+  | NavFold<Id, Value>
 
 export type NavLeaf<Id, Value> = {
-  readonly id: Id;
-  readonly value: Value;
-};
+  readonly id: Id
+  readonly value: Value
+}
 
 export type NavBranch<Id, Value> = {
-  readonly id: Id;
-  readonly value: Value;
+  readonly id: Id
+  readonly value: Value
 
   /**
    * `null` means this branch's children have not been loaded.
    */
-  children: NavNode<Id, Value> | null;
-};
+  children: NavNode<Id, Value> | null
+}
 
 export type NavFold<Id, Value> = {
   /**
@@ -44,8 +44,8 @@ export type NavFold<Id, Value> = {
    * For unordered trees, there is at most one folded entry, and it is the first
    * in nav node's `entries`.
    */
-  folded: NavEntry<Id, Value>[];
-};
+  folded: NavEntry<Id, Value>[]
+}
 
 /**
  * Operations for creating and navigating a UI-oriented projection of a tree.
@@ -61,12 +61,12 @@ export type NavMethods<Id, Value> = {
    * `null` when the corresponding source-tree branch has not been loaded or
    * opened.
    */
-  entryIsBranch(entry: NavEntry<Id, Value>): entry is NavBranch<Id, Value>;
+  entryIsBranch(entry: NavEntry<Id, Value>): entry is NavBranch<Id, Value>
 
   /**
    * Tests whether a navigation entry represents a branch.
    */
-  entryIsFold(entry: NavEntry<Id, Value>): entry is NavFold<Id, Value>;
+  entryIsFold(entry: NavEntry<Id, Value>): entry is NavFold<Id, Value>
 
   /**
    * Creates a navigation projection rooted at `root`.
@@ -100,7 +100,7 @@ export type NavMethods<Id, Value> = {
   from(
     root: TreeNode<Id, Value>,
     folds: Folds<Id>,
-  ): NavBranch<Id, Value> | undefined;
+  ): NavBranch<Id, Value> | undefined
 
   /**
    * Finds the navigation node represented by a path relative to `navigation`.
@@ -111,7 +111,7 @@ export type NavMethods<Id, Value> = {
   getNodeAtPath(
     navigation: NavNode<Id, Value>,
     path: readonly Id[],
-  ): NavNode<Id, Value> | undefined;
+  ): NavNode<Id, Value> | undefined
 
   /**
    * Finds the navigation entry represented by a path relative to `navigation`.
@@ -121,7 +121,7 @@ export type NavMethods<Id, Value> = {
   getEntryAtPath(
     navigation: NavNode<Id, Value>,
     path: readonly Id[],
-  ): NavEntry<Id, Value> | undefined;
+  ): NavEntry<Id, Value> | undefined
 
   /**
    * Returns the cursor for the next navigable entry in UI display order,
@@ -130,7 +130,7 @@ export type NavMethods<Id, Value> = {
   nextCursor(
     rootNode: NavBranch<Id, Value>,
     cursor: Cursor<Id>,
-  ): Cursor<Id> | undefined;
+  ): Cursor<Id> | undefined
 
   /**
    * Returns the cursor for the previous navigable entry in UI display order,
@@ -139,7 +139,7 @@ export type NavMethods<Id, Value> = {
   previousCursor(
     rootNode: NavBranch<Id, Value>,
     cursor: Cursor<Id>,
-  ): Cursor<Id> | undefined;
+  ): Cursor<Id> | undefined
 
   /**
    * Determines the cursor to move to after a fold change.
@@ -151,7 +151,7 @@ export type NavMethods<Id, Value> = {
   cursorAfterFold(
     rootNode: NavBranch<Id, Value>,
     cursor: Cursor<Id>,
-  ): Cursor<Id> | undefined;
+  ): Cursor<Id> | undefined
 
   /**
    * Selects a navigable cursor after resynchronization using the old and new
@@ -175,7 +175,7 @@ export type NavMethods<Id, Value> = {
     oldRootNode: NavBranch<Id, Value>,
     newRootNode: NavBranch<Id, Value>,
     cursor: Cursor<Id>,
-  ): Cursor<Id>;
+  ): Cursor<Id>
 
   /**
    * Returns undefined if at the root already, i.e. cursor is [].
@@ -185,7 +185,7 @@ export type NavMethods<Id, Value> = {
   parentCursor(
     navigation: NavNode<Id, Value>,
     cursor: Cursor<Id>,
-  ): Cursor<Id> | undefined;
+  ): Cursor<Id> | undefined
 
   /**
    * Enumerates navigable positions in depth-first display order.
@@ -196,7 +196,7 @@ export type NavMethods<Id, Value> = {
   cursors(
     navigation: NavNode<Id, Value>,
     parentPath?: readonly Id[],
-  ): Cursor<Id>[];
+  ): Cursor<Id>[]
 
   /**
    * Returns visible node paths in depth-first display order, excluding the
@@ -205,12 +205,12 @@ export type NavMethods<Id, Value> = {
   visiblePaths(
     navigation: NavNode<Id, Value>,
     parentPath?: readonly Id[],
-  ): Id[][];
+  ): Id[][]
 
   /**
    * Counts direct folded entries represented by a parent-row summary.
    *
    * Returns undefined for ordered navigation, where folds are inline.
    */
-  foldedCountIfUnordered(navigation: NavBranch<Id, Value>): number | undefined;
-};
+  foldedCountIfUnordered(navigation: NavBranch<Id, Value>): number | undefined
+}

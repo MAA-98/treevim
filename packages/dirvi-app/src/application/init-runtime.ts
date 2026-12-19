@@ -1,24 +1,25 @@
-import { z } from 'zod';
+import { z } from 'zod'
 import type {
   PublicInitApi,
   HighlightResolver,
   AsyncCreateAppDefinitionApplicator,
   Config,
   ToolDefinition,
-} from 'dirvi-apis';
+} from 'dirvi-apis'
 
-import type { Initialization } from '../domain/initialization.js';
-import { ConfigSchema, defaultConfig, merge } from '../domain/config.js';
-import type { NormalCommand } from '../domain/command.js';
+import type { Initialization } from '../domain/initialization.js'
+import { ConfigSchema, defaultConfig, merge } from '../domain/config.js'
+import type { NormalCommand } from '../domain/command.js'
 import {
-  DuplicateAppRegistrationError, DuplicateToolRegistrationError,
+  DuplicateAppRegistrationError,
+  DuplicateToolRegistrationError,
   InitialAppNotRegisteredError,
   InitializationAlreadyFinishedError,
   InitRuntimeInvariantError,
   InvalidInitializationConfigError,
   InvalidInitializationValueError,
   NoAppsRegisteredError,
-} from './init-runtime.error.js';
+} from './init-runtime.error.js'
 
 /**
  * A session for collecting and resolving initialization-script registrations.
@@ -30,7 +31,7 @@ import {
  */
 export type InitRuntime = {
   /** The temporary API made available to `init.mjs` during evaluation. */
-  readonly api: PublicInitApi;
+  readonly api: PublicInitApi
 
   /**
    * Validates and seals this session, returning its resolved startup state.
@@ -39,8 +40,8 @@ export type InitRuntime = {
    * further API calls and calls to `finish()` throw
    * `InitializationAlreadyFinishedError`.
    */
-  readonly finish: () => Initialization;
-};
+  readonly finish: () => Initialization
+}
 
 /**
  * Creates an isolated session for evaluating one `init.mjs` script.
@@ -60,13 +61,13 @@ export type InitRuntime = {
  *   no app was registered, or the session has already been finished.
  */
 export function createInitRuntime(): InitRuntime {
-  let initialAppId: string | undefined;
-  const registeredApps = new Map<string, AsyncCreateAppDefinitionApplicator>();
-  const appConfigs = new Map<string, Config>();
-  const normalCommands = new Map<string, Map<string, NormalCommand>>();
-  const tools = new Map<string, Map<string, ToolDefinition<any>>>();
-  const highlightResolvers = new Map<string, HighlightResolver>();
-  let finished = false;
+  let initialAppId: string | undefined
+  const registeredApps = new Map<string, AsyncCreateAppDefinitionApplicator>()
+  const appConfigs = new Map<string, Config>()
+  const normalCommands = new Map<string, Map<string, NormalCommand>>()
+  const tools = new Map<string, Map<string, ToolDefinition<any>>>()
+  const highlightResolvers = new Map<string, HighlightResolver>()
+  let finished = false
 
   // === Error Helpers =========================================================
   /**
@@ -77,29 +78,29 @@ export function createInitRuntime(): InitRuntime {
    */
   const ensureUnfinished = (): void => {
     if (finished) {
-      throw new InitializationAlreadyFinishedError();
+      throw new InitializationAlreadyFinishedError()
     }
-  };
+  }
 
   /** Validates values. */
   const validateNonEmptyString = (value: unknown, label: string): void => {
     if (typeof value !== 'string') {
-      throw new InvalidInitializationValueError(label, 'must be a string');
+      throw new InvalidInitializationValueError(label, 'must be a string')
     }
 
     if (value.trim().length === 0) {
-      throw new InvalidInitializationValueError(label, 'must not be empty');
+      throw new InvalidInitializationValueError(label, 'must not be empty')
     }
-  };
+  }
 
   // === Public Initialization API =============================================
   const api: PublicInitApi = {
     app: {
       register: (app) => {
-        ensureUnfinished();
+        ensureUnfinished()
 
         if (typeof app !== 'object' || app === null || Array.isArray(app)) {
-          throw new InvalidInitializationValueError('App', 'must be an object');
+          throw new InvalidInitializationValueError('App', 'must be an object')
         }
 
         const {
@@ -109,31 +110,31 @@ export function createInitRuntime(): InitRuntime {
           normal,
           tools: appTools,
           highlightResolver,
-        } = app;
+        } = app
 
-        validateNonEmptyString(appId, 'App ID');
+        validateNonEmptyString(appId, 'App ID')
 
         if (registeredApps.has(appId)) {
-          throw new DuplicateAppRegistrationError(appId);
+          throw new DuplicateAppRegistrationError(appId)
         }
 
         if (typeof create !== 'function') {
           throw new InvalidInitializationValueError(
             'App create',
             'must be a function',
-          );
+          )
         }
 
         // Config patch registration
-        let appConfig: Config;
+        let appConfig: Config
         try {
           // Validate the merged result so patches cannot break config
           // invariants outside the fields they directly update.
           appConfig = ConfigSchema.parse(
             config === undefined ? defaultConfig : merge(defaultConfig, config),
-          );
+          )
         } catch (cause) {
-          throw new InvalidInitializationConfigError(cause);
+          throw new InvalidInitializationConfigError(cause)
         }
 
         // ---------------------------------------------------------------------
@@ -143,10 +144,10 @@ export function createInitRuntime(): InitRuntime {
           throw new InvalidInitializationValueError(
             'Normal commands',
             'must be an array',
-          );
+          )
         }
 
-        const appNormalCommands = new Map<string, NormalCommand>();
+        const appNormalCommands = new Map<string, NormalCommand>()
 
         for (const normalCommand of normal ?? []) {
           if (
@@ -157,53 +158,50 @@ export function createInitRuntime(): InitRuntime {
             throw new InvalidInitializationValueError(
               'Normal command',
               'must be an object',
-            );
+            )
           }
 
-          const { command, tool } = normalCommand;
+          const { command, tool } = normalCommand
 
           if (typeof command !== 'string' || command.length === 0) {
             throw new InvalidInitializationValueError(
               'Normal command sequence',
               'must be a nonempty string',
-            );
+            )
           }
 
           if (command.startsWith(':')) {
             throw new InvalidInitializationValueError(
               'Normal command sequence',
               'must not start with the reserved ":" key',
-            );
+            )
           }
-          
+
           if (command.startsWith('!')) {
             throw new InvalidInitializationValueError(
               'Normal command sequence',
               'must not start with the reserved "!" key',
-            );
+            )
           }
-          
-          validateNonEmptyString(tool, 'Normal command tool name');
+
+          validateNonEmptyString(tool, 'Normal command tool name')
 
           if (appNormalCommands.has(command)) {
             throw new InvalidInitializationValueError(
               'Normal command sequence',
               `is already registered: "${command}"`,
-            );
+            )
           }
-          
-          appNormalCommands.set(command, { tool });
+
+          appNormalCommands.set(command, { tool })
         }
 
         // Tool registration
         if (appTools !== undefined && !Array.isArray(appTools)) {
-          throw new InvalidInitializationValueError(
-            'Tools',
-            'must be an array',
-          );
+          throw new InvalidInitializationValueError('Tools', 'must be an array')
         }
 
-        const registeredTools = new Map<string, ToolDefinition<any>>();
+        const registeredTools = new Map<string, ToolDefinition<any>>()
 
         for (const tool of appTools ?? []) {
           if (
@@ -214,31 +212,31 @@ export function createInitRuntime(): InitRuntime {
             throw new InvalidInitializationValueError(
               'Tool',
               'must be an object',
-            );
+            )
           }
 
-          const { name, label, description, parameters, createExecute } = tool;
+          const { name, label, description, parameters, createExecute } = tool
 
-          validateNonEmptyString(name, 'Tool name');
-          validateNonEmptyString(label, 'Tool label');
-          validateNonEmptyString(description, 'Tool description');
+          validateNonEmptyString(name, 'Tool name')
+          validateNonEmptyString(label, 'Tool label')
+          validateNonEmptyString(description, 'Tool description')
 
           if (registeredTools.has(name)) {
-            throw new DuplicateToolRegistrationError(name);
+            throw new DuplicateToolRegistrationError(name)
           }
 
           if (!(parameters instanceof z.ZodObject)) {
             throw new InvalidInitializationValueError(
               'Tool parameters',
               'must be a Zod object schema',
-            );
+            )
           }
 
           if (typeof createExecute !== 'function') {
             throw new InvalidInitializationValueError(
               'Tool createExecute',
               'must be a function',
-            );
+            )
           }
 
           // Copy registration fields so later mutation of the original tool
@@ -249,7 +247,7 @@ export function createInitRuntime(): InitRuntime {
             description,
             parameters,
             createExecute,
-          });
+          })
         }
 
         // Highlight resolver registration
@@ -260,26 +258,26 @@ export function createInitRuntime(): InitRuntime {
           throw new InvalidInitializationValueError(
             'Highlight resolver',
             'must be a function',
-          );
+          )
         }
 
-        appConfigs.set(appId, appConfig);
-        registeredApps.set(appId, create);
-        normalCommands.set(appId, appNormalCommands);
-        tools.set(appId, registeredTools);
+        appConfigs.set(appId, appConfig)
+        registeredApps.set(appId, create)
+        normalCommands.set(appId, appNormalCommands)
+        tools.set(appId, registeredTools)
         if (highlightResolver !== undefined) {
-          highlightResolvers.set(appId, highlightResolver);
+          highlightResolvers.set(appId, highlightResolver)
         }
       },
 
       initial: (appId) => {
-        ensureUnfinished();
-        validateNonEmptyString(appId, 'App ID');
+        ensureUnfinished()
+        validateNonEmptyString(appId, 'App ID')
 
-        initialAppId = appId;
+        initialAppId = appId
       },
     },
-  };
+  }
 
   /**
    * === FINISH ================================================================
@@ -290,25 +288,25 @@ export function createInitRuntime(): InitRuntime {
    * ===========================================================================
    */
   const finish: () => Initialization = () => {
-    ensureUnfinished();
+    ensureUnfinished()
 
     if (registeredApps.size === 0) {
-      throw new NoAppsRegisteredError();
+      throw new NoAppsRegisteredError()
     }
 
-    let initial: string;
+    let initial: string
 
     if (initialAppId !== undefined) {
       if (!registeredApps.has(initialAppId)) {
-        throw new InitialAppNotRegisteredError(initialAppId);
+        throw new InitialAppNotRegisteredError(initialAppId)
       }
 
-      initial = initialAppId;
+      initial = initialAppId
     } else {
-      initial = getLastRegisteredAppId(registeredApps);
+      initial = getLastRegisteredAppId(registeredApps)
     }
 
-    finished = true;
+    finished = true
 
     return {
       app: {
@@ -323,19 +321,16 @@ export function createInitRuntime(): InitRuntime {
         ]),
       ),
       tools: new Map(
-        [...tools].map(([appId, appTools]) => [
-          appId,
-          new Map(appTools),
-        ]),
+        [...tools].map(([appId, appTools]) => [appId, new Map(appTools)]),
       ),
       highlightResolvers: new Map(highlightResolvers),
-    };
-  };
+    }
+  }
 
   return {
     api,
     finish,
-  };
+  }
 }
 
 /**
@@ -349,14 +344,14 @@ export function createInitRuntime(): InitRuntime {
 function getLastRegisteredAppId(
   apps: ReadonlyMap<string, AsyncCreateAppDefinitionApplicator>,
 ): string {
-  const appIds = [...apps.keys()];
-  const lastAppId = appIds.at(-1);
+  const appIds = [...apps.keys()]
+  const lastAppId = appIds.at(-1)
 
   if (lastAppId === undefined) {
     throw new InitRuntimeInvariantError(
       'Expected at least one registered app when selecting the startup app.',
-    );
+    )
   }
 
-  return lastAppId;
+  return lastAppId
 }

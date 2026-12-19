@@ -1,19 +1,19 @@
-import type { InputState } from 'dirvi-apis';
+import type { InputState } from 'dirvi-apis'
 
 export type Effect =
   | {
-      effectType: 'normalArrow';
-      direction: 'right' | 'left' | 'down' | 'up';
+      effectType: 'normalArrow'
+      direction: 'right' | 'left' | 'down' | 'up'
     }
   | {
-      effectType: 'normalCommand';
-      command: string;
+      effectType: 'normalCommand'
+      command: string
     }
   | {
-      effectType: 'setInputState';
-      inputState: InputState;
+      effectType: 'setInputState'
+      inputState: InputState
     }
   | {
-      effectType: 'submitLine';
-      line: string;
-    };
+      effectType: 'submitLine'
+      line: string
+    }

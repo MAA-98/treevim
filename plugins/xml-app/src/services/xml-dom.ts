@@ -2,17 +2,17 @@ import type {
   XmlDocument,
   XmlDocumentChild,
   XmlElementChild,
-} from '../domain/xml-doc.js';
-import type { XmlId } from '../domain/xml-tree.js';
+} from '../domain/xml-doc.js'
+import type { XmlId } from '../domain/xml-tree.js'
 
 export type XmlDomEntry<Value> = {
-  id: XmlId;
-  value: Value;
-};
+  id: XmlId
+  value: Value
+}
 
 export type XmlDom = {
   /** Returns the document and its ID. */
-  getDocument: () => XmlDomEntry<XmlDocument>;
+  getDocument: () => XmlDomEntry<XmlDocument>
 
   /**
    * Loads direct children in document order.
@@ -20,5 +20,5 @@ export type XmlDom = {
    */
   getChildren: (
     id?: XmlId,
-  ) => readonly XmlDomEntry<XmlDocumentChild | XmlElementChild>[];
-};
+  ) => readonly XmlDomEntry<XmlDocumentChild | XmlElementChild>[]
+}

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 const windowsReservedNames = new Set([
   'CON',
@@ -23,7 +23,7 @@ const windowsReservedNames = new Set([
   'LPT7',
   'LPT8',
   'LPT9',
-]);
+])
 
 /**
  * View names are also used as filenames.
@@ -64,10 +64,10 @@ export const viewNameSchema = z
   })
   .refine(
     (name) => {
-      const basename = name.split('.')[0]!.toUpperCase();
-      return !windowsReservedNames.has(basename);
+      const basename = name.split('.')[0]!.toUpperCase()
+      return !windowsReservedNames.has(basename)
     },
     {
       message: 'View name is reserved by Windows.',
     },
-  );
+  )

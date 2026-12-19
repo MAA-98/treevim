@@ -1,26 +1,26 @@
-import { Box, Text } from 'ink';
+import { Box, Text } from 'ink'
 
-import type { HighlightStyle, InputState } from 'dirvi-apis';
-import { colorConfigToInkColor } from '@mak-98/dirvi-app';
+import type { HighlightStyle, InputState } from 'dirvi-apis'
+import { colorConfigToInkColor } from '@mak-98/dirvi-app'
 
-export const STATUS_BAR_HEIGHT = 1;
+export const STATUS_BAR_HEIGHT = 1
 
 type StatusBarProps = {
-  inputState: InputState;
-  highlight: HighlightStyle | undefined;
-};
+  inputState: InputState
+  highlight: HighlightStyle | undefined
+}
 
 export function StatusBar({ inputState, highlight }: StatusBarProps) {
-  const inputMode = inputState.mode;
+  const inputMode = inputState.mode
 
   const color =
     highlight?.fg === undefined
       ? undefined
-      : colorConfigToInkColor(highlight.fg);
+      : colorConfigToInkColor(highlight.fg)
   const backgroundColor =
     highlight?.bg === undefined
       ? undefined
-      : colorConfigToInkColor(highlight.bg);
+      : colorConfigToInkColor(highlight.bg)
 
   const textStyle = {
     ...(color === undefined ? {} : { color }),
@@ -29,7 +29,7 @@ export function StatusBar({ inputState, highlight }: StatusBarProps) {
     ...(highlight?.underline === undefined
       ? {}
       : { underline: highlight.underline }),
-  };
+  }
 
   return (
     <Box
@@ -52,5 +52,5 @@ export function StatusBar({ inputState, highlight }: StatusBarProps) {
         </Text>
       </Box>
     </Box>
-  );
+  )
 }

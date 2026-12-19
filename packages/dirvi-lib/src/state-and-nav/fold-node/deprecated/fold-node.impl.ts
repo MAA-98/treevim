@@ -2,8 +2,8 @@ import type {
   FoldNode,
   FoldNodeApi,
   FoldNodeService,
-} from './fold-node.types.js';
-import type { SerializableKey } from '../../tree/deprecated/tree-node.types.js';
+} from './fold-node.types.js'
+import type { SerializableKey } from '../../tree/deprecated/tree-node.types.js'
 
 /**
  * Creates semantic operations for a fold-state tree.
@@ -15,17 +15,17 @@ export function createFoldNodeService<Id extends SerializableKey>(
   foldNodeApi: FoldNodeApi<Id>,
 ): FoldNodeService<Id> {
   function createEmptyNode(id: Id): FoldNode<Id> {
-    const node = foldNodeApi.createLoadedBranch(id, { foldedChildren: [] }, []);
+    const node = foldNodeApi.createLoadedBranch(id, { foldedChildren: [] }, [])
 
     /*
      * An empty child collection cannot contain duplicate sibling IDs, so this
      * would indicate a broken TreeNodeApi implementation or changed contract.
      */
     if (node === undefined) {
-      throw new Error('Could not create an empty fold node');
+      throw new Error('Could not create an empty fold node')
     }
 
-    return node;
+    return node
   }
 
   /**
@@ -38,26 +38,24 @@ export function createFoldNodeService<Id extends SerializableKey>(
   function getStructuralChildren(
     node: FoldNode<Id>,
   ): FoldNode<Id>[] | undefined {
-    const children = foldNodeApi.getLoadedChildren(node);
+    const children = foldNodeApi.getLoadedChildren(node)
 
-    return children === undefined ? undefined : [...children];
+    return children === undefined ? undefined : [...children]
   }
 
   function getFoldedChildren(node: FoldNode<Id>): readonly FoldNode<Id>[] {
-    return foldNodeApi.value(node).foldedChildren;
+    return foldNodeApi.value(node).foldedChildren
   }
 
   function getFoldedChildById(
     node: FoldNode<Id>,
     id: Id,
   ): FoldNode<Id> | undefined {
-    return getFoldedChildren(node).find(
-      (child) => foldNodeApi.id(child) === id,
-    );
+    return getFoldedChildren(node).find((child) => foldNodeApi.id(child) === id)
   }
 
   function hasFoldedChildWithId(node: FoldNode<Id>, id: Id): boolean {
-    return getFoldedChildById(node, id) !== undefined;
+    return getFoldedChildById(node, id) !== undefined
   }
 
   /**
@@ -71,7 +69,7 @@ export function createFoldNodeService<Id extends SerializableKey>(
     return foldNodeApi.withValue(node, {
       ...foldNodeApi.value(node),
       foldedChildren,
-    });
+    })
   }
 
   /**
@@ -87,10 +85,10 @@ export function createFoldNodeService<Id extends SerializableKey>(
     children: Iterable<FoldNode<Id>>,
   ): FoldNode<Id> | undefined {
     if (foldNodeApi.getLoadedChildren(node) === undefined) {
-      return undefined;
+      return undefined
     }
 
-    return foldNodeApi.withLoadedChildren(node, children);
+    return foldNodeApi.withLoadedChildren(node, children)
   }
 
   /**
@@ -102,13 +100,13 @@ export function createFoldNodeService<Id extends SerializableKey>(
    * - folded direct children.
    */
   function hasNestedFoldState(node: FoldNode<Id>): boolean | undefined {
-    const structuralChildren = getStructuralChildren(node);
+    const structuralChildren = getStructuralChildren(node)
 
     if (structuralChildren === undefined) {
-      return undefined;
+      return undefined
     }
 
-    return structuralChildren.length > 0 || getFoldedChildren(node).length > 0;
+    return structuralChildren.length > 0 || getFoldedChildren(node).length > 0
   }
 
   return {
@@ -119,37 +117,37 @@ export function createFoldNodeService<Id extends SerializableKey>(
         foldNodeApi.selectAtPath(rootNode, path, (node) =>
           hasFoldedChildWithId(node, entryId),
         ) ?? false
-      );
+      )
     },
 
     foldedEntriesAtPath(rootNode, path) {
       return foldNodeApi.selectAtPath(rootNode, path, (node) =>
         getFoldedChildren(node).map(foldNodeApi.id),
-      );
+      )
     },
 
     addFoldedEntryAtPath(rootNode, path, entryId) {
-      const rootWithPath = ensurePath(rootNode, path);
+      const rootWithPath = ensurePath(rootNode, path)
 
       if (rootWithPath === undefined) {
-        return undefined;
+        return undefined
       }
 
       return foldNodeApi.updateAtPath(rootWithPath, path, (node) =>
         addFoldedEntry(node, entryId),
-      );
+      )
     },
 
     removeFoldedEntryAtPath(rootNode, path, entryId) {
       return foldNodeApi.updateAtPath(rootNode, path, (node) =>
         removeFoldedEntry(node, entryId),
-      );
+      )
     },
 
     clearFoldedEntriesAtPath(rootNode, path) {
-      return foldNodeApi.updateAtPath(rootNode, path, clearFoldedEntries);
+      return foldNodeApi.updateAtPath(rootNode, path, clearFoldedEntries)
     },
-  };
+  }
 
   /**
    * Folds a direct child at one node.
@@ -163,44 +161,44 @@ export function createFoldNodeService<Id extends SerializableKey>(
     entryId: Id,
   ): FoldNode<Id> | undefined {
     if (hasFoldedChildWithId(node, entryId)) {
-      return node;
+      return node
     }
 
-    const children = getStructuralChildren(node);
+    const children = getStructuralChildren(node)
 
     if (children === undefined) {
-      return undefined;
+      return undefined
     }
 
     const childIndex = children.findIndex(
       (child) => foldNodeApi.id(child) === entryId,
-    );
+    )
 
     const foldedChild =
-      childIndex === -1 ? createEmptyNode(entryId) : children[childIndex];
+      childIndex === -1 ? createEmptyNode(entryId) : children[childIndex]
 
     if (foldedChild === undefined) {
-      return undefined;
+      return undefined
     }
 
     const remainingChildren =
       childIndex === -1
         ? children
-        : [...children.slice(0, childIndex), ...children.slice(childIndex + 1)];
+        : [...children.slice(0, childIndex), ...children.slice(childIndex + 1)]
 
     const nodeWithoutStructuralChild = withStructuralChildren(
       node,
       remainingChildren,
-    );
+    )
 
     if (nodeWithoutStructuralChild === undefined) {
-      return undefined;
+      return undefined
     }
 
     return withFoldedChildren(nodeWithoutStructuralChild, [
       ...getFoldedChildren(nodeWithoutStructuralChild),
       foldedChild,
-    ]);
+    ])
   }
 
   /**
@@ -213,52 +211,52 @@ export function createFoldNodeService<Id extends SerializableKey>(
     node: FoldNode<Id>,
     entryId: Id,
   ): FoldNode<Id> | undefined {
-    const foldedChildren = getFoldedChildren(node);
+    const foldedChildren = getFoldedChildren(node)
 
     const foldedChildIndex = foldedChildren.findIndex(
       (child) => foldNodeApi.id(child) === entryId,
-    );
+    )
 
     if (foldedChildIndex === -1) {
-      return node;
+      return node
     }
 
-    const foldedChild = foldedChildren[foldedChildIndex];
+    const foldedChild = foldedChildren[foldedChildIndex]
 
     if (foldedChild === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const hasNestedState = hasNestedFoldState(foldedChild);
+    const hasNestedState = hasNestedFoldState(foldedChild)
 
     if (hasNestedState === undefined) {
-      return undefined;
+      return undefined
     }
 
     const remainingFoldedChildren = [
       ...foldedChildren.slice(0, foldedChildIndex),
       ...foldedChildren.slice(foldedChildIndex + 1),
-    ];
+    ]
 
     const nodeWithoutFoldedChild = withFoldedChildren(
       node,
       remainingFoldedChildren,
-    );
+    )
 
     if (!hasNestedState) {
-      return nodeWithoutFoldedChild;
+      return nodeWithoutFoldedChild
     }
 
-    const children = getStructuralChildren(nodeWithoutFoldedChild);
+    const children = getStructuralChildren(nodeWithoutFoldedChild)
 
     if (children === undefined) {
-      return undefined;
+      return undefined
     }
 
     return withStructuralChildren(nodeWithoutFoldedChild, [
       ...children,
       foldedChild,
-    ]);
+    ])
   }
 
   /**
@@ -268,38 +266,38 @@ export function createFoldNodeService<Id extends SerializableKey>(
    * empty folded children are omitted.
    */
   function clearFoldedEntries(node: FoldNode<Id>): FoldNode<Id> | undefined {
-    const foldedChildren = getFoldedChildren(node);
+    const foldedChildren = getFoldedChildren(node)
 
     if (foldedChildren.length === 0) {
-      return node;
+      return node
     }
 
-    const children = getStructuralChildren(node);
+    const children = getStructuralChildren(node)
 
     if (children === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const retainedFoldedChildren: FoldNode<Id>[] = [];
+    const retainedFoldedChildren: FoldNode<Id>[] = []
 
     for (const foldedChild of foldedChildren) {
-      const nestedState = hasNestedFoldState(foldedChild);
+      const nestedState = hasNestedFoldState(foldedChild)
 
       if (nestedState === undefined) {
-        return undefined;
+        return undefined
       }
 
       if (nestedState) {
-        retainedFoldedChildren.push(foldedChild);
+        retainedFoldedChildren.push(foldedChild)
       }
     }
 
-    const nodeWithoutFoldedChildren = withFoldedChildren(node, []);
+    const nodeWithoutFoldedChildren = withFoldedChildren(node, [])
 
     return withStructuralChildren(nodeWithoutFoldedChildren, [
       ...children,
       ...retainedFoldedChildren,
-    ]);
+    ])
   }
 
   /**
@@ -313,7 +311,7 @@ export function createFoldNodeService<Id extends SerializableKey>(
     rootNode: FoldNode<Id>,
     path: readonly Id[],
   ): FoldNode<Id> | undefined {
-    return ensurePathAtIndex(rootNode, path, 0);
+    return ensurePathAtIndex(rootNode, path, 0)
   }
 
   function ensurePathAtIndex(
@@ -322,13 +320,13 @@ export function createFoldNodeService<Id extends SerializableKey>(
     pathIndex: number,
   ): FoldNode<Id> | undefined {
     if (pathIndex === path.length) {
-      return node;
+      return node
     }
 
-    const childId = path[pathIndex];
+    const childId = path[pathIndex]
 
     if (childId === undefined) {
-      return undefined;
+      return undefined
     }
 
     /*
@@ -336,43 +334,43 @@ export function createFoldNodeService<Id extends SerializableKey>(
      * Do not create a duplicate FoldNode with the same ID in `children`.
      */
     if (hasFoldedChildWithId(node, childId)) {
-      return undefined;
+      return undefined
     }
 
-    const children = getStructuralChildren(node);
+    const children = getStructuralChildren(node)
 
     if (children === undefined) {
-      return undefined;
+      return undefined
     }
 
     const childIndex = children.findIndex(
       (child) => foldNodeApi.id(child) === childId,
-    );
+    )
 
     const child =
-      childIndex === -1 ? createEmptyNode(childId) : children[childIndex];
+      childIndex === -1 ? createEmptyNode(childId) : children[childIndex]
 
     if (child === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const updatedChild = ensurePathAtIndex(child, path, pathIndex + 1);
+    const updatedChild = ensurePathAtIndex(child, path, pathIndex + 1)
 
     if (updatedChild === undefined) {
-      return undefined;
+      return undefined
     }
 
     if (childIndex === -1) {
-      return withStructuralChildren(node, [...children, updatedChild]);
+      return withStructuralChildren(node, [...children, updatedChild])
     }
 
     if (updatedChild === child) {
-      return node;
+      return node
     }
 
-    const updatedChildren = [...children];
-    updatedChildren[childIndex] = updatedChild;
+    const updatedChildren = [...children]
+    updatedChildren[childIndex] = updatedChild
 
-    return withStructuralChildren(node, updatedChildren);
+    return withStructuralChildren(node, updatedChildren)
   }
 }

@@ -10,4 +10,4 @@ export type BufferEncoding =
   | 'base64url'
   | 'latin1'
   | 'binary'
-  | 'hex';
+  | 'hex'

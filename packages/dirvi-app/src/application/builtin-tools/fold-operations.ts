@@ -1,31 +1,31 @@
-import { z } from 'zod';
+import { z } from 'zod'
 import type {
   AppApi,
   AppOperationResult,
   IndexOrName,
   ToolDefinition,
-} from 'dirvi-apis';
+} from 'dirvi-apis'
 
 const foldParameters = z
   .object({
     name: z.string().optional(),
     index: z.number().int().nonnegative().optional(),
   })
-  .strict();
+  .strict()
 
 const deleteParameters = z
   .object({
     name: z.string(),
   })
-  .strict();
+  .strict()
 
 const operationResult = (result: AppOperationResult) => {
   if (result.kind === 'rejected') {
-    throw new Error(result.message);
+    throw new Error(result.message)
   }
 
-  return { kind: result.kind };
-};
+  return { kind: result.kind }
+}
 
 const createFoldTool = (
   name: string,
@@ -42,36 +42,36 @@ const createFoldTool = (
       (api) =>
       ({ name, index }) => {
         if (name !== undefined && index !== undefined) {
-          throw new Error('Provide either name or index, not both.');
+          throw new Error('Provide either name or index, not both.')
         }
-        
-        const foldTree: IndexOrName =
-          index === undefined ? { name: name ?? 'default' } : { index };
 
-        return operationResult(execute(api.app, foldTree));
+        const foldTree: IndexOrName =
+          index === undefined ? { name: name ?? 'default' } : { index }
+
+        return operationResult(execute(api.app, foldTree))
       },
-  }) satisfies ToolDefinition<typeof foldParameters>;
+  }) satisfies ToolDefinition<typeof foldParameters>
 
 export const foldEnableTool = createFoldTool(
   'fold.enable',
   'Enable fold tree',
   'Enable a fold tree.',
   (app, ref) => app.folds.fold(ref),
-);
+)
 
 export const foldDisableTool = createFoldTool(
   'fold.disable',
   'Disable fold tree',
   'Disable a fold tree.',
   (app, ref) => app.folds.unfold(ref),
-);
+)
 
 export const foldToggleTool = createFoldTool(
   'fold.toggle',
   'Toggle fold tree',
   'Toggle a fold tree.',
   (app, ref) => app.folds.toggleFold(ref),
-);
+)
 
 export const foldDeleteTool = {
   name: 'fold.delete',
@@ -82,4 +82,4 @@ export const foldDeleteTool = {
     (api) =>
     ({ name }) =>
       operationResult(api.app.folds.deleteFoldTree(name)),
-} satisfies ToolDefinition<typeof deleteParameters>;
+} satisfies ToolDefinition<typeof deleteParameters>

@@ -1,7 +1,7 @@
-import { z } from 'zod';
-import type { ToolDefinition } from 'dirvi-apis';
+import { z } from 'zod'
+import type { ToolDefinition } from 'dirvi-apis'
 
-const parameters = z.object({}).strict();
+const parameters = z.object({}).strict()
 
 export const quitTool = {
   name: 'quit',
@@ -9,7 +9,7 @@ export const quitTool = {
   description: 'Quit treevim.',
   parameters,
   createExecute: (api) => () => {
-    api.shell.quit('');
-    return null;
+    api.shell.quit('')
+    return null
   },
-} satisfies ToolDefinition<typeof parameters>;
+} satisfies ToolDefinition<typeof parameters>

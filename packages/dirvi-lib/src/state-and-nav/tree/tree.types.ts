@@ -1,4 +1,4 @@
-import type { TreeNodeModel } from './tree-node.model.js';
+import type { TreeNodeModel } from './tree-node.model.js'
 
 /**
  * A private type-level marker used to make {@link TreeNode} opaque.
@@ -19,7 +19,7 @@ import type { TreeNodeModel } from './tree-node.model.js';
  * Consumers can still deliberately bypass it with `as unknown as TreeNode<…>`,
  * just as they can bypass other TypeScript checks with assertions.
  */
-declare const treeNodeBrand: unique symbol;
+declare const treeNodeBrand: unique symbol
 
 /**
  * An immutable tree node with application-defined data.
@@ -84,10 +84,10 @@ export type TreeNode<Id, Value> = {
    * ID type, and its application-value type while keeping the node opaque.
    */
   readonly [treeNodeBrand]: {
-    readonly id: Id;
-    readonly value: Value;
-  };
-};
+    readonly id: Id
+    readonly value: Value
+  }
+}
 
 /**
  * The semantic child kind of tree nodes.
@@ -108,7 +108,7 @@ export type TreeNode<Id, Value> = {
  * - an empty loaded branch can contain children, but currently has none;
  * - an unloaded branch may contain children, but they are not currently loaded.
  */
-export type TreeNodeKind = 'leaf' | 'unloaded-branch' | 'loaded-branch';
+export type TreeNodeKind = 'leaf' | 'unloaded-branch' | 'loaded-branch'
 
 /**
  * Case handlers for inspecting an opaque {@link TreeNode}.
@@ -153,26 +153,26 @@ export type TreeNodeKind = 'leaf' | 'unloaded-branch' | 'loaded-branch';
 export type MatchByKind<Id, Value, Result> = Readonly<{
   leaf: (
     node: Readonly<{
-      id: Id;
-      value: Value;
+      id: Id
+      value: Value
     }>,
-  ) => Result;
+  ) => Result
 
   unloadedBranch: (
     node: Readonly<{
-      id: Id;
-      value: Value;
+      id: Id
+      value: Value
     }>,
-  ) => Result;
+  ) => Result
 
   loadedBranch: (
     node: Readonly<{
-      id: Id;
-      value: Value;
-      children: Iterable<TreeNode<Id, Value>>;
+      id: Id
+      value: Value
+      children: Iterable<TreeNode<Id, Value>>
     }>,
-  ) => Result;
-}>;
+  ) => Result
+}>
 
 /**
  * Operations for constructing, inspecting, and immutably updating tree nodes.
@@ -226,7 +226,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * @param value - Application-owned data stored on the node.
    * @returns A new leaf node.
    */
-  createLeaf(id: Id, value: Value): TreeNode<Id, Value>;
+  createLeaf(id: Id, value: Value): TreeNode<Id, Value>
 
   /**
    * Creates a branch whose children are not loaded.
@@ -235,7 +235,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * currently available. It is distinct from both a leaf and a loaded branch
    * with an empty child collection.
    */
-  createUnloadedBranch(id: Id, value: Value): TreeNode<Id, Value>;
+  createUnloadedBranch(id: Id, value: Value): TreeNode<Id, Value>
 
   /**
    * Creates a branch with an ordered, loaded child collection.
@@ -253,7 +253,7 @@ export type TreeMethods<Id, Value> = Readonly<{
     id: Id,
     value: Value,
     children: Iterable<TreeNode<Id, Value>>,
-  ): TreeNode<Id, Value> | undefined;
+  ): TreeNode<Id, Value> | undefined
 
   /**
    * Returns a node's stable sibling ID.
@@ -261,7 +261,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * @param node - The node to inspect.
    * @returns The ID identifying `node` among its siblings.
    */
-  id(node: TreeNode<Id, Value>): Id;
+  id(node: TreeNode<Id, Value>): Id
 
   /**
    * Returns application-owned data stored on a node.
@@ -272,7 +272,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * @param node - The node to inspect.
    * @returns The value associated with `node`.
    */
-  value(node: TreeNode<Id, Value>): Value;
+  value(node: TreeNode<Id, Value>): Value
 
   /**
    * Returns the semantic kind of a node.
@@ -283,7 +283,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * @param node - The node to inspect.
    * @returns Whether `node` is a leaf, unloaded branch, or loaded branch.
    */
-  kind(node: TreeNode<Id, Value>): TreeNodeKind;
+  kind(node: TreeNode<Id, Value>): TreeNodeKind
 
   /**
    * Inspects a node by handling its semantic state exhaustively.
@@ -296,7 +296,7 @@ export type TreeMethods<Id, Value> = Readonly<{
   matchByKind<Result>(
     node: TreeNode<Id, Value>,
     handlers: MatchByKind<Id, Value, Result>,
-  ): Result;
+  ): Result
 
   /**
    * Returns the loaded direct children of a loaded branch in child order.
@@ -314,7 +314,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    */
   getLoadedChildren(
     node: TreeNode<Id, Value>,
-  ): Iterable<TreeNode<Id, Value>> | undefined;
+  ): Iterable<TreeNode<Id, Value>> | undefined
 
   /**
    * Finds a loaded direct child by sibling ID.
@@ -330,7 +330,7 @@ export type TreeMethods<Id, Value> = Readonly<{
   findChildById(
     node: TreeNode<Id, Value>,
     id: Id,
-  ): TreeNode<Id, Value> | undefined;
+  ): TreeNode<Id, Value> | undefined
 
   /**
    * Returns an equivalent node with replacement application data.
@@ -343,7 +343,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * @param value - Replacement application-owned data.
    * @returns A replacement node with `value`.
    */
-  withValue(node: TreeNode<Id, Value>, value: Value): TreeNode<Id, Value>;
+  withValue(node: TreeNode<Id, Value>, value: Value): TreeNode<Id, Value>
 
   /**
    * Converts a node to a leaf.
@@ -354,7 +354,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * @param node - The node to convert.
    * @returns A leaf node with the source node's ID and value.
    */
-  toLeaf(node: TreeNode<Id, Value>): TreeNode<Id, Value>;
+  toLeaf(node: TreeNode<Id, Value>): TreeNode<Id, Value>
 
   /**
    * Converts a node to a branch with unloaded children.
@@ -365,7 +365,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * @param node - The node to convert.
    * @returns An unloaded branch with the source node's ID and value.
    */
-  toUnloadedBranch(node: TreeNode<Id, Value>): TreeNode<Id, Value>;
+  toUnloadedBranch(node: TreeNode<Id, Value>): TreeNode<Id, Value>
 
   /**
    * Converts a node to a loaded branch with replacement children.
@@ -392,7 +392,7 @@ export type TreeMethods<Id, Value> = Readonly<{
   withLoadedChildren(
     node: TreeNode<Id, Value>,
     children: Iterable<TreeNode<Id, Value>>,
-  ): TreeNode<Id, Value> | undefined;
+  ): TreeNode<Id, Value> | undefined
 
   /**
    * Reloads the children of every branch that was loaded in `root`.
@@ -412,7 +412,7 @@ export type TreeMethods<Id, Value> = Readonly<{
     loadBranches: (
       path: readonly Id[],
     ) => Promise<readonly TreeNode<Id, Value>[]>,
-  ): Promise<TreeNode<Id, Value>>;
+  ): Promise<TreeNode<Id, Value>>
 
   /**
    * Finds the node addressed by a path relative to `root`.
@@ -428,7 +428,7 @@ export type TreeMethods<Id, Value> = Readonly<{
   findAtPath(
     root: TreeNode<Id, Value>,
     path: readonly Id[],
-  ): TreeNode<Id, Value> | undefined;
+  ): TreeNode<Id, Value> | undefined
 
   /**
    * Applies a selector to the node addressed by a path relative to `root`.
@@ -449,7 +449,7 @@ export type TreeMethods<Id, Value> = Readonly<{
     root: TreeNode<Id, Value>,
     path: readonly Id[],
     selector: (node: TreeNode<Id, Value>) => Result,
-  ): Result | undefined;
+  ): Result | undefined
 
   /**
    * Immutably replaces the node addressed by a path relative to `root`.
@@ -482,7 +482,7 @@ export type TreeMethods<Id, Value> = Readonly<{
     root: TreeNode<Id, Value>,
     path: readonly Id[],
     update: (node: TreeNode<Id, Value>) => TreeNode<Id, Value> | undefined,
-  ): TreeNode<Id, Value> | undefined;
+  ): TreeNode<Id, Value> | undefined
 
   /**
    * Converts an opaque runtime node into a public structural model.
@@ -494,7 +494,7 @@ export type TreeMethods<Id, Value> = Readonly<{
    * The model is suitable for JSON serialization when `Id` and `Value` are
    * JSON-serializable.
    */
-  toModel(node: TreeNode<Id, Value>): TreeNodeModel<Id, Value>;
+  toModel(node: TreeNode<Id, Value>): TreeNodeModel<Id, Value>
 
   /**
    * Constructs an opaque tree from a public structural model.
@@ -509,5 +509,5 @@ export type TreeMethods<Id, Value> = Readonly<{
    * This function assumes the model has already been validated as data of the
    * expected shape. Use a schema/decoder at untrusted boundaries.
    */
-  fromModel(model: TreeNodeModel<Id, Value>): TreeNode<Id, Value> | undefined;
-}>;
+  fromModel(model: TreeNodeModel<Id, Value>): TreeNode<Id, Value> | undefined
+}>

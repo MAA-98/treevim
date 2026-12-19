@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useApp } from 'ink';
+import { useCallback, useEffect, useState } from 'react'
+import { useApp } from 'ink'
 
-import type { ShellProps } from '@mak-98/dirvi-app';
-import { Shell } from '@mak-98/dirvi-app';
+import type { ShellProps } from '@mak-98/dirvi-app'
+import { Shell } from '@mak-98/dirvi-app'
 
-type InkShellProps = Omit<ShellProps, 'onQuit'>;
+type InkShellProps = Omit<ShellProps, 'onQuit'>
 
 /**
  * Marshalls methods for controlling dirvi at the shell-level that are specific
@@ -14,22 +14,22 @@ type InkShellProps = Omit<ShellProps, 'onQuit'>;
  * @constructor
  */
 export function InkShell(props: InkShellProps) {
-  const { exit } = useApp();
-  const [exiting, setExiting] = useState(false);
+  const { exit } = useApp()
+  const [exiting, setExiting] = useState(false)
 
   const onQuit = useCallback(() => {
-    setExiting(true);
-  }, []);
+    setExiting(true)
+  }, [])
 
   useEffect(() => {
     if (exiting) {
-      exit();
+      exit()
     }
-  }, [exit, exiting]);
+  }, [exit, exiting])
 
   if (exiting) {
-    return null;
+    return null
   }
 
-  return <Shell {...props} onQuit={onQuit} />;
+  return <Shell {...props} onQuit={onQuit} />
 }

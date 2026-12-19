@@ -1,3 +1,3 @@
 export type NormalCommand = {
-  readonly tool: string;
-};
+  readonly tool: string
+}

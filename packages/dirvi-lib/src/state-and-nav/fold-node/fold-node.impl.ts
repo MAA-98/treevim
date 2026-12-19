@@ -1,15 +1,15 @@
-import type { TreeNode, TreeMethods } from '../tree/index.js';
+import type { TreeNode, TreeMethods } from '../tree/index.js'
 import type {
   FoldNodeModel,
   FoldsModel,
   FoldSlotModel,
-} from './fold-node.model.js';
-import type { FoldIndex, Folds, FoldMethods } from './fold-node.types.js';
+} from './fold-node.model.js'
+import type { FoldIndex, Folds, FoldMethods } from './fold-node.types.js'
 
 /**
  * IDs of direct source-tree entries hidden at one source-tree branch.
  */
-type HiddenEntryIds<Id> = readonly Id[];
+type HiddenEntryIds<Id> = readonly Id[]
 
 /**
  * Private runtime representation of one fold tree.
@@ -17,35 +17,35 @@ type HiddenEntryIds<Id> = readonly Id[];
  * The representation remains private: callers receive only opaque `Folds`
  * values and interact with them through `FoldsApi`.
  */
-type FoldTree<Id> = TreeNode<Id, HiddenEntryIds<Id>>;
+type FoldTree<Id> = TreeNode<Id, HiddenEntryIds<Id>>
 
 type FoldSlot<Id> = Readonly<{
-  name: string;
-  description: string | null;
-  active: boolean;
-  tree: FoldTree<Id>;
-}>;
+  name: string
+  description: string | null
+  active: boolean
+  tree: FoldTree<Id>
+}>
 
-type FoldSlots<Id> = readonly [FoldSlot<Id>, ...(FoldSlot<Id> | undefined)[]];
+type FoldSlots<Id> = readonly [FoldSlot<Id>, ...(FoldSlot<Id> | undefined)[]]
 
 type FoldsData<Id> = Readonly<{
-  slots: FoldSlots<Id>;
-}>;
+  slots: FoldSlots<Id>
+}>
 
 function toData<Id>(folds: Folds<Id>): FoldsData<Id> {
-  return folds as unknown as FoldsData<Id>;
+  return folds as unknown as FoldsData<Id>
 }
 
 function fromData<Id>(data: FoldsData<Id>): Folds<Id> {
-  return data as unknown as Folds<Id>;
+  return data as unknown as Folds<Id>
 }
 
 function isValidFoldIndex(index: FoldIndex): boolean {
-  return Number.isSafeInteger(index) && index >= 0;
+  return Number.isSafeInteger(index) && index >= 0
 }
 
 function hasUniqueValues<Value>(values: readonly Value[]): boolean {
-  return new Set(values).size === values.length;
+  return new Set(values).size === values.length
 }
 
 /**
@@ -59,17 +59,17 @@ export function createFoldMethods<Id, Value>(
   foldTreeApi: TreeMethods<Id, HiddenEntryIds<Id>>,
 ): FoldMethods<Id, Value> {
   function createEmptyFoldTree(rootId: Id): FoldTree<Id> {
-    const tree = foldTreeApi.createLoadedBranch(rootId, [], []);
+    const tree = foldTreeApi.createLoadedBranch(rootId, [], [])
 
     /*
      * An empty child collection cannot contain duplicate IDs. Failure would
      * therefore indicate a broken TreeNodeApi implementation or contract.
      */
     if (tree === undefined) {
-      throw new Error('Could not create an empty fold tree');
+      throw new Error('Could not create an empty fold tree')
     }
 
-    return tree;
+    return tree
   }
 
   function getSlotAtIndex(
@@ -77,10 +77,10 @@ export function createFoldMethods<Id, Value>(
     index: FoldIndex,
   ): FoldSlot<Id> | undefined {
     if (!isValidFoldIndex(index)) {
-      return undefined;
+      return undefined
     }
 
-    return toData(folds).slots[index];
+    return toData(folds).slots[index]
   }
 
   function withSlotAtIndex(
@@ -89,17 +89,17 @@ export function createFoldMethods<Id, Value>(
     foldData: FoldSlot<Id>,
   ): Folds<Id> {
     if (!isValidFoldIndex(index)) {
-      throw new RangeError('Fold index must be a non-negative safe integer');
+      throw new RangeError('Fold index must be a non-negative safe integer')
     }
 
-    const data = toData(folds);
-    const slots = [...data.slots];
+    const data = toData(folds)
+    const slots = [...data.slots]
 
     while (slots.length <= index) {
-      slots.push(undefined);
+      slots.push(undefined)
     }
 
-    slots[index] = foldData;
+    slots[index] = foldData
 
     /*
      * `setAtIndex` permits replacing the primary slot. Other public operations
@@ -107,7 +107,7 @@ export function createFoldMethods<Id, Value>(
      */
     return fromData({
       slots: slots as unknown as FoldSlots<Id>,
-    });
+    })
   }
 
   function updateSlotAtIndex(
@@ -115,54 +115,54 @@ export function createFoldMethods<Id, Value>(
     index: FoldIndex,
     update: (foldData: FoldSlot<Id>) => FoldSlot<Id>,
   ): Folds<Id> | undefined {
-    const foldData = getSlotAtIndex(folds, index);
+    const foldData = getSlotAtIndex(folds, index)
 
     if (foldData === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const updatedFoldData = update(foldData);
+    const updatedFoldData = update(foldData)
 
     if (updatedFoldData === foldData) {
-      return folds;
+      return folds
     }
 
-    return withSlotAtIndex(folds, index, updatedFoldData);
+    return withSlotAtIndex(folds, index, updatedFoldData)
   }
 
   function removeSlotAtIndex(folds: Folds<Id>, index: FoldIndex): Folds<Id> {
-    const data = toData(folds);
-    const slots = [...data.slots];
+    const data = toData(folds)
+    const slots = [...data.slots]
 
-    slots[index] = undefined;
+    slots[index] = undefined
 
     /*
      * Trailing unoccupied slots carry no information, so omit them from the
      * immutable runtime representation.
      */
     while (slots.length > 1 && slots[slots.length - 1] === undefined) {
-      slots.pop();
+      slots.pop()
     }
 
     return fromData({
       slots: slots as unknown as FoldSlots<Id>,
-    });
+    })
   }
 
   function getLoadedChildren(tree: FoldTree<Id>): FoldTree<Id>[] | undefined {
-    const children = foldTreeApi.getLoadedChildren(tree);
+    const children = foldTreeApi.getLoadedChildren(tree)
 
-    return children === undefined ? undefined : [...children];
+    return children === undefined ? undefined : [...children]
   }
 
   function createEmptyFoldNode(id: Id): FoldTree<Id> {
-    const tree = foldTreeApi.createLoadedBranch(id, [], []);
+    const tree = foldTreeApi.createLoadedBranch(id, [], [])
 
     if (tree === undefined) {
-      throw new Error('Could not create an empty fold node');
+      throw new Error('Could not create an empty fold node')
     }
 
-    return tree;
+    return tree
   }
 
   /**
@@ -175,60 +175,60 @@ export function createFoldMethods<Id, Value>(
     path: readonly Id[],
   ): FoldTree<Id> | undefined {
     if (path.length === 0) {
-      return tree;
+      return tree
     }
 
-    const children = getLoadedChildren(tree);
+    const children = getLoadedChildren(tree)
 
     if (children === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const childId = path[0];
+    const childId = path[0]
 
     if (childId === undefined) {
-      return undefined;
+      return undefined
     }
 
     const childIndex = children.findIndex(
       (child) => foldTreeApi.id(child) === childId,
-    );
+    )
 
     const child =
-      childIndex === -1 ? createEmptyFoldNode(childId) : children[childIndex];
+      childIndex === -1 ? createEmptyFoldNode(childId) : children[childIndex]
 
     if (child === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const updatedChild = ensurePath(child, path.slice(1));
+    const updatedChild = ensurePath(child, path.slice(1))
 
     if (updatedChild === undefined) {
-      return undefined;
+      return undefined
     }
 
     if (childIndex === -1) {
-      return foldTreeApi.withLoadedChildren(tree, [...children, updatedChild]);
+      return foldTreeApi.withLoadedChildren(tree, [...children, updatedChild])
     }
 
     if (updatedChild === child) {
-      return tree;
+      return tree
     }
 
-    const updatedChildren = [...children];
-    updatedChildren[childIndex] = updatedChild;
+    const updatedChildren = [...children]
+    updatedChildren[childIndex] = updatedChild
 
-    return foldTreeApi.withLoadedChildren(tree, updatedChildren);
+    return foldTreeApi.withLoadedChildren(tree, updatedChildren)
   }
 
   function isEmptyFoldNode(tree: FoldTree<Id>): boolean | undefined {
-    const children = getLoadedChildren(tree);
+    const children = getLoadedChildren(tree)
 
     if (children === undefined) {
-      return undefined;
+      return undefined
     }
 
-    return foldTreeApi.value(tree).length === 0 && children.length === 0;
+    return foldTreeApi.value(tree).length === 0 && children.length === 0
   }
 
   function filterTree(
@@ -236,74 +236,71 @@ export function createFoldMethods<Id, Value>(
     root: TreeNode<Id, Value>,
     treeMethods: TreeMethods<Id, Value>,
   ): FoldTree<Id> {
-    const sourceChildren = treeMethods.getLoadedChildren(root);
+    const sourceChildren = treeMethods.getLoadedChildren(root)
 
     // A leaf or unloaded branch provides no loaded child collection to filter.
     if (sourceChildren === undefined) {
-      return tree;
+      return tree
     }
 
-    const foldChildren = getLoadedChildren(tree);
+    const foldChildren = getLoadedChildren(tree)
 
     if (foldChildren === undefined) {
-      throw new Error('Fold trees must contain loaded branch nodes');
+      throw new Error('Fold trees must contain loaded branch nodes')
     }
 
     const childrenById = new Map(
       [...sourceChildren].map((child) => [treeMethods.id(child), child]),
-    );
-    const hiddenEntryIds = foldTreeApi.value(tree);
-    const filteredIds = hiddenEntryIds.filter((id) => childrenById.has(id));
-    const filteredChildren: FoldTree<Id>[] = [];
-    let childrenChanged = false;
+    )
+    const hiddenEntryIds = foldTreeApi.value(tree)
+    const filteredIds = hiddenEntryIds.filter((id) => childrenById.has(id))
+    const filteredChildren: FoldTree<Id>[] = []
+    let childrenChanged = false
 
     for (const child of foldChildren) {
-      const sourceChild = childrenById.get(foldTreeApi.id(child));
+      const sourceChild = childrenById.get(foldTreeApi.id(child))
 
       if (sourceChild === undefined) {
         // The source child was deleted, so its fold subtree is stale too.
-        childrenChanged = true;
-        continue;
+        childrenChanged = true
+        continue
       }
 
-      const filteredChild = filterTree(child, sourceChild, treeMethods);
+      const filteredChild = filterTree(child, sourceChild, treeMethods)
 
       if (filteredChild !== child) {
-        childrenChanged = true;
+        childrenChanged = true
 
         // Preserve the sparse fold-tree representation.
         if (isEmptyFoldNode(filteredChild) === true) {
-          continue;
+          continue
         }
       }
 
-      filteredChildren.push(filteredChild);
+      filteredChildren.push(filteredChild)
     }
 
     if (!childrenChanged && filteredIds.length === hiddenEntryIds.length) {
-      return tree;
+      return tree
     }
 
-    let updatedTree = tree;
+    let updatedTree = tree
 
     if (childrenChanged) {
-      const replacement = foldTreeApi.withLoadedChildren(
-        tree,
-        filteredChildren,
-      );
+      const replacement = foldTreeApi.withLoadedChildren(tree, filteredChildren)
 
       if (replacement === undefined) {
-        throw new Error('Could not update filtered fold tree');
+        throw new Error('Could not update filtered fold tree')
       }
 
-      updatedTree = replacement;
+      updatedTree = replacement
     }
 
     if (filteredIds.length !== hiddenEntryIds.length) {
-      updatedTree = foldTreeApi.withValue(updatedTree, filteredIds);
+      updatedTree = foldTreeApi.withValue(updatedTree, filteredIds)
     }
 
-    return updatedTree;
+    return updatedTree
   }
 
   /**
@@ -318,70 +315,70 @@ export function createFoldMethods<Id, Value>(
     update: (node: FoldTree<Id>) => FoldTree<Id>,
   ): FoldTree<Id> | undefined {
     if (path.length === 0) {
-      return update(tree);
+      return update(tree)
     }
 
-    const children = getLoadedChildren(tree);
+    const children = getLoadedChildren(tree)
 
     if (children === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const childId = path[0];
+    const childId = path[0]
 
     if (childId === undefined) {
-      return undefined;
+      return undefined
     }
 
     const childIndex = children.findIndex(
       (child) => foldTreeApi.id(child) === childId,
-    );
+    )
 
     if (childIndex === -1) {
-      return undefined;
+      return undefined
     }
 
-    const child = children[childIndex];
+    const child = children[childIndex]
 
     if (child === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const updatedChild = updateAtPathAndPrune(child, path.slice(1), update);
+    const updatedChild = updateAtPathAndPrune(child, path.slice(1), update)
 
     if (updatedChild === undefined) {
-      return undefined;
+      return undefined
     }
 
     if (updatedChild === child) {
-      return tree;
+      return tree
     }
 
-    const childIsEmpty = isEmptyFoldNode(updatedChild);
+    const childIsEmpty = isEmptyFoldNode(updatedChild)
 
     if (childIsEmpty === undefined) {
-      return undefined;
+      return undefined
     }
 
-    const updatedChildren = [...children];
+    const updatedChildren = [...children]
 
     if (childIsEmpty) {
-      updatedChildren.splice(childIndex, 1);
+      updatedChildren.splice(childIndex, 1)
     } else {
-      updatedChildren[childIndex] = updatedChild;
+      updatedChildren[childIndex] = updatedChild
     }
 
-    return foldTreeApi.withLoadedChildren(tree, updatedChildren);
+    return foldTreeApi.withLoadedChildren(tree, updatedChildren)
   }
 
   function foldTreeToModel(tree: FoldTree<Id>): FoldNodeModel<Id> {
     return foldTreeApi.matchByKind<FoldNodeModel<Id>>(tree, {
       leaf: () => {
-        throw new Error('Fold trees must contain loaded branch nodes');
+        throw new Error('Fold trees must contain loaded branch nodes')
       },
 
       unloadedBranch: () => {
-        throw new Error('Fold trees must contain loaded branch nodes');
+        throw new Error('Fold trees must contain loaded branch nodes')
       },
 
       loadedBranch: ({ id, value, children }) => ({
@@ -389,7 +386,7 @@ export function createFoldMethods<Id, Value>(
         hiddenEntryIds: [...value],
         children: [...children].map(foldTreeToModel),
       }),
-    });
+    })
   }
 
   function foldSlotToModel(foldData: FoldSlot<Id>): FoldSlotModel<Id> {
@@ -398,33 +395,33 @@ export function createFoldMethods<Id, Value>(
       description: foldData.description,
       active: foldData.active,
       tree: foldTreeToModel(foldData.tree),
-    };
+    }
   }
 
   function foldTreeFromModel(
     model: FoldNodeModel<Id>,
   ): FoldTree<Id> | undefined {
     if (!hasUniqueValues(model.hiddenEntryIds)) {
-      return undefined;
+      return undefined
     }
 
-    const children: FoldTree<Id>[] = [];
+    const children: FoldTree<Id>[] = []
 
     for (const childModel of model.children) {
-      const child = foldTreeFromModel(childModel);
+      const child = foldTreeFromModel(childModel)
 
       if (child === undefined) {
-        return undefined;
+        return undefined
       }
 
-      children.push(child);
+      children.push(child)
     }
 
     return foldTreeApi.createLoadedBranch(
       model.id,
       [...model.hiddenEntryIds],
       children,
-    );
+    )
   }
 
   const api: FoldMethods<Id, Value> = {
@@ -438,18 +435,18 @@ export function createFoldMethods<Id, Value>(
             tree: createEmptyFoldTree(rootId),
           },
         ],
-      });
+      })
     },
 
     getIndexByName(folds, name) {
-      const { slots } = toData(folds);
-      let matchingIndex: FoldIndex | undefined;
+      const { slots } = toData(folds)
+      let matchingIndex: FoldIndex | undefined
 
       for (let index = 0; index < slots.length; index += 1) {
-        const foldData = slots[index];
+        const foldData = slots[index]
 
         if (foldData === undefined || foldData.name !== name) {
-          continue;
+          continue
         }
 
         /*
@@ -458,42 +455,42 @@ export function createFoldMethods<Id, Value>(
          * choose an arbitrary matching fold tree.
          */
         if (matchingIndex !== undefined) {
-          return undefined;
+          return undefined
         }
 
-        matchingIndex = index;
+        matchingIndex = index
       }
 
-      return matchingIndex;
+      return matchingIndex
     },
 
     getInfoAtIndex(folds, index) {
-      const foldData = getSlotAtIndex(folds, index);
+      const foldData = getSlotAtIndex(folds, index)
 
       if (foldData === undefined) {
-        return undefined;
+        return undefined
       }
 
       return {
         name: foldData.name,
         description: foldData.description,
-      };
+      }
     },
 
     isActiveAtIndex(folds, index) {
-      return getSlotAtIndex(folds, index)?.active;
+      return getSlotAtIndex(folds, index)?.active
     },
 
     hasAtIndex(folds, index) {
-      return getSlotAtIndex(folds, index) !== undefined;
+      return getSlotAtIndex(folds, index) !== undefined
     },
 
     *indexes(folds) {
-      const { slots } = toData(folds);
+      const { slots } = toData(folds)
 
       for (let index = 0; index < slots.length; index += 1) {
         if (slots[index] !== undefined) {
-          yield index;
+          yield index
         }
       }
     },
@@ -501,13 +498,13 @@ export function createFoldMethods<Id, Value>(
     // TODO: Enforce unique names
     setAtIndex(folds, index, foldData) {
       if (!isValidFoldIndex(index)) {
-        return undefined;
+        return undefined
       }
 
-      const tree = foldTreeFromModel(foldData.tree);
+      const tree = foldTreeFromModel(foldData.tree)
 
       if (tree === undefined) {
-        return undefined;
+        return undefined
       }
 
       return withSlotAtIndex(folds, index, {
@@ -515,12 +512,12 @@ export function createFoldMethods<Id, Value>(
         description: foldData.description,
         active: foldData.active,
         tree,
-      });
+      })
     },
 
     setAdditionalFoldAtIndex(folds, index, rootId, info) {
       if (!isValidFoldIndex(index) || index === 0) {
-        return undefined;
+        return undefined
       }
 
       return withSlotAtIndex(folds, index, {
@@ -528,72 +525,72 @@ export function createFoldMethods<Id, Value>(
         description: info.description,
         active: true,
         tree: createEmptyFoldTree(rootId),
-      });
+      })
     },
 
     removeAdditionalFoldAtIndex(folds, index) {
       if (!isValidFoldIndex(index) || index === 0) {
-        return undefined;
+        return undefined
       }
 
       if (getSlotAtIndex(folds, index) === undefined) {
-        return folds;
+        return folds
       }
 
-      return removeSlotAtIndex(folds, index);
+      return removeSlotAtIndex(folds, index)
     },
 
     updateInfoAtIndex(folds, index, update) {
       return updateSlotAtIndex(folds, index, (foldData) => {
-        const name = update.name ?? foldData.name;
+        const name = update.name ?? foldData.name
         const description =
           update.description === undefined
             ? foldData.description
-            : update.description;
+            : update.description
 
         if (name === foldData.name && description === foldData.description) {
-          return foldData;
+          return foldData
         }
 
         return {
           ...foldData,
           name,
           description,
-        };
-      });
+        }
+      })
     },
 
     activateAtIndex(folds, index) {
       return updateSlotAtIndex(folds, index, (foldData) =>
         foldData.active ? foldData : { ...foldData, active: true },
-      );
+      )
     },
 
     deactivateAtIndex(folds, index) {
       return updateSlotAtIndex(folds, index, (foldData) =>
         !foldData.active ? foldData : { ...foldData, active: false },
-      );
+      )
     },
 
     toggleActiveAtIndex(folds, index) {
       return updateSlotAtIndex(folds, index, (foldData) => ({
         ...foldData,
         active: !foldData.active,
-      }));
+      }))
     },
 
     isEntryHiddenInFoldAtPath(folds, index, path, entryId) {
-      const foldData = getSlotAtIndex(folds, index);
+      const foldData = getSlotAtIndex(folds, index)
 
       if (foldData === undefined) {
-        return false;
+        return false
       }
 
       return (
         foldTreeApi.selectAtPath(foldData.tree, path, (node) =>
           foldTreeApi.value(node).includes(entryId),
         ) ?? false
-      );
+      )
     },
 
     isEntryHiddenAtPath(folds, path, entryId) {
@@ -602,145 +599,145 @@ export function createFoldMethods<Id, Value>(
           api.isActiveAtIndex(folds, index) === true &&
           api.isEntryHiddenInFoldAtPath(folds, index, path, entryId)
         ) {
-          return true;
+          return true
         }
       }
 
-      return false;
+      return false
     },
 
     hiddenEntryIdsAtPath(folds, index, path) {
-      const foldData = getSlotAtIndex(folds, index);
+      const foldData = getSlotAtIndex(folds, index)
 
       if (foldData === undefined) {
-        return undefined;
+        return undefined
       }
 
       return foldTreeApi.selectAtPath(foldData.tree, path, (node) => [
         ...foldTreeApi.value(node),
-      ]);
+      ])
     },
 
     hideEntryAtPath(folds, index, path, entryId) {
-      const foldData = getSlotAtIndex(folds, index);
+      const foldData = getSlotAtIndex(folds, index)
 
       if (foldData === undefined) {
-        return undefined;
+        return undefined
       }
 
       if (api.isEntryHiddenInFoldAtPath(folds, index, path, entryId)) {
-        return folds;
+        return folds
       }
 
-      const treeWithPath = ensurePath(foldData.tree, path);
+      const treeWithPath = ensurePath(foldData.tree, path)
 
       if (treeWithPath === undefined) {
-        return undefined;
+        return undefined
       }
 
       const updatedTree = updateAtPathAndPrune(treeWithPath, path, (node) =>
         foldTreeApi.withValue(node, [...foldTreeApi.value(node), entryId]),
-      );
+      )
 
       if (updatedTree === undefined) {
-        return undefined;
+        return undefined
       }
 
       return withSlotAtIndex(folds, index, {
         ...foldData,
         tree: updatedTree,
-      });
+      })
     },
 
     showEntryAtPath(folds, index, path, entryId) {
-      const foldData = getSlotAtIndex(folds, index);
+      const foldData = getSlotAtIndex(folds, index)
 
       if (foldData === undefined) {
-        return undefined;
+        return undefined
       }
 
       const updatedTree = updateAtPathAndPrune(foldData.tree, path, (node) => {
-        const hiddenEntryIds = foldTreeApi.value(node);
+        const hiddenEntryIds = foldTreeApi.value(node)
 
         if (!hiddenEntryIds.includes(entryId)) {
-          return node;
+          return node
         }
 
         return foldTreeApi.withValue(
           node,
           hiddenEntryIds.filter((id) => id !== entryId),
-        );
-      });
+        )
+      })
 
       if (updatedTree === undefined) {
-        return undefined;
+        return undefined
       }
 
       if (updatedTree === foldData.tree) {
-        return folds;
+        return folds
       }
 
       return withSlotAtIndex(folds, index, {
         ...foldData,
         tree: updatedTree,
-      });
+      })
     },
 
     showAllHiddenEntriesAtPath(folds, index, path) {
-      const foldData = getSlotAtIndex(folds, index);
+      const foldData = getSlotAtIndex(folds, index)
 
       if (foldData === undefined) {
-        return undefined;
+        return undefined
       }
 
       const updatedTree = updateAtPathAndPrune(foldData.tree, path, (node) => {
         if (foldTreeApi.value(node).length === 0) {
-          return node;
+          return node
         }
 
-        return foldTreeApi.withValue(node, []);
-      });
+        return foldTreeApi.withValue(node, [])
+      })
 
       if (updatedTree === undefined) {
-        return undefined;
+        return undefined
       }
 
       if (updatedTree === foldData.tree) {
-        return folds;
+        return folds
       }
 
       return withSlotAtIndex(folds, index, {
         ...foldData,
         tree: updatedTree,
-      });
+      })
     },
 
     filter(folds, root, treeMethods) {
-      let result = folds;
+      let result = folds
 
       for (const index of api.indexes(folds)) {
-        const foldData = getSlotAtIndex(folds, index);
+        const foldData = getSlotAtIndex(folds, index)
 
         if (foldData === undefined) {
-          continue;
+          continue
         }
 
         if (foldTreeApi.id(foldData.tree) !== treeMethods.id(root)) {
-          throw new Error('Fold tree root does not match source tree root');
+          throw new Error('Fold tree root does not match source tree root')
         }
 
-        const tree = filterTree(foldData.tree, root, treeMethods);
+        const tree = filterTree(foldData.tree, root, treeMethods)
 
         if (tree !== foldData.tree) {
-          result = withSlotAtIndex(result, index, { ...foldData, tree });
+          result = withSlotAtIndex(result, index, { ...foldData, tree })
         }
       }
 
-      return result;
+      return result
     },
 
     toModel(folds) {
-      const { slots } = toData(folds);
+      const { slots } = toData(folds)
 
       const modelSlots: FoldsModel<Id>['slots'] = [
         foldSlotToModel(slots[0]),
@@ -749,26 +746,26 @@ export function createFoldMethods<Id, Value>(
           .map((foldData) =>
             foldData === undefined ? null : foldSlotToModel(foldData),
           ),
-      ];
+      ]
 
       return {
         slots: modelSlots,
-      };
+      }
     },
 
     fromModel(model) {
-      const slots: (FoldSlot<Id> | undefined)[] = [];
+      const slots: (FoldSlot<Id> | undefined)[] = []
 
       for (const foldSlotModel of model.slots) {
         if (foldSlotModel === null) {
-          slots.push(undefined);
-          continue;
+          slots.push(undefined)
+          continue
         }
 
-        const tree = foldTreeFromModel(foldSlotModel.tree);
+        const tree = foldTreeFromModel(foldSlotModel.tree)
 
         if (tree === undefined) {
-          return undefined;
+          return undefined
         }
 
         slots.push({
@@ -776,22 +773,22 @@ export function createFoldMethods<Id, Value>(
           description: foldSlotModel.description,
           active: foldSlotModel.active,
           tree,
-        });
+        })
       }
 
-      const primarySlot = slots[0];
+      const primarySlot = slots[0]
 
       if (primarySlot === undefined) {
-        return undefined;
+        return undefined
       }
 
-      const foldSlots: FoldSlots<Id> = [primarySlot, ...slots.slice(1)];
+      const foldSlots: FoldSlots<Id> = [primarySlot, ...slots.slice(1)]
 
       return fromData({
         slots: foldSlots,
-      });
+      })
     },
-  };
+  }
 
-  return api;
+  return api
 }

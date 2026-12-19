@@ -27,7 +27,7 @@ While the module is being evaluated, treevim exposes a narrow configuration
 facade as `globalThis.treevim`, also accessible as `treevim`. For example:
 
 ```js
-treevim.app.initial('fs');
+treevim.app.initial('fs')
 ```
 
 The startup lifecycle is:
@@ -226,8 +226,8 @@ validated and their capabilities can be discovered by users and agents.
 ### Options considered
 
 - **Separate commands and tools:** Define normal commands, command-line
-  commands, and MCP tools independently as calls to the app API with 
-  possible inputs. This allows each interface to evolve separately, but 
+  commands, and MCP tools independently as calls to the app API with
+  possible inputs. This allows each interface to evolve separately, but
   risks duplicating behavior and input validation.
 - **Tools as shared action definitions:** Define actions as MCP-like tools and
   let different entry points invoke them. This shares descriptions, schemas,
@@ -248,7 +248,7 @@ in the future.
 
 #### Command-mode
 
-The command line can invoke tools with structured arguments using `jo` inspired 
+The command line can invoke tools with structured arguments using `jo` inspired
 syntax. For example:
 
 ```text
@@ -276,7 +276,7 @@ counts are not yet supported, but the tool structure allows for interesting
 improvements over a "baked-in" Vim style normal mode.
 
 Input handling remains separate from tool invocation. Not every internal
-effect or state change is a tool: special keys like `:`, `!` and arrow keys 
+effect or state change is a tool: special keys like `:`, `!` and arrow keys
 use their own input-handling path.
 
 For now, tool invocations initiated through normal mode or the command line

@@ -1,6 +1,6 @@
-import type { NodeKind, NodePresenterOptions } from 'treevim';
+import type { NodeKind, NodePresenterOptions } from 'treevim'
 
-import type { PosixId, PosixValue } from '../domain/posix-tree.js';
+import type { PosixId, PosixValue } from '../domain/posix-tree.js'
 
 export const createNodePresenter =
   ({ nerdFonts }: NodePresenterOptions) =>
@@ -10,9 +10,9 @@ export const createNodePresenter =
         const filenameHighlightToken = {
           content: id,
           hlToken: 'node.content.file.name',
-        };
+        }
         if (!nerdFonts) {
-          return [filenameHighlightToken];
+          return [filenameHighlightToken]
         }
 
         if (['.ts', '.mts', '.cts'].some((suffix) => id.endsWith(suffix))) {
@@ -22,7 +22,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.typescript',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id.endsWith('.tsx')) {
@@ -32,7 +32,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.typescript',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (['.js', '.mjs', '.cjs'].some((suffix) => id.endsWith(suffix))) {
@@ -42,7 +42,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.javascript',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id.endsWith('.jsx')) {
@@ -52,7 +52,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.javascript',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id.endsWith('.json')) {
@@ -62,7 +62,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.json',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id.endsWith('.md')) {
@@ -72,7 +72,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.md',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id.endsWith('.svg')) {
@@ -82,7 +82,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.svg',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id.endsWith('.yaml')) {
@@ -92,7 +92,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.yaml',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id.endsWith('.xml')) {
@@ -102,7 +102,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.xml',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id.endsWith('.zsh')) {
@@ -112,7 +112,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.zshell',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (['.prettierignore', '.prettierrc'].includes(id)) {
@@ -122,7 +122,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.prettier',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id === '.DS_Store') {
@@ -132,7 +132,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.apple-logo',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         if (id === '.gitignore') {
@@ -142,7 +142,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.git-logo',
             },
             filenameHighlightToken,
-          ];
+          ]
         }
 
         return [
@@ -151,7 +151,7 @@ export const createNodePresenter =
             hlToken: 'node.content.padding',
           },
           filenameHighlightToken,
-        ];
+        ]
       }
 
       case 'directory': {
@@ -164,9 +164,9 @@ export const createNodePresenter =
             content: '/',
             hlToken: 'node.content.directory.slashSign',
           },
-        ];
+        ]
         if (!nerdFonts) {
-          return folderNameHighlightTokens;
+          return folderNameHighlightTokens
         }
 
         if (id === '.git') {
@@ -176,7 +176,7 @@ export const createNodePresenter =
               hlToken: 'node.content.icon.git-logo',
             },
             ...folderNameHighlightTokens,
-          ];
+          ]
         }
 
         return [
@@ -185,7 +185,7 @@ export const createNodePresenter =
             hlToken: 'node.content.icon.folder',
           },
           ...folderNameHighlightTokens,
-        ];
+        ]
       }
 
       case 'symlink': {
@@ -198,10 +198,10 @@ export const createNodePresenter =
             content: `@`,
             hlToken: 'node.content.symlink.atSign',
           },
-        ];
+        ]
 
         if (!nerdFonts) {
-          return symlinkNameHighlightTokens;
+          return symlinkNameHighlightTokens
         }
         return [
           {
@@ -209,7 +209,7 @@ export const createNodePresenter =
             hlToken: 'node.content.icon.link',
           },
           ...symlinkNameHighlightTokens,
-        ];
+        ]
       }
     }
-  };
+  }

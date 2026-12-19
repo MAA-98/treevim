@@ -1,4 +1,4 @@
-import type { IndexOrName, InputState } from 'dirvi-apis';
+import type { IndexOrName, InputState } from 'dirvi-apis'
 
 export type Operation<Id> =
   // Navigation
@@ -10,13 +10,13 @@ export type Operation<Id> =
         | 'firstSibling'
         | 'lastSibling'
         | 'previousRootSection'
-        | 'nextRootSection';
+        | 'nextRootSection'
     }>
 
   // Loading
   | Readonly<{
-      operationType: 'loadBranchEntries' | 'unloadBranchEntries';
-      path: readonly Id[];
+      operationType: 'loadBranchEntries' | 'unloadBranchEntries'
+      path: readonly Id[]
     }>
 
   // Folding
@@ -26,27 +26,27 @@ export type Operation<Id> =
         | 'removeFromFoldTree'
         | 'fold'
         | 'unfold'
-        | 'toggleFold';
-      foldTree: IndexOrName;
+        | 'toggleFold'
+      foldTree: IndexOrName
     }>
   | Readonly<{
-      operationType: 'createFoldTree' | 'deleteFoldTree';
-      name: string;
+      operationType: 'createFoldTree' | 'deleteFoldTree'
+      name: string
     }>
 
   // Input and command execution
   // Some normal command invokes a command with an input, similarly to tools
   // being invoked.
   | Readonly<{
-      operationType: 'setInputState';
-      inputState: InputState;
+      operationType: 'setInputState'
+      inputState: InputState
     }>
   | Readonly<{
-      operationType: 'runCommand';
-      name: string;
-      input: Readonly<Record<string, unknown>>; // unknown for now
+      operationType: 'runCommand'
+      name: string
+      input: Readonly<Record<string, unknown>> // unknown for now
     }>
   | Readonly<{
-      operationType: 'submitLine';
-      line: string;
-    }>;
+      operationType: 'submitLine'
+      line: string
+    }>

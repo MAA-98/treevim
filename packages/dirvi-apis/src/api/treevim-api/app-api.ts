@@ -1,4 +1,4 @@
-import type { FeedbackType } from './feedback-type.js';
+import type { FeedbackType } from './feedback-type.js'
 
 /**
  * The result of an app operation.
@@ -9,7 +9,7 @@ import type { FeedbackType } from './feedback-type.js';
 export type AppOperationResult =
   | Readonly<{ kind: 'applied' }>
   | Readonly<{ kind: 'ignored' }>
-  | Readonly<{ kind: 'rejected'; message: string }>;
+  | Readonly<{ kind: 'rejected'; message: string }>
 
 /**
  * A user-facing reference to a fold tree.
@@ -19,20 +19,20 @@ export type AppOperationResult =
  */
 export type IndexOrName =
   | Readonly<{
-  index: number;
-}>
+      index: number
+    }>
   | Readonly<{
-  name: string;
-}>;
+      name: string
+    }>
 
 /**
  * API exposing methods at the dirvi app-level.
  */
 export type AppApi = {
-  pathAtCursor: () => unknown[];
+  pathAtCursor: () => unknown[]
   //valueAtCursor: () => unknown;
-  visiblePaths: () => unknown[][];
-  addMessage: (message: string, type?: FeedbackType) => void;
+  visiblePaths: () => unknown[][]
+  addMessage: (message: string, type?: FeedbackType) => void
 
   /**
    * Navigation within the current app.
@@ -40,14 +40,14 @@ export type AppApi = {
    * Operations use the current app state when called.
    */
   readonly navigation: {
-    readonly nextEntry: () => AppOperationResult;
-    readonly prevEntry: () => AppOperationResult;
-    readonly firstSibling: () => AppOperationResult;
-    readonly lastSibling: () => AppOperationResult;
-    readonly previousRootSection: () => AppOperationResult;
-    readonly nextRootSection: () => AppOperationResult;
-    readonly navigateToParent: () => AppOperationResult;
-  };
+    readonly nextEntry: () => AppOperationResult
+    readonly prevEntry: () => AppOperationResult
+    readonly firstSibling: () => AppOperationResult
+    readonly lastSibling: () => AppOperationResult
+    readonly previousRootSection: () => AppOperationResult
+    readonly nextRootSection: () => AppOperationResult
+    readonly navigateToParent: () => AppOperationResult
+  }
 
   /**
    * Operations on fold trees in the current view.
@@ -60,20 +60,18 @@ export type AppApi = {
      * name indicates that information for the index was unavailable.
      */
     readonly list: () => readonly {
-      index: number;
-      name: string | null;
-      active: boolean;
-    }[];
+      index: number
+      name: string | null
+      active: boolean
+    }[]
 
-    readonly addToFoldTree: (foldTree: IndexOrName) => AppOperationResult;
-    readonly removeFromFoldTree: (
-      foldTree: IndexOrName,
-    ) => AppOperationResult;
-    readonly fold: (foldTree: IndexOrName) => AppOperationResult;
-    readonly unfold: (foldTree: IndexOrName) => AppOperationResult;
-    readonly toggleFold: (foldTree: IndexOrName) => AppOperationResult;
+    readonly addToFoldTree: (foldTree: IndexOrName) => AppOperationResult
+    readonly removeFromFoldTree: (foldTree: IndexOrName) => AppOperationResult
+    readonly fold: (foldTree: IndexOrName) => AppOperationResult
+    readonly unfold: (foldTree: IndexOrName) => AppOperationResult
+    readonly toggleFold: (foldTree: IndexOrName) => AppOperationResult
 
-    readonly createFoldTree: (name: string) => AppOperationResult;
-    readonly deleteFoldTree: (name: string) => AppOperationResult;
-  };
-};
+    readonly createFoldTree: (name: string) => AppOperationResult
+    readonly deleteFoldTree: (name: string) => AppOperationResult
+  }
+}

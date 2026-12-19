@@ -1,6 +1,6 @@
-import type { IndexOrName, InputState } from 'dirvi-apis';
+import type { IndexOrName, InputState } from 'dirvi-apis'
 
-import type { TreeNode } from '../../state-and-nav/index.js';
+import type { TreeNode } from '../../state-and-nav/index.js'
 
 /**
  * An instruction is some execution to be done in `App`, that could affect the
@@ -13,46 +13,46 @@ import type { TreeNode } from '../../state-and-nav/index.js';
  */
 export type Instruction<Id, Value> =
   | Readonly<{
-      effectType: 'quit';
-      exitMessage: string;
+      effectType: 'quit'
+      exitMessage: string
     }>
   | Readonly<{
-      effectType: 'listApps';
+      effectType: 'listApps'
     }>
   | Readonly<{
-      effectType: 'switchApp';
-      appId: string;
-      input: string | undefined;
+      effectType: 'switchApp'
+      appId: string
+      input: string | undefined
     }>
   | Readonly<{
-      effectType: 'dispatchEffectAction';
-      action: ActionInstruction<Id, Value>;
+      effectType: 'dispatchEffectAction'
+      action: ActionInstruction<Id, Value>
     }>
   | Readonly<{
-      effectType: 'loadBranchEntries';
-      path: readonly Id[];
+      effectType: 'loadBranchEntries'
+      path: readonly Id[]
     }>
   | Readonly<{
-      effectType: 'setInputState';
-      inputState: InputState;
+      effectType: 'setInputState'
+      inputState: InputState
     }>
   | {
-      effectType: 'userNormalCommand';
-      command: string;
+      effectType: 'userNormalCommand'
+      command: string
     }
   | {
       effectType: 'userCode'
       code: string
     }
   | Readonly<{
-      effectType: 'invokeTool';
-      name: string;
-      input: Readonly<Record<string, string | number | boolean | null>>;
+      effectType: 'invokeTool'
+      name: string
+      input: Readonly<Record<string, string | number | boolean | null>>
     }>
   | Readonly<{
-      effectType: 'emitError';
-      message: string;
-    }>;
+      effectType: 'emitError'
+      message: string
+    }>
 
 /**
  * An action that only changes the state, through `EffectToAction` and
@@ -63,63 +63,63 @@ export type Instruction<Id, Value> =
  */
 export type ActionInstruction<Id, Value> =
   | Readonly<{
-      effectActionType: 'setBranchEntries';
-      path: readonly Id[];
-      entries: readonly TreeNode<Id, Value>[] | null;
+      effectActionType: 'setBranchEntries'
+      path: readonly Id[]
+      entries: readonly TreeNode<Id, Value>[] | null
     }>
   // ---------------------------------------------------------------------------
   // Navigation Actions
   // These are interpreted into simpler `ReducerActions` by `EffectToAction`.
   // ---------------------------------------------------------------------------
   | Readonly<{
-      effectActionType: 'nextEntry';
+      effectActionType: 'nextEntry'
     }>
   | Readonly<{
-      effectActionType: 'prevEntry';
+      effectActionType: 'prevEntry'
     }>
   | Readonly<{
-      effectActionType: 'firstSibling';
+      effectActionType: 'firstSibling'
     }>
   | Readonly<{
-      effectActionType: 'lastSibling';
+      effectActionType: 'lastSibling'
     }>
   | Readonly<{
-      effectActionType: 'previousRootSection';
+      effectActionType: 'previousRootSection'
     }>
   | Readonly<{
-      effectActionType: 'nextRootSection';
+      effectActionType: 'nextRootSection'
     }>
   | Readonly<{
-      effectActionType: 'navigateToParent';
+      effectActionType: 'navigateToParent'
     }>
   // ---------------------------------------------------------------------------
   // Fold Actions
   // ---------------------------------------------------------------------------
   | Readonly<{
-      effectActionType: 'addToFoldTree';
-      foldTree: IndexOrName;
+      effectActionType: 'addToFoldTree'
+      foldTree: IndexOrName
     }>
   | Readonly<{
-      effectActionType: 'removeFromFoldTree';
-      foldTree: IndexOrName;
+      effectActionType: 'removeFromFoldTree'
+      foldTree: IndexOrName
     }>
   | Readonly<{
-      effectActionType: 'fold';
-      foldTree: IndexOrName;
+      effectActionType: 'fold'
+      foldTree: IndexOrName
     }>
   | Readonly<{
-      effectActionType: 'unfold';
-      foldTree: IndexOrName;
+      effectActionType: 'unfold'
+      foldTree: IndexOrName
     }>
   | Readonly<{
-      effectActionType: 'toggleFold';
-      foldTree: IndexOrName;
+      effectActionType: 'toggleFold'
+      foldTree: IndexOrName
     }>
   | Readonly<{
-      effectActionType: 'createFoldTree';
-      name: string;
+      effectActionType: 'createFoldTree'
+      name: string
     }>
   | Readonly<{
-      effectActionType: 'deleteFoldTree';
-      name: string;
-    }>;
+      effectActionType: 'deleteFoldTree'
+      name: string
+    }>

@@ -1,10 +1,10 @@
-import sliceAnsi from 'slice-ansi';
-import wrapAnsi from 'wrap-ansi';
+import sliceAnsi from 'slice-ansi'
+import wrapAnsi from 'wrap-ansi'
 
 export type FeedbackDisplay = {
-  content: string;
-  height: number;
-};
+  content: string
+  height: number
+}
 
 export function createFeedbackDisplay(
   message: string,
@@ -15,41 +15,41 @@ export function createFeedbackDisplay(
     return {
       content: '',
       height: 0,
-    };
+    }
   }
 
-  const columns = Math.max(1, terminalColumns);
+  const columns = Math.max(1, terminalColumns)
   const lines = wrapAnsi(message, columns, {
     hard: true,
     trim: false,
     wordWrap: true,
-  }).split('\n');
+  }).split('\n')
 
   if (lines.length <= maximumHeight) {
     return {
       content: lines.join('\n'),
       height: lines.length,
-    };
+    }
   }
 
-  const visibleLines = lines.slice(0, maximumHeight);
-  const lastLineIndex = visibleLines.length - 1;
+  const visibleLines = lines.slice(0, maximumHeight)
+  const lastLineIndex = visibleLines.length - 1
 
   visibleLines[lastLineIndex] = truncateWithEllipsis(
     visibleLines[lastLineIndex]!,
     columns,
-  );
+  )
 
   return {
     content: visibleLines.join('\n'),
     height: visibleLines.length,
-  };
+  }
 }
 
 function truncateWithEllipsis(line: string, columns: number): string {
   if (columns < 3) {
-    return '.'.repeat(columns);
+    return '.'.repeat(columns)
   }
 
-  return `${sliceAnsi(line, 0, columns - 3)}...`;
+  return `${sliceAnsi(line, 0, columns - 3)}...`
 }

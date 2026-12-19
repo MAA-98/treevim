@@ -1,7 +1,7 @@
-import type { FoldSlotModel, FoldsModel } from './fold-node.model.js';
-import type { TreeMethods, TreeNode } from '../tree/index.js';
+import type { FoldSlotModel, FoldsModel } from './fold-node.model.js'
+import type { TreeMethods, TreeNode } from '../tree/index.js'
 
-declare const foldsBrand: unique symbol;
+declare const foldsBrand: unique symbol
 
 /**
  * A slot index within Folds.
@@ -12,7 +12,7 @@ declare const foldsBrand: unique symbol;
  * represent that restriction for number, so indexes must be validated at
  * runtime at API boundaries.
  */
-export type FoldIndex = number;
+export type FoldIndex = number
 
 /**
  * Public user-facing metadata for a fold tree.
@@ -25,13 +25,13 @@ export type FoldInfo = Readonly<{
   /**
    * Durable user-facing name of the fold tree.
    */
-  name: string;
+  name: string
 
   /**
    * User-facing description of the fold tree, or `null` when none exists.
    */
-  description: string | null;
-}>;
+  description: string | null
+}>
 
 /**
  * Immutable collection of fold-data slots for one source node tree.
@@ -41,9 +41,9 @@ export type FoldInfo = Readonly<{
  */
 export type Folds<Id> = {
   readonly [foldsBrand]: {
-    readonly id: Id;
-  };
-};
+    readonly id: Id
+  }
+}
 
 export type FoldMethods<Id, Value> = Readonly<{
   /**
@@ -51,7 +51,7 @@ export type FoldMethods<Id, Value> = Readonly<{
    *
    * The new fold tree initially contains no hidden entries and is active.
    */
-  create(rootId: Id, initialPrimaryInfo: FoldInfo): Folds<Id>;
+  create(rootId: Id, initialPrimaryInfo: FoldInfo): Folds<Id>
 
   /**
    * Returns the occupied slot index for a unique fold-tree name.
@@ -60,35 +60,35 @@ export type FoldMethods<Id, Value> = Readonly<{
    * name is ambiguous. Fold-tree names should be kept unique so they remain
    * durable user-facing references.
    */
-  getIndexByName(folds: Folds<Id>, name: string): FoldIndex | undefined;
+  getIndexByName(folds: Folds<Id>, name: string): FoldIndex | undefined
 
   /**
    * Returns metadata for the fold tree at an occupied slot.
    *
    * Index zero always returns FoldInfo for a valid Folds value.
    */
-  getInfoAtIndex(folds: Folds<Id>, index: FoldIndex): FoldInfo | undefined;
+  getInfoAtIndex(folds: Folds<Id>, index: FoldIndex): FoldInfo | undefined
 
   /**
    * Returns whether the fold tree at an occupied slot is active.
    *
    * Returns `undefined` when the slot is unoccupied.
    */
-  isActiveAtIndex(folds: Folds<Id>, index: FoldIndex): boolean | undefined;
+  isActiveAtIndex(folds: Folds<Id>, index: FoldIndex): boolean | undefined
 
   /**
    * Returns whether a slot is occupied.
    *
    * For valid Folds values, `hasAtIndex(folds, 0)` is always true.
    */
-  hasAtIndex(folds: Folds<Id>, index: FoldIndex): boolean;
+  hasAtIndex(folds: Folds<Id>, index: FoldIndex): boolean
 
   /**
    * Returns occupied slot indexes.
    *
    * The ordering is ascending slot order.
    */
-  indexes(folds: Folds<Id>): Iterable<FoldIndex>;
+  indexes(folds: Folds<Id>): Iterable<FoldIndex>
 
   // TODO: Enforce unique names
   /**
@@ -109,7 +109,7 @@ export type FoldMethods<Id, Value> = Readonly<{
     folds: Folds<Id>,
     index: FoldIndex,
     foldData: FoldSlotModel<Id>,
-  ): Folds<Id> | undefined;
+  ): Folds<Id> | undefined
 
   /**
    * Creates or replaces a non-primary fold tree at a slot.
@@ -124,7 +124,7 @@ export type FoldMethods<Id, Value> = Readonly<{
     index: FoldIndex,
     rootId: Id,
     info: FoldInfo,
-  ): Folds<Id> | undefined;
+  ): Folds<Id> | undefined
 
   /**
    * Removes a non-primary fold tree from a slot.
@@ -138,7 +138,7 @@ export type FoldMethods<Id, Value> = Readonly<{
   removeAdditionalFoldAtIndex(
     folds: Folds<Id>,
     index: FoldIndex,
-  ): Folds<Id> | undefined;
+  ): Folds<Id> | undefined
 
   /**
    * Replaces supplied user-facing metadata while preserving the fold tree.
@@ -152,10 +152,10 @@ export type FoldMethods<Id, Value> = Readonly<{
     folds: Folds<Id>,
     index: FoldIndex,
     update: Readonly<{
-      name?: string;
-      description?: string | null;
+      name?: string
+      description?: string | null
     }>,
-  ): Folds<Id> | undefined;
+  ): Folds<Id> | undefined
 
   /**
    * Marks the fold tree at an occupied slot as active.
@@ -165,7 +165,7 @@ export type FoldMethods<Id, Value> = Readonly<{
    * Returns `undefined` when the slot is unoccupied. Returns the original
    * Folds reference when the fold tree is already active.
    */
-  activateAtIndex(folds: Folds<Id>, index: FoldIndex): Folds<Id> | undefined;
+  activateAtIndex(folds: Folds<Id>, index: FoldIndex): Folds<Id> | undefined
 
   /**
    * Marks the fold tree at an occupied slot as inactive.
@@ -176,17 +176,14 @@ export type FoldMethods<Id, Value> = Readonly<{
    * Returns `undefined` when the slot is unoccupied. Returns the original
    * Folds reference when the fold tree is already inactive.
    */
-  deactivateAtIndex(folds: Folds<Id>, index: FoldIndex): Folds<Id> | undefined;
+  deactivateAtIndex(folds: Folds<Id>, index: FoldIndex): Folds<Id> | undefined
 
   /**
    * Inverts whether the fold tree at an occupied slot is active.
    *
    * Returns `undefined` when the slot is unoccupied.
    */
-  toggleActiveAtIndex(
-    folds: Folds<Id>,
-    index: FoldIndex,
-  ): Folds<Id> | undefined;
+  toggleActiveAtIndex(folds: Folds<Id>, index: FoldIndex): Folds<Id> | undefined
 
   /**
    * Returns whether an entry is hidden by one fold tree at an occupied slot.
@@ -199,7 +196,7 @@ export type FoldMethods<Id, Value> = Readonly<{
     index: FoldIndex,
     path: readonly Id[],
     entryId: Id,
-  ): boolean;
+  ): boolean
 
   /**
    * Returns whether an entry is hidden by at least one active fold tree.
@@ -211,7 +208,7 @@ export type FoldMethods<Id, Value> = Readonly<{
     folds: Folds<Id>,
     path: readonly Id[],
     entryId: Id,
-  ): boolean;
+  ): boolean
 
   /**
    * Returns IDs hidden directly at a branch path in one fold tree.
@@ -220,7 +217,7 @@ export type FoldMethods<Id, Value> = Readonly<{
     folds: Folds<Id>,
     index: FoldIndex,
     path: readonly Id[],
-  ): Iterable<Id> | undefined;
+  ): Iterable<Id> | undefined
 
   /**
    * Marks an entry as hidden at a branch path in one fold tree.
@@ -230,7 +227,7 @@ export type FoldMethods<Id, Value> = Readonly<{
     index: FoldIndex,
     path: readonly Id[],
     entryId: Id,
-  ): Folds<Id> | undefined;
+  ): Folds<Id> | undefined
 
   /**
    * Removes hidden state for an entry at a branch path in one fold tree.
@@ -240,7 +237,7 @@ export type FoldMethods<Id, Value> = Readonly<{
     index: FoldIndex,
     path: readonly Id[],
     entryId: Id,
-  ): Folds<Id> | undefined;
+  ): Folds<Id> | undefined
 
   /**
    * Shows every entry hidden directly at the branch addressed by `path`.
@@ -268,7 +265,7 @@ export type FoldMethods<Id, Value> = Readonly<{
     folds: Folds<Id>,
     index: FoldIndex,
     path: readonly Id[],
-  ): Folds<Id> | undefined;
+  ): Folds<Id> | undefined
 
   /**
    * Filters fold entries against the loaded portions of `root`.
@@ -287,12 +284,12 @@ export type FoldMethods<Id, Value> = Readonly<{
     folds: Folds<Id>,
     root: TreeNode<Id, Value>,
     treeMethods: TreeMethods<Id, Value>,
-  ): Folds<Id>;
+  ): Folds<Id>
 
   /**
    * Converts opaque runtime folds into a serializable fold-state model.
    */
-  toModel(folds: Folds<Id>): FoldsModel<Id>;
+  toModel(folds: Folds<Id>): FoldsModel<Id>
 
   /**
    * Restores opaque runtime folds from a validated serialized model.
@@ -300,5 +297,5 @@ export type FoldMethods<Id, Value> = Readonly<{
    * This validates fold-internal invariants, but does not validate that paths
    * correspond to a specific source node tree.
    */
-  fromModel(model: FoldsModel<Id>): Folds<Id> | undefined;
-}>;
+  fromModel(model: FoldsModel<Id>): Folds<Id> | undefined
+}>

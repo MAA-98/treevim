@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 
 import type {
   AppChild,
@@ -7,50 +7,50 @@ import type {
   CreateAppDefinitionApplicator,
   NodeKind,
   NodePresenterOptions,
-} from 'treevim';
+} from 'treevim'
 
-import type { XmlId, XmlNodeValue } from './domain/xml-tree.js';
-import { xmlValueSchema } from './domain/xml-tree.js';
-import { createXmlFileResyncSubscription } from './infrastructure/create-xml-file-resync.js';
-import type { XmlDom } from './services/xml-dom.js';
-import { createXmlDom } from './infrastructure/create-xml-dom.js';
+import type { XmlId, XmlNodeValue } from './domain/xml-tree.js'
+import { xmlValueSchema } from './domain/xml-tree.js'
+import { createXmlFileResyncSubscription } from './infrastructure/create-xml-file-resync.js'
+import type { XmlDom } from './services/xml-dom.js'
+import { createXmlDom } from './infrastructure/create-xml-dom.js'
 
 export const app: CreateAppDefinitionApplicator = (input) => {
   if (input === undefined) {
-    throw new Error('xml-dirvi-app: No file path to XML file given.');
+    throw new Error('xml-dirvi-app: No file path to XML file given.')
   }
 
-  const xmlAbsolutePath = resolve(input);
+  const xmlAbsolutePath = resolve(input)
 
   // TODO: Make the `xmldom` nodes the IDs.
 
   // Create dom async on first need, cache afterward
-  let dom: XmlDom | undefined;
-  let domPromise: Promise<XmlDom> | undefined;
+  let dom: XmlDom | undefined
+  let domPromise: Promise<XmlDom> | undefined
   const getDom = async (): Promise<XmlDom> => {
     if (dom !== undefined) {
-      return dom;
+      return dom
     }
 
     if (domPromise === undefined) {
       domPromise = readFile(xmlAbsolutePath, 'utf8')
         .then((source) => {
-          dom = createXmlDom(source);
-          return dom;
+          dom = createXmlDom(source)
+          return dom
         })
         .finally(() => {
-          domPromise = undefined;
-        });
+          domPromise = undefined
+        })
     }
-    return domPromise;
-  };
+    return domPromise
+  }
 
   const appDefinition = {
     semanticOrder: true,
     valueSchema: xmlValueSchema,
 
     loadChildren: async (path: readonly XmlId[]) => {
-      const dom = await getDom();
+      const dom = await getDom()
 
       return dom.getChildren(path.at(-1)).map(
         ({ id, value }): AppChild<XmlId, XmlNodeValue> => ({
@@ -58,12 +58,12 @@ export const app: CreateAppDefinitionApplicator = (input) => {
           kind: value.kind === 'element' ? 'unloaded-branch' : 'leaf',
           value,
         }),
-      );
+      )
     },
 
     loadRoot: async () => {
-      const dom = await getDom();
-      return dom.getDocument();
+      const dom = await getDom()
+      return dom.getDocument()
     },
 
     createNodePresenter:
@@ -76,7 +76,7 @@ export const app: CreateAppDefinitionApplicator = (input) => {
       ],
 
     subscribeToResync: createXmlFileResyncSubscription(xmlAbsolutePath),
-  } satisfies AppDefinition<XmlId, XmlNodeValue>;
+  } satisfies AppDefinition<XmlId, XmlNodeValue>
 
-  return (appDefinitionConsumer) => appDefinitionConsumer(appDefinition);
-};
+  return (appDefinitionConsumer) => appDefinitionConsumer(appDefinition)
+}

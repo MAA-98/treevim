@@ -1,22 +1,22 @@
-import type { HighlightResolver, HighlightStyle } from 'dirvi-apis';
+import type { HighlightResolver, HighlightStyle } from 'dirvi-apis'
 
 export const resolveWithFallback = (
   highlightResolver: HighlightResolver,
   token: string,
 ): HighlightStyle | undefined => {
-  let currentToken = token;
+  let currentToken = token
 
   while (true) {
-    const style = highlightResolver(currentToken);
+    const style = highlightResolver(currentToken)
     if (style !== undefined) {
-      return style;
+      return style
     }
 
-    const separator = currentToken.lastIndexOf('.');
+    const separator = currentToken.lastIndexOf('.')
     if (separator <= 0) {
-      return undefined;
+      return undefined
     }
 
-    currentToken = currentToken.slice(0, separator);
+    currentToken = currentToken.slice(0, separator)
   }
-};
+}

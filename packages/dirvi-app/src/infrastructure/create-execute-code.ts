@@ -1,13 +1,10 @@
-import {
-  CodemodeSandbox,
-  type CodemodeTool,
-} from '@earendil-works/pi-codemode';
+import { CodemodeSandbox, type CodemodeTool } from '@earendil-works/pi-codemode'
 
-import type { CreateExecuteCode } from '../application/create-execute-code.js';
-import { createToolInvoker } from '../application/create-tool-invoker.js';
+import type { CreateExecuteCode } from '../application/create-execute-code.js'
+import { createToolInvoker } from '../application/create-tool-invoker.js'
 
-const timeoutMs = 10_000;
-const memoryLimitBytes = 64 * 1024 * 1024;
+const timeoutMs = 10_000
+const memoryLimitBytes = 64 * 1024 * 1024
 
 /**
  * Creates a code executor bound to an app's tools and live Treevim API.
@@ -45,7 +42,7 @@ export const createExecuteCode: CreateExecuteCode = (tools, api) => {
     description: tool.description,
 
     execute: (input, { signal }) => toolInvoker(tool.name, input, signal),
-  }));
+  }))
 
   return async (code, options) => {
     if (options?.signal?.aborted) {
@@ -53,7 +50,7 @@ export const createExecuteCode: CreateExecuteCode = (tools, api) => {
         kind: 'failure',
         error: { kind: 'aborted', message: 'Execution aborted' },
         messages: [],
-      };
+      }
     }
 
     try {
@@ -61,20 +58,20 @@ export const createExecuteCode: CreateExecuteCode = (tools, api) => {
         tools: sandboxTools,
         timeoutMs,
         memoryLimitBytes,
-      });
+      })
 
       try {
         const result = await sandbox.execute(
           code,
           options?.signal === undefined ? {} : { signal: options.signal },
-        );
+        )
 
         if (result.ok) {
           return {
             kind: 'success',
             value: result.value,
             messages: result.output,
-          };
+          }
         }
 
         return {
@@ -84,9 +81,9 @@ export const createExecuteCode: CreateExecuteCode = (tools, api) => {
             message: result.error.message,
           },
           messages: result.output,
-        };
+        }
       } finally {
-        await sandbox.close();
+        await sandbox.close()
       }
     } catch (error: unknown) {
       return {
@@ -96,7 +93,7 @@ export const createExecuteCode: CreateExecuteCode = (tools, api) => {
           message: error instanceof Error ? error.message : String(error),
         },
         messages: [],
-      };
+      }
     }
-  };
-};
+  }
+}

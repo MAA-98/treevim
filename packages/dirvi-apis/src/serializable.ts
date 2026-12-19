@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 /**
  * A serializable primitive suitable for use as a stable tree-node ID.
@@ -30,7 +30,7 @@ import { z } from 'zod';
  * type MyTreeModel = TreeNodeModel<MyId, MyItem>;
  * ```
  */
-export type SerializableKey = string | number;
+export type SerializableKey = string | number
 
 /**
  * Validates a serializable primitive suitable for use as a tree-node ID.
@@ -48,4 +48,4 @@ export type SerializableKey = string | number;
 export const serializableKeySchema: z.ZodType<SerializableKey> = z.union([
   z.string(),
   z.number(),
-]);
+])

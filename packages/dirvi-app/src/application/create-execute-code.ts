@@ -1,6 +1,6 @@
-import type { ToolDefinition, TreevimApi } from 'dirvi-apis';
+import type { ToolDefinition, TreevimApi } from 'dirvi-apis'
 
-import type { CodeExecutionResult } from '../domain/code-execution.js';
+import type { CodeExecutionResult } from '../domain/code-execution.js'
 
 /**
  * Executes one code-mode script.
@@ -23,7 +23,7 @@ import type { CodeExecutionResult } from '../domain/code-execution.js';
 export type ExecuteCode = (
   code: string,
   options?: Readonly<{ signal?: AbortSignal }>,
-) => Promise<CodeExecutionResult>;
+) => Promise<CodeExecutionResult>
 
 /**
  * Creates a code executor bound to an app's tools and live Treevim API.
@@ -38,4 +38,4 @@ export type ExecuteCode = (
 export type CreateExecuteCode = (
   tools: ReadonlyMap<string, ToolDefinition<any>>,
   api: TreevimApi,
-) => ExecuteCode;
+) => ExecuteCode

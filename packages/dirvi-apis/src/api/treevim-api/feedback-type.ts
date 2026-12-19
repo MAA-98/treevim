@@ -1,1 +1,1 @@
-export type FeedbackType = 'success' | 'message' | 'error';
+export type FeedbackType = 'success' | 'message' | 'error'

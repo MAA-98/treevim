@@ -1,5 +1,5 @@
-import type { ToolDefinition, TreevimApi } from 'dirvi-apis';
-import type { ToolInvoker } from '../domain/tool-invoker.js';
+import type { ToolDefinition, TreevimApi } from 'dirvi-apis'
+import type { ToolInvoker } from '../domain/tool-invoker.js'
 
 /**
  * Creates an executor bound to an app's tools and live Treevim API.
@@ -12,20 +12,20 @@ export function createToolInvoker(
   api: TreevimApi,
 ): ToolInvoker {
   return async (name, input, signal) => {
-    signal?.throwIfAborted();
+    signal?.throwIfAborted()
 
-    const tool = tools.get(name);
+    const tool = tools.get(name)
 
     if (tool === undefined) {
-      throw new Error(`Tool is no longer registered: "${name}"`);
+      throw new Error(`Tool is no longer registered: "${name}"`)
     }
 
-    const params = await tool.parameters.parseAsync(input);
+    const params = await tool.parameters.parseAsync(input)
 
     // Validation can be asynchronous.
-    signal?.throwIfAborted();
+    signal?.throwIfAborted()
 
-    const execute = tool.createExecute(api);
-    return await execute(params);
-  };
+    const execute = tool.createExecute(api)
+    return await execute(params)
+  }
 }

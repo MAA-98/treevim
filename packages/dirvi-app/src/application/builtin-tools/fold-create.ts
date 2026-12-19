@@ -1,11 +1,11 @@
-import { z } from 'zod';
-import type { ToolDefinition } from 'dirvi-apis';
+import { z } from 'zod'
+import type { ToolDefinition } from 'dirvi-apis'
 
 const parameters = z
   .object({
     name: z.string().min(1),
   })
-  .strict();
+  .strict()
 
 export const foldCreateTool = {
   name: 'fold.create',
@@ -15,12 +15,12 @@ export const foldCreateTool = {
   createExecute:
     (api) =>
     ({ name }) => {
-      const result = api.app.folds.createFoldTree(name);
+      const result = api.app.folds.createFoldTree(name)
 
       if (result.kind === 'rejected') {
-        throw new Error(result.message);
+        throw new Error(result.message)
       }
 
-      return { kind: result.kind };
+      return { kind: result.kind }
     },
-} satisfies ToolDefinition<typeof parameters>;
+} satisfies ToolDefinition<typeof parameters>

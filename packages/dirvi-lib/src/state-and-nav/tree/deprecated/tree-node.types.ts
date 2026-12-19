@@ -26,7 +26,7 @@
  * type MenuNode = TreeNode<MenuId, MenuNode>;
  * ```
  */
-export type SerializableKey = string | number;
+export type SerializableKey = string | number
 
 /**
  * A node in a tree.
@@ -63,34 +63,34 @@ export type SerializableKey = string | number;
 export type TreeNode<
   Id extends SerializableKey,
   Node extends TreeNode<Id, Node>,
-> = LeafTreeNode<Id> | BranchTreeNode<Id, Node>;
+> = LeafTreeNode<Id> | BranchTreeNode<Id, Node>
 
 /** A node with no children. */
 export type LeafTreeNode<Id extends SerializableKey> = {
-  id: Id;
-  children?: never;
-};
+  id: Id
+  children?: never
+}
 
 /** A tree node that has children, either loaded or unloaded. */
 export type BranchTreeNode<
   Id extends SerializableKey,
   Node extends TreeNode<Id, Node>,
-> = OpenBranchTreeNode<Id, Node> | ClosedBranchTreeNode<Id>;
+> = OpenBranchTreeNode<Id, Node> | ClosedBranchTreeNode<Id>
 
 /** A branch whose direct children have been loaded. */
 export type OpenBranchTreeNode<
   Id extends SerializableKey,
   Node extends TreeNode<Id, Node>,
 > = {
-  id: Id;
-  children: Node[];
-};
+  id: Id
+  children: Node[]
+}
 
 /** A branch whose direct children have not been loaded. */
 export type ClosedBranchTreeNode<Id extends SerializableKey> = {
-  id: Id;
-  children: null;
-};
+  id: Id
+  children: null
+}
 
 /**
  * Operations for inspecting and immutably updating a tree rooted at a node.
@@ -116,14 +116,14 @@ export type TreeNodeApi<
   Id extends SerializableKey,
   Node extends TreeNode<Id, Node>,
 > = {
-  isLeaf(node: Node): node is Node & LeafTreeNode<Id>;
-  isBranch(node: Node): node is Node & BranchTreeNode<Id, Node>;
+  isLeaf(node: Node): node is Node & LeafTreeNode<Id>
+  isBranch(node: Node): node is Node & BranchTreeNode<Id, Node>
   isClosedBranch(
     node: BranchTreeNode<Id, Node>,
-  ): node is ClosedBranchTreeNode<Id>;
+  ): node is ClosedBranchTreeNode<Id>
   isOpenBranch(
     node: BranchTreeNode<Id, Node>,
-  ): node is OpenBranchTreeNode<Id, Node>;
+  ): node is OpenBranchTreeNode<Id, Node>
 
   /**
    * Returns the loaded direct children of an open branch.
@@ -134,7 +134,7 @@ export type TreeNodeApi<
    * @param node - An open branch.
    * @returns The branch's loaded children.
    */
-  getChildren(node: OpenBranchTreeNode<Id, Node>): Iterable<Node>;
+  getChildren(node: OpenBranchTreeNode<Id, Node>): Iterable<Node>
 
   /**
    * Finds a direct child by ID.
@@ -143,7 +143,7 @@ export type TreeNodeApi<
    * @param id - The ID of the child to find.
    * @returns The existing child, or `undefined` when no matching child exists.
    */
-  getChildById(node: OpenBranchTreeNode<Id, Node>, id: Id): Node | undefined;
+  getChildById(node: OpenBranchTreeNode<Id, Node>, id: Id): Node | undefined
 
   /**
    * Applies a selector to the node at a path relative to `root`.
@@ -161,7 +161,7 @@ export type TreeNodeApi<
     root: Node,
     path: readonly Id[],
     selector: (node: Node) => Result,
-  ): Result | undefined;
+  ): Result | undefined
 
   /**
    * Immutably replaces the node at a path relative to `root`.
@@ -183,5 +183,5 @@ export type TreeNodeApi<
     root: Node,
     path: readonly Id[],
     modifier: (node: Node) => Node | undefined,
-  ): Node | undefined;
-};
+  ): Node | undefined
+}

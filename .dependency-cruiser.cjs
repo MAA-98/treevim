@@ -422,5 +422,5 @@ module.exports = {
       },
     },
   },
-};
+}
 // generated: dependency-cruiser@18.4.0 on 2026-10-03T12:52:03.333Z

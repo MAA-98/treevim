@@ -1,9 +1,9 @@
 export type Config = {
-  indentSize: number;
+  indentSize: number
   // When omitted, `indentSize` spaces is used:
-  firstIndent?: string | undefined;
-  nerdFonts: boolean;
-};
+  firstIndent?: string | undefined
+  nerdFonts: boolean
+}
 
 /**
  * A recursively optional form of a configuration value.
@@ -17,7 +17,7 @@ type DeepPartial<Value> = Value extends readonly unknown[]
   ? Value
   : Value extends object
     ? { readonly [Key in keyof Value]?: DeepPartial<Value[Key]> }
-    : Value;
+    : Value
 
 /**
  * A partial configuration update accepted from an init.mjs script.
@@ -25,4 +25,4 @@ type DeepPartial<Value> = Value extends readonly unknown[]
  * Every patch is merged with the current complete configuration and then
  * validated before it becomes active.
  */
-export type ConfigPatch = DeepPartial<Config>;
+export type ConfigPatch = DeepPartial<Config>

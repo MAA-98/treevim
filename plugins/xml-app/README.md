@@ -68,7 +68,7 @@ For example, assuming the configured attribute is `extension`:
 The editor receives:
 
 ```tsx
-const App = () => <div>Hello</div>;
+const App = () => <div>Hello</div>
 ```
 
 After saving, the contents are still text, and the element remains a leaf.

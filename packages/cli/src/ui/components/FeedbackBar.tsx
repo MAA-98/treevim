@@ -1,29 +1,29 @@
-import { Box, Text } from 'ink';
+import { Box, Text } from 'ink'
 
-import type { HighlightStyle } from 'dirvi-apis';
-import { colorConfigToInkColor } from '@mak-98/dirvi-app';
+import type { HighlightStyle } from 'dirvi-apis'
+import { colorConfigToInkColor } from '@mak-98/dirvi-app'
 
-import type { FeedbackDisplay } from '../helpers/feedback-display.js';
-import { config } from 'zod';
+import type { FeedbackDisplay } from '../helpers/feedback-display.js'
+import { config } from 'zod'
 
 type FeedbackBarProps = {
-  display: FeedbackDisplay;
-  highlight: HighlightStyle | undefined;
-};
+  display: FeedbackDisplay
+  highlight: HighlightStyle | undefined
+}
 
 export function FeedbackBar({ display, highlight }: FeedbackBarProps) {
   if (display.height === 0) {
-    return null;
+    return null
   }
 
   const color =
     highlight?.fg === undefined
       ? undefined
-      : colorConfigToInkColor(highlight.fg);
+      : colorConfigToInkColor(highlight.fg)
   const backgroundColor =
     highlight?.bg === undefined
       ? undefined
-      : colorConfigToInkColor(highlight.bg);
+      : colorConfigToInkColor(highlight.bg)
 
   return (
     <Box
@@ -45,5 +45,5 @@ export function FeedbackBar({ display, highlight }: FeedbackBarProps) {
         {display.content}
       </Text>
     </Box>
-  );
+  )
 }

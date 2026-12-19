@@ -1,5 +1,5 @@
-import type { z } from 'zod';
-import type { TreevimApi } from './treevim-api/index.js';
+import type { z } from 'zod'
+import type { TreevimApi } from './treevim-api/index.js'
 
 /**
  * A JSON-compatible value returned by a tool.
@@ -14,7 +14,7 @@ export type JsonValue =
   | number
   | string
   | JsonValue[]
-  | { [key: string]: JsonValue };
+  | { [key: string]: JsonValue }
 
 /**
  * Defines a tool.
@@ -26,10 +26,10 @@ export type JsonValue =
  * @typeParam Schema - The Zod object schema used to parse the tool's input.
  */
 export type ToolDefinition<Schema extends z.ZodObject> = {
-  name: string;
-  label: string;
-  description: string;
-  parameters: Schema;
+  name: string
+  label: string
+  description: string
+  parameters: Schema
   /**
    * Creates the tool's execution function with access to the live Treevim API.
    *
@@ -40,5 +40,5 @@ export type ToolDefinition<Schema extends z.ZodObject> = {
    */
   createExecute: (
     api: TreevimApi,
-  ) => (params: z.output<Schema>) => JsonValue | Promise<JsonValue>;
-};
+  ) => (params: z.output<Schema>) => JsonValue | Promise<JsonValue>
+}

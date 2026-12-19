@@ -1,6 +1,6 @@
-import type { FeedbackType } from 'dirvi-apis';
+import type { FeedbackType } from 'dirvi-apis'
 
-declare const feedbackBrand: unique symbol;
+declare const feedbackBrand: unique symbol
 
 /**
  * Opaque runtime feedback message.
@@ -9,19 +9,19 @@ declare const feedbackBrand: unique symbol;
  * FeedbackApi operations to create, update, and inspect it.
  */
 export type Feedback = Readonly<{
-  readonly [feedbackBrand]: typeof feedbackBrand;
-}>;
+  readonly [feedbackBrand]: typeof feedbackBrand
+}>
 
 export type FeedbackApi = Readonly<{
   /**
    * Creates feedback for a new message and notifies the configured hook.
    * Defaults to a standard message.
    */
-  addMessage: (message: string, type?: FeedbackType) => Feedback;
+  addMessage: (message: string, type?: FeedbackType) => Feedback
 
   /** Returns the message represented by feedback. */
-  getMessage: (feedback: Feedback) => string;
+  getMessage: (feedback: Feedback) => string
 
   /** Returns the display type represented by feedback. */
-  getType: (feedback: Feedback) => FeedbackType;
-}>;
+  getType: (feedback: Feedback) => FeedbackType
+}>

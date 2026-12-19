@@ -1,14 +1,14 @@
-import type { TreeNode, TreeMethods } from '../tree/index.js';
-import type { Folds, FoldMethods } from '../fold-node/index.js';
-import type { CursorMethods } from '../cursor.js';
+import type { TreeNode, TreeMethods } from '../tree/index.js'
+import type { Folds, FoldMethods } from '../fold-node/index.js'
+import type { CursorMethods } from '../cursor.js'
 import type {
   NavBranch,
   NavEntry,
   NavFold,
   NavMethods,
   NavNode,
-} from './nav.types.js';
-import { createNavTraversalMethods } from './nav.traversal.js';
+} from './nav.types.js'
+import { createNavTraversalMethods } from './nav.traversal.js'
 
 /**
  * Creates an ordered navigation projection.
@@ -29,19 +29,19 @@ export function createOrderedNavMethods<Id, Value>(
     foldRoot: Folds<Id>,
     parentPath: readonly Id[],
   ): NavNode<Id, Value> {
-    const visibleEntries: NavEntry<Id, Value>[] = [];
-    let foldedEntries: NavFold<Id, Value> | undefined;
+    const visibleEntries: NavEntry<Id, Value>[] = []
+    let foldedEntries: NavFold<Id, Value> | undefined
 
     for (const entry of entries) {
-      const entryId = treeMethods.id(entry);
-      const entryPath = [...parentPath, entryId];
-      const navigationEntry = createNavEntry(entry, foldRoot, entryPath);
+      const entryId = treeMethods.id(entry)
+      const entryPath = [...parentPath, entryId]
+      const navigationEntry = createNavEntry(entry, foldRoot, entryPath)
 
       const isFolded = foldMethods.isEntryHiddenAtPath(
         foldRoot,
         parentPath,
         entryId,
-      );
+      )
 
       if (isFolded) {
         /*
@@ -51,27 +51,27 @@ export function createOrderedNavMethods<Id, Value>(
         if (foldedEntries === undefined) {
           foldedEntries = {
             folded: [],
-          };
+          }
 
-          visibleEntries.push(foldedEntries);
+          visibleEntries.push(foldedEntries)
         }
 
         /*
          * Retain the complete projection for later fold inspection.
          * Ordinary traversal never descends into this hidden projection.
          */
-        foldedEntries.folded.push(navigationEntry);
+        foldedEntries.folded.push(navigationEntry)
 
-        continue;
+        continue
       }
 
-      foldedEntries = undefined;
-      visibleEntries.push(navigationEntry);
+      foldedEntries = undefined
+      visibleEntries.push(navigationEntry)
     }
 
     return {
       entries: visibleEntries,
-    };
+    }
   }
 
   function createNavEntry(
@@ -96,7 +96,7 @@ export function createOrderedNavMethods<Id, Value>(
         value,
         children: createNavNode(children, foldRoot, entryPath),
       }),
-    });
+    })
   }
 
   function createRootNavBranch(
@@ -117,17 +117,17 @@ export function createOrderedNavMethods<Id, Value>(
         value,
         children: createNavNode(children, foldRoot, []),
       }),
-    });
+    })
   }
 
   return {
     ...createNavTraversalMethods<Id, Value>(cursorMethods, true),
     from: createRootNavBranch,
     foldedCountIfUnordered: () => undefined,
-  };
+  }
 }
 
 type NavLeafOrBranch<Id, Value> = Exclude<
   NavEntry<Id, Value>,
   NavFold<Id, Value>
->;
+>

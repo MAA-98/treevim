@@ -1,16 +1,20 @@
-import { Result } from 'effect';
+import type { Reducer } from './reducer.js'
+import type { Action } from './action.js'
+import type { State } from '../../state-and-nav/index.js'
+import { createStore, type StoreApplyResult } from './store.js'
 
-import type { ActionRejection, Reducer } from './reducer/reducer.js';
-import type { Action } from './reducer/action.js';
-import type { State } from '../../state-and-nav/index.js';
+export type DispatchResult =
+  | StoreApplyResult
+  | { readonly error: 'notifyingListeners' }
 
-export type DispatchOutcome =
-  | { readonly kind: 'applied' }
-  | { readonly kind: 'unchanged' };
-
-export type DispatchRejection =
-  | { readonly kind: 'actionRejected', actionRejection: ActionRejection }
-  | { readonly kind: 'notifyingListeners' };
+export type Runtime<Id, Value> = {
+  readonly getState: () => State<Id, Value>
+  readonly subscribe: (
+    listener: () => void,
+    onError?: (error: unknown) => void,
+  ) => () => void
+  readonly dispatch: (action: Action<Id, Value>) => DispatchResult
+}
 
 /**
  * Owns the current tree state and controls its transformations.
@@ -30,13 +34,13 @@ export const createRuntime = <Id, Value>(
   reducer: Reducer<Id, Value>,
   initialState: State<Id, Value>,
   onListenerError: (error: unknown) => void,
-) => {
-  let state = initialState;
+): Runtime<Id, Value> => {
+  const store = createStore(reducer, initialState)
   const listeners = new Set<{
-    readonly listener: () => void;
-    readonly onError: ((error: unknown) => void) | undefined;
-  }>();
-  let notifyingListeners = false;
+    readonly listener: () => void
+    readonly onError: ((error: unknown) => void) | undefined
+  }>()
+  let notifyingListeners = false
 
   /**
    * Returns the current state snapshot.
@@ -45,7 +49,7 @@ export const createRuntime = <Id, Value>(
    * Used by React's `useSyncExternalStore` and by operations that need to
    * capture the current snapshot.
    */
-  const getState = (): State<Id, Value> => state;
+  const getState = store.getState
 
   /**
    * Subscribes to state changes.
@@ -62,31 +66,28 @@ export const createRuntime = <Id, Value>(
     listener: () => void,
     onError?: (error: unknown) => void,
   ): (() => void) => {
-    const subscription = { listener, onError };
-    listeners.add(subscription);
+    const subscription = { listener, onError }
+    listeners.add(subscription)
 
     return () => {
-      listeners.delete(subscription);
-    };
-  };
-  
+      listeners.delete(subscription)
+    }
+  }
+
   const reportListenerError = (error: unknown): void => {
     try {
-      onListenerError(error);
+      onListenerError(error)
     } catch (reportingError: unknown) {
       // Last resort: reporting must not make an already-committed dispatch throw.
       try {
-        console.error(
-          'Runtime listener error reporter failed:',
-          reportingError,
-        );
-        console.error('Original listener error:', error);
+        console.error('Runtime listener error reporter failed:', reportingError)
+        console.error('Original listener error:', error)
       } catch {
         // There is no further reliable reporting mechanism here.
       }
     }
-  };
-  
+  }
+
   /**
    * Applies an action and commits the resulting state synchronously.
    *
@@ -100,65 +101,52 @@ export const createRuntime = <Id, Value>(
    * Listener failures are reported separately and do not change the result of
    * the committed dispatch.
    */
-  const dispatch = (
-    action: Action<Id, Value>,
-  ): Result.Result<DispatchOutcome, DispatchRejection> => {
+  const dispatch = (action: Action<Id, Value>): DispatchResult => {
     if (notifyingListeners) {
-      return Result.fail({ kind: 'notifyingListeners' });
+      return { error: 'notifyingListeners' }
     }
 
-    const result = reducer(state, action);
+    const result = store.apply(action)
 
-    if (Result.isFailure(result)) {
-      return Result.fail({
-        kind: 'actionRejected',
-        actionRejection: result.failure,
-      });
+    if (!('success' in result) || result.success === 'unchanged') {
+      return result
     }
-
-    const nextState = result.success;
-    if (Object.is(state, nextState)) {
-      return Result.succeed({ kind: 'unchanged' });
-    }
-    // Update state first so listeners can get the new state simply with
-    // `getState`.
-    state = nextState;
 
     // Notify listeners while blocking reentry
-    notifyingListeners = true;
+    notifyingListeners = true
     try {
       for (const subscription of [...listeners]) {
         // A previous listener may have unsubscribed this one.
         if (!listeners.has(subscription)) {
-          continue;
+          continue
         }
 
         try {
-          subscription.listener();
+          subscription.listener()
         } catch (error: unknown) {
           if (subscription.onError === undefined) {
-            reportListenerError(error);
-            continue;
+            reportListenerError(error)
+            continue
           }
 
           try {
-            subscription.onError(error);
+            subscription.onError(error)
           } catch (handlerError: unknown) {
             reportListenerError(
               new AggregateError(
                 [error, handlerError],
                 'A listener and its error handler both failed.',
               ),
-            );
+            )
           }
         }
       }
     } finally {
-      notifyingListeners = false;
+      notifyingListeners = false
     }
 
-    return Result.succeed({ kind: 'applied' });
-  };
+    return { success: 'applied' }
+  }
 
-  return { getState, subscribe, dispatch };
-};;
+  return { getState, subscribe, dispatch }
+}

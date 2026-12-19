@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod'
 
 /**
  * A structural model for persisting or exchanging a tree node.
@@ -33,7 +33,7 @@ import { z } from 'zod';
 export type TreeNodeModel<Id, Value> =
   | LeafTreeNodeModel<Id, Value>
   | UnloadedBranchTreeNodeModel<Id, Value>
-  | LoadedBranchTreeNodeModel<Id, Value>;
+  | LoadedBranchTreeNodeModel<Id, Value>
 
 /**
  * A structural model of a leaf node.
@@ -45,10 +45,10 @@ export type TreeNodeModel<Id, Value> =
  * @typeParam Value - Application-owned data associated with this node.
  */
 export type LeafTreeNodeModel<Id, Value> = Readonly<{
-  id: Id;
-  value: Value;
-  children?: never;
-}>;
+  id: Id
+  value: Value
+  children?: never
+}>
 
 /**
  * A structural model of a branch whose children have not been loaded.
@@ -60,10 +60,10 @@ export type LeafTreeNodeModel<Id, Value> = Readonly<{
  * @typeParam Value - Application-owned data associated with this node.
  */
 export type UnloadedBranchTreeNodeModel<Id, Value> = Readonly<{
-  id: Id;
-  value: Value;
-  children: null;
-}>;
+  id: Id
+  value: Value
+  children: null
+}>
 
 /**
  * A structural model of a branch with loaded children.
@@ -75,10 +75,10 @@ export type UnloadedBranchTreeNodeModel<Id, Value> = Readonly<{
  * @typeParam Value - Application-owned data associated with this node.
  */
 export type LoadedBranchTreeNodeModel<Id, Value> = Readonly<{
-  id: Id;
-  value: Value;
-  children: readonly TreeNodeModel<Id, Value>[];
-}>;
+  id: Id
+  value: Value
+  children: readonly TreeNodeModel<Id, Value>[]
+}>
 
 /**
  * Creates a recursive schema for validating structural tree-node models.
@@ -150,7 +150,7 @@ export function createTreeNodeModelSchema<Id, Value>(
   idSchema: z.ZodType<Id>,
   valueSchema: z.ZodType<Value>,
 ): z.ZodType<TreeNodeModel<Id, Value>> {
-  let nodeSchema: z.ZodType<TreeNodeModel<Id, Value>>;
+  let nodeSchema: z.ZodType<TreeNodeModel<Id, Value>>
 
   nodeSchema = z.lazy(() =>
     z.union([
@@ -177,7 +177,7 @@ export function createTreeNodeModelSchema<Id, Value>(
         })
         .strict(),
     ]),
-  );
+  )
 
-  return nodeSchema;
+  return nodeSchema
 }

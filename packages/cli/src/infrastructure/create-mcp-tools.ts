@@ -1,13 +1,13 @@
-import { randomBytes } from 'node:crypto';
-import { z } from 'zod';
+import { randomBytes } from 'node:crypto'
+import { z } from 'zod'
 
-import type { ActiveToolRegistration, ActiveTools } from '@mak-98/dirvi-app';
-import type { CallToolResult, Tool } from '@modelcontextprotocol/server';
+import type { ActiveToolRegistration, ActiveTools } from '@mak-98/dirvi-app'
+import type { CallToolResult, Tool } from '@modelcontextprotocol/server'
 
 type ToolSnapshot = {
-  tools: Tool[];
-  names: ReadonlyMap<string, string>;
-};
+  tools: Tool[]
+  names: ReadonlyMap<string, string>
+}
 
 const mcpInputSchema = z
   .object({
@@ -15,52 +15,52 @@ const mcpInputSchema = z
     properties: z.record(z.string(), z.json()).optional(),
     required: z.array(z.string()).optional(),
   })
-  .catchall(z.json());
+  .catchall(z.json())
 
 export const createMcpTools = (activeTools: ActiveTools) => {
-  const snapshots = new WeakMap<ActiveToolRegistration, ToolSnapshot>();
+  const snapshots = new WeakMap<ActiveToolRegistration, ToolSnapshot>()
 
   const snapshotFor = (registration: ActiveToolRegistration): ToolSnapshot => {
-    const existing = snapshots.get(registration);
+    const existing = snapshots.get(registration)
     if (existing !== undefined) {
-      return existing;
+      return existing
     }
 
-    const generation = randomBytes(12).toString('hex');
-    const tools: Tool[] = [];
-    const names = new Map<string, string>();
+    const generation = randomBytes(12).toString('hex')
+    const tools: Tool[] = []
+    const names = new Map<string, string>()
 
     for (const [name, tool] of registration.tools) {
-      const hint = name.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 18);
-      const mcpName = `t_${generation}_${tools.length.toString(36)}_${hint}`;
-      
+      const hint = name.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 18)
+      const mcpName = `t_${generation}_${tools.length.toString(36)}_${hint}`
+
       const inputSchema = mcpInputSchema.parse(
         z.toJSONSchema(tool.parameters, {
           io: 'input',
           target: 'draft-07',
         }),
-      );
+      )
 
       tools.push({
         name: mcpName,
         title: tool.label,
         description: tool.description,
         inputSchema,
-      });
-      names.set(mcpName, name);
+      })
+      names.set(mcpName, name)
     }
 
-    const snapshot = { tools, names };
-    snapshots.set(registration, snapshot);
-    return snapshot;
-  };
+    const snapshot = { tools, names }
+    snapshots.set(registration, snapshot)
+    return snapshot
+  }
 
   return {
     list: (): Tool[] => {
-      const registration = activeTools.get();
+      const registration = activeTools.get()
       return registration === undefined
         ? []
-        : [...snapshotFor(registration).tools];
+        : [...snapshotFor(registration).tools]
     },
 
     call: async (
@@ -69,29 +69,29 @@ export const createMcpTools = (activeTools: ActiveTools) => {
       signal: AbortSignal,
     ): Promise<CallToolResult> => {
       try {
-        const registration = activeTools.get();
+        const registration = activeTools.get()
         if (registration === undefined) {
-          throw new Error('No app is ready.');
+          throw new Error('No app is ready.')
         }
 
-        const name = snapshotFor(registration).names.get(mcpName);
+        const name = snapshotFor(registration).names.get(mcpName)
         if (name === undefined) {
-          throw new Error('Tool not found or registry has changed.');
+          throw new Error('Tool not found or registry has changed.')
         }
 
         // No await between the identity check and invocation.
         if (activeTools.get() !== registration) {
-          throw new Error('The tool registry has changed.');
+          throw new Error('The tool registry has changed.')
         }
 
-        const value = await registration.invoke(name, input, signal);
-        signal.throwIfAborted();
+        const value = await registration.invoke(name, input, signal)
+        signal.throwIfAborted()
 
         // JsonValue is a static type; check it at the wire boundary too.
-        const jsonValue = z.json().parse(value);
+        const jsonValue = z.json().parse(value)
         return {
           content: [{ type: 'text', text: JSON.stringify(jsonValue) }],
-        };
+        }
       } catch (error: unknown) {
         return {
           isError: true,
@@ -101,8 +101,8 @@ export const createMcpTools = (activeTools: ActiveTools) => {
               text: error instanceof Error ? error.message : String(error),
             },
           ],
-        };
+        }
       }
     },
-  };
-};
+  }
+}
